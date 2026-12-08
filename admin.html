@@ -3,24 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Namma Alert — Area Admin Console</title>
-  <link rel="stylesheet" href="admin.css" />
+  <title>Namma Alert - Area Admin Console</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/admin.css" />
 </head>
 <body>
-  <!-- View 1: Admin Login Gate (Shown when not logged in as Admin) -->
-  <section id="adminAuthScreen" class="auth-screen hidden">
-    <div class="auth-brand">
-      <div class="brand-mark">NA</div>
-      <div>
-        <div style="font-size:17px; font-weight:800;">Namma Alert Admin</div>
-        <div style="font-size:12px; color:#94a3b8;">Authorized Ward Officers Only</div>
-      </div>
-    </div>
-
+  <!-- Admin Login Gate -->
+  <section id="adminAuthScreen" class="auth-wrapper hidden">
     <div class="auth-card">
-      <h1>Admin Sign In</h1>
-      <p>Enter your assigned Ward Admin ID and password to manage local alerts and complaints.</p>
+      <div class="logo-lockup">
+        <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div>
+          <div class="logo-title">Namma Alert Admin</div>
+          <div class="logo-sub">Authorized Ward Officers Only</div>
+        </div>
+      </div>
+
+      <h1 class="auth-title">Admin Sign In</h1>
+      <p class="auth-sub">Enter your assigned Ward Admin ID and password to manage local alerts and complaints.</p>
+
       <div id="adminLoginError" class="msg-box msg-error"></div>
+
       <form id="adminLoginForm" autocomplete="off">
         <div class="form-group">
           <label for="adminUsername">Admin ID</label>
@@ -30,43 +33,46 @@
           <label for="adminPassword">Password</label>
           <input type="password" id="adminPassword" placeholder="Enter Password" required />
         </div>
-        <button type="submit" class="btn btn-primary btn-full">Sign In to Console</button>
+        <button type="submit" class="btn btn-dark btn-full">Sign In to Console</button>
       </form>
-      <div style="margin-top:14px; text-align:center;">
-        <a href="index.html" style="font-size:12.5px; color:var(--primary); text-decoration:none; font-weight:600;">
-          Go to Resident Portal →
+
+      <div style="margin-top:16px; text-align:center;">
+        <a href="index.html" style="font-size:12.5px; color:var(--ink-secondary); text-decoration:none; font-weight:600;">
+          Open Resident Portal
         </a>
       </div>
     </div>
   </section>
 
-  <!-- View 2: Protected Admin Console Shell -->
+  <!-- Admin Console Shell -->
   <div id="adminAppShell" class="app-shell hidden">
     <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <div class="brand-mark">NA</div>
-        <div>
-          <div class="sidebar-brand-title">Namma Alert</div>
-          <div class="sidebar-brand-sub">Civic Admin Console</div>
+        <div class="logo-lockup">
+          <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div>
+            <div class="logo-title">Namma Alert</div>
+            <div class="logo-sub">Admin Console</div>
+          </div>
         </div>
       </div>
 
       <div class="nav-group-label">Overview</div>
-      <button class="side-nav-btn active" data-view="dashboardView">📊 Dashboard</button>
+      <button class="side-nav-btn active" data-view="dashboardView"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Dashboard</span></button>
 
       <div class="nav-group-label">Communication</div>
-      <button class="side-nav-btn" data-view="alertsView">🔔 Local Alerts</button>
-      <button class="side-nav-btn" data-view="schemesView">📢 Area Schemes</button>
-      <button class="side-nav-btn" data-view="smsView">💬 SMS Log</button>
+      <button class="side-nav-btn" data-view="alertsView"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Local Alerts</span></button>
+      <button class="side-nav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Area Schemes</span></button>
+      <button class="side-nav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS Log</span></button>
 
       <div class="nav-group-label">Operations</div>
-      <button class="side-nav-btn" data-view="ticketsView">📋 Complaints</button>
+      <button class="side-nav-btn" data-view="ticketsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Complaints</span></button>
 
       <div class="sidebar-footer">
-        <a href="index.html" target="_blank" rel="noopener" class="btn btn-ghost-dark btn-sm">Open Resident Portal ↗</a>
-        <button id="sideResetBtn" class="btn btn-ghost-dark btn-sm" type="button">Reset Demo DB</button>
-        <button id="sideLogoutBtn" class="btn btn-ghost-dark btn-sm" type="button">Logout</button>
+        <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Resident Portal <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <button id="sideResetBtn" class="btn btn-outline btn-sm" type="button">Reset Demo DB</button>
+        <button id="sideLogoutBtn" class="btn btn-dark btn-sm" type="button">Logout</button>
       </div>
     </aside>
 
@@ -74,22 +80,22 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <h2 id="topbarTitle">City Overview</h2>
+          <h2 id="topbarTitle">Ward Overview</h2>
           <p id="adminHeaderSub">Loading...</p>
         </div>
         <div class="topbar-actions">
-          <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Resident ↗</a>
+          <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Resident <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
           <button id="topLogoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
         </div>
       </header>
 
       <main class="content">
-        <!-- 1. Dashboard Overview -->
+        <!-- View 1: Dashboard Overview -->
         <section id="dashboardView" class="view-section active">
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-label">Assigned Ward</div>
-              <div class="stat-value blue" id="statAreaName">-</div>
+              <div class="stat-value ward-name" id="statAreaName">-</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Active Alerts</div>
@@ -100,36 +106,36 @@
               <div class="stat-value" id="statOpenTickets">0</div>
             </div>
             <div class="stat-card">
-              <div class="stat-label">SMS Sent</div>
+              <div class="stat-label">SMS Dispatched</div>
               <div class="stat-value" id="statSmsCount">0</div>
             </div>
           </div>
 
           <div class="grid-2">
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Recent Area Alerts</span>
-                <button class="btn btn-primary btn-sm quick-nav" data-view="alertsView">+ New Alert</button>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Recent Area Alerts</span>
+                <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
               </div>
-              <div id="dashAlertsList" class="feed-list"></div>
+              <div id="dashAlertsList" class="cards-grid"></div>
             </div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Latest Resident Complaints</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Latest Resident Complaints</span>
                 <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
               </div>
-              <div id="dashTicketsList" class="feed-list"></div>
+              <div id="dashTicketsList" class="cards-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- 2. Local Alerts -->
+        <!-- View 2: Local Alerts -->
         <section id="alertsView" class="view-section">
           <div class="grid-2">
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Publish Local Alert</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Publish Local Alert</span>
               </div>
               <form id="pushAlertForm">
                 <div class="form-row">
@@ -167,35 +173,35 @@
                   <label for="alertEta">Estimated Restoration</label>
                   <input type="text" id="alertEta" placeholder="e.g., 5:30 PM" required />
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">Publish Verified Alert</button>
+                <button type="submit" class="btn btn-dark btn-full">Publish Verified Alert</button>
               </form>
             </div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Published Ward Alerts</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Published Ward Alerts</span>
               </div>
-              <div id="adminAlertsList" class="feed-list"></div>
+              <div id="adminAlertsList" class="cards-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- 3. Complaints -->
+        <!-- View 3: Complaints -->
         <section id="ticketsView" class="view-section">
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-title">Verified Resident Complaints</span>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Verified Resident Complaints</span>
             </div>
-            <div id="adminTicketsList" class="feed-list"></div>
+            <div id="adminTicketsList" class="cards-grid two-col"></div>
           </div>
         </section>
 
-        <!-- 4. Area Schemes -->
+        <!-- View 4: Area Schemes -->
         <section id="schemesView" class="view-section">
           <div class="grid-2">
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Push Area Scheme / Update</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Push Area Scheme / Update</span>
               </div>
               <form id="pushSchemeForm">
                 <div class="form-group">
@@ -207,34 +213,34 @@
                   <input type="text" id="schemeDept" placeholder="e.g., Municipal Health Wing" required />
                 </div>
                 <div class="form-group">
-                  <label for="schemeDetails">Details &amp; Eligibility</label>
+                  <label for="schemeDetails">Details and Eligibility</label>
                   <textarea id="schemeDetails" placeholder="Who can apply, venue, documents..." required></textarea>
                 </div>
                 <div class="form-group">
                   <label for="schemeDeadline">Valid Until</label>
                   <input type="text" id="schemeDeadline" placeholder="e.g., 30 Dec 2026" required />
                 </div>
-                <button type="submit" class="btn btn-primary btn-full">Publish Scheme Update</button>
+                <button type="submit" class="btn btn-dark btn-full">Publish Scheme Update</button>
               </form>
             </div>
 
-            <div class="panel">
-              <div class="panel-header">
-                <span class="panel-title">Allotted Area Schemes</span>
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Allotted Area Schemes</span>
               </div>
-              <div id="adminSchemesList" class="feed-list"></div>
+              <div id="adminSchemesList" class="cards-grid"></div>
             </div>
           </div>
         </section>
 
-        <!-- 5. SMS Dispatch Log -->
+        <!-- View 5: SMS Dispatch Log -->
         <section id="smsView" class="view-section">
-          <div class="panel">
-            <div class="panel-header">
-              <span class="panel-title">SMS Notification Audit Log</span>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">SMS Notification Audit Log</span>
               <button id="mobileResetBtn" class="btn btn-outline btn-sm" type="button">Reset Demo DB</button>
             </div>
-            <div id="adminSmsLogList" class="feed-list"></div>
+            <div id="adminSmsLogList" class="cards-grid two-col"></div>
           </div>
         </section>
       </main>
@@ -242,15 +248,15 @@
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-nav">
-      <button class="mnav-btn active" data-view="dashboardView"><span class="mnav-icon">📊</span>Home</button>
-      <button class="mnav-btn" data-view="alertsView"><span class="mnav-icon">🔔</span>Alerts</button>
-      <button class="mnav-btn" data-view="ticketsView"><span class="mnav-icon">📋</span>Tickets</button>
-      <button class="mnav-btn" data-view="schemesView"><span class="mnav-icon">📢</span>Schemes</button>
-      <button class="mnav-btn" data-view="smsView"><span class="mnav-icon">💬</span>SMS</button>
+      <button class="mnav-btn active" data-view="dashboardView"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Home</span></button>
+      <button class="mnav-btn" data-view="alertsView"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts</span></button>
+      <button class="mnav-btn" data-view="ticketsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Tickets</span></button>
+      <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Schemes</span></button>
+      <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS</span></button>
     </nav>
   </div>
 
-  <script src="db.js"></script>
-  <script src="admin.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
 </body>
 </html>

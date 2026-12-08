@@ -139,7 +139,7 @@
           areaId: "vinoba_nagar",
           title: "Rooftop Solar Subsidy Drive 2026",
           department: "Energy & Civic Welfare",
-          details: "Residents can apply for up to 40% subsidy on 1kW–3kW rooftop solar panels at the ward office.",
+          details: "Residents can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.",
           deadline: "31 Dec 2026",
           createdAt: tMinus(180)
         },
@@ -481,7 +481,7 @@
         recipientId: res.id,
         recipientName: res.name,
         recipientPhone: "+91 " + res.phone,
-        message: `[Namma Alert · ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
+        message: `[Namma Alert - ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -531,7 +531,7 @@
         recipientId: ticket.residentId,
         recipientName: ticket.residentName,
         recipientPhone: "+91 " + ticket.residentPhone,
-        message: `[Namma Alert · ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been marked RESOLVED.`,
+        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been marked RESOLVED.`,
         sentAt: new Date().toISOString(),
         read: false
       });
