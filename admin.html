@@ -95,6 +95,25 @@
       <main class="content">
         <!-- View 1: Dashboard Overview (Stats + Insights + Charts + Summary Table + Recent Feeds) -->
         <section id="dashboardView" class="view-section active">
+          <!-- Recent Feeds -->
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Recent Alerts</span>
+                <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
+              </div>
+              <div class="cards-scroll-box compact"><div id="dashAlertsList" class="cards-grid"></div></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Latest Resident Complaints</span>
+                <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
+              </div>
+              <div class="cards-scroll-box compact"><div id="dashTicketsList" class="cards-grid"></div></div>
+            </div>
+          </div>
+
           <div class="stats-grid">
             <div class="stat-card">
               <div class="stat-label">Total Complaints</div>
@@ -179,25 +198,6 @@
                 <tbody id="complaintsTableBody"></tbody>
                 <tfoot id="complaintsTableFoot"></tfoot>
               </table>
-            </div>
-          </div>
-
-          <!-- Recent Feeds -->
-          <div class="grid-2">
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Recent Alerts</span>
-                <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
-              </div>
-              <div class="cards-scroll-box compact"><div id="dashAlertsList" class="cards-grid"></div></div>
-            </div>
-
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Latest Resident Complaints</span>
-                <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
-              </div>
-              <div class="cards-scroll-box compact"><div id="dashTicketsList" class="cards-grid"></div></div>
             </div>
           </div>
         </section>
