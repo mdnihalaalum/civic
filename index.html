@@ -61,7 +61,7 @@
         <button class="dnav-btn active" data-view="homeView" data-i18n="navHome">Home</button>
         <button class="dnav-btn" data-view="reportView" data-i18n="navReport">Report</button>
         <button class="dnav-btn" data-view="complaintsView" data-i18n="navComplaints">My Complaints</button>
-        <button class="dnav-btn" data-view="deskView" data-i18n="navDesk">Ask Desk</button>
+        <button class="dnav-btn" data-view="deskView" data-i18n="navDesk">Ask a Query</button>
         <button class="dnav-btn" data-view="schemesView" data-i18n="navUpdates">Updates &amp; Schemes</button>
         <button class="dnav-btn" data-view="smsView"><span data-i18n="navSms">Notifications</span> <span id="deskSmsBadge" class="count-badge hidden">0</span></button>
       </nav>
@@ -83,7 +83,6 @@
           <span style="font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" data-i18n="wardLabel">WARD</span>
           <strong id="wardNameLabel" class="ward-name"></strong>
         </div>
-        <a id="wardDeskCall" class="btn btn-outline btn-sm ward-desk-call" href="tel:112"></a>
       </section>
 
       <!-- View 1: Home & Live Alerts -->
@@ -235,11 +234,11 @@
         </div>
       </section>
 
-      <!-- View 6: Ask Ward Desk (24-Hr Advance Q&A + Quick AI Answer + Public FAQ + 1-Tap Helplines) -->
+      <!-- View 6: Ask a Query (Ward Query Desk + Quick AI Answer + Public FAQ + 1-Tap Helplines) -->
       <section id="deskView" class="view-panel">
-        <div class="kicker" data-i18n="deskKicker">24-Hour Advance Ward Helpdesk</div>
-        <h2 class="section-title" data-i18n="deskTitle">Ask the Ward Desk</h2>
-        <p class="section-sub" data-i18n="deskSub">Ask route, bus timing, or local service questions at least 24 hours before you need the information. For urgent issues, use Report.</p>
+        <div class="kicker" data-i18n="deskKicker">Ward Query Desk</div>
+        <h2 class="section-title" data-i18n="deskTitle">Ask a Query</h2>
+        <p class="section-sub" data-i18n="deskSub">Ask route, bus timing, or local service queries anytime. Official replies may take a minimum of 24 hours, or try Quick AI Answer for instant guidance.</p>
 
         <!-- 1-Tap Emergency & Civic Helplines -->
         <div class="card">
@@ -271,29 +270,25 @@
           </div>
         </div>
 
-        <!-- Ask Question Form -->
+        <!-- Ask a Query Form -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title" data-i18n="askFormTitle">Submit a Question (24-Hr Rule)</span>
+            <span class="card-title" data-i18n="askFormTitle">Ask a Query</span>
           </div>
           <div id="qaMsg" class="msg-box"></div>
           <form id="askQuestionForm">
             <div class="form-group">
-              <label for="qaQuestionInput" data-i18n="qaQuestionLabel">Your Question</label>
+              <label for="qaQuestionInput" data-i18n="qaQuestionLabel">Your Query</label>
               <textarea id="qaQuestionInput" maxlength="400" placeholder="e.g., Which bus goes from Mandipete to KSRTC Bus Stand at 8 AM?" required></textarea>
             </div>
-            <div class="form-group">
-              <label for="qaNeededBy" data-i18n="qaNeededLabel">When do you need this info? (Must be at least 24 hours from now)</label>
-              <input type="datetime-local" id="qaNeededBy" required />
-            </div>
 
-            <!-- Quick AI answer: shown to you only; the question still goes to the ward desk if you send it -->
+            <!-- Quick AI answer: shown to you only; the query still goes to the ward desk if you submit it -->
             <div class="ai-helper">
               <button type="button" id="askAiBtn" class="btn btn-outline btn-full" data-i18n="askAiBtn">Get Quick AI Answer</button>
               <div id="aiAnswerBox" class="qa-answer-box hidden"></div>
             </div>
 
-            <button type="submit" class="btn btn-dark btn-full" data-i18n="qaSubmitBtn">Send Question to Ward Admin</button>
+            <button type="submit" class="btn btn-dark btn-full" data-i18n="qaSubmitBtn">Submit Query</button>
           </form>
         </div>
 
@@ -325,10 +320,27 @@
       <button class="mnav-btn active" data-view="homeView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="mobHome">Home</span></button>
       <button class="mnav-btn" data-view="reportView"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-i18n="mobReport">Report</span></button>
       <button class="mnav-btn" data-view="complaintsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span data-i18n="mobTrack">Track</span></button>
-      <button class="mnav-btn" data-view="deskView"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="mobDesk">Ask Desk</span></button>
+      <button class="mnav-btn" data-view="deskView"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="mobDesk">Query</span></button>
       <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span data-i18n="mobUpdates">Updates</span></button>
       <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="mobSms">SMS</span><span id="mobSmsBadge" class="count-badge hidden">0</span></button>
     </nav>
+  </div>
+
+  <!-- Query Submitted Confirmation Popup -->
+  <div id="qaSubmittedModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qaPopupTitleEl">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="qaPopupTitleEl" data-i18n="qaPopupTitle">Query Submitted</div>
+        <button id="qaPopupXBtn" class="btn btn-outline btn-sm" type="button" aria-label="Close">&times;</button>
+      </div>
+      <p style="font-size:14px; color:var(--ink-secondary); line-height:1.55; margin-bottom:16px;" data-i18n="qaPopupMsg">
+        Your query has been submitted. Official answer may take a minimum of 24 hours, or you can use the Quick AI Answer option to get a related answer right away.
+      </p>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="button" id="qaPopupAiBtn" class="btn btn-dark btn-full" data-i18n="qaPopupAiBtn">Use Quick AI Answer</button>
+        <button type="button" id="qaPopupCloseBtn" class="btn btn-outline btn-full" data-i18n="qaPopupClose">OK, Got It</button>
+      </div>
+    </div>
   </div>
 
   <script src="js/db.js"></script>

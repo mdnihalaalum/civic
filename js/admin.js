@@ -602,7 +602,7 @@
               <div class="feed-card-top">
                 <div>
                   <div class="feed-title">${DB.escapeHTML(q.question)}</div>
-                  <div style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(q.residentName)} | Needed by: ${DB.escapeHTML(DB.formatTime(q.neededBy))}</div>
+                  <div style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(q.residentName)}</div>
                 </div>
                 <div style="display:flex; gap:5px; flex-wrap:wrap;">
                   <span class="pill pill-neutral">${DB.escapeHTML(DB.getAreaName(q.areaId))}</span>

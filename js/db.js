@@ -736,22 +736,12 @@
     return { marked, count: alert.affectedBy.length };
   }
 
-  function submitQuestion({ question, neededBy }) {
+  function submitQuestion({ question }) {
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
 
     const cleanQ = String(question || "").trim();
-    if (!cleanQ) throw new Error("Please enter your question.");
-
-    const neededDate = new Date(neededBy);
-    if (Number.isNaN(neededDate.getTime())) {
-      throw new Error("Please select when you need this information.");
-    }
-
-    const minAllowedMs = Date.now() + 24 * 60 * 60 * 1000 - 60000;
-    if (neededDate.getTime() < minAllowedMs) {
-      throw new Error("Questions must be asked at least 24 hours before your required time. Use Report for urgent issues.");
-    }
+    if (!cleanQ) throw new Error("Please enter your query.");
 
     const db = loadDB();
     const item = {
@@ -761,7 +751,7 @@
       residentName: session.name,
       residentPhone: session.phone,
       question: cleanQ.slice(0, 400),
-      neededBy: neededDate.toISOString(),
+      neededBy: null,
       status: "Pending",
       answer: "",
       isPublicFaq: false,

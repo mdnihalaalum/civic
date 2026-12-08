@@ -63,41 +63,58 @@
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 16px 14px 86px;
+  padding: 10px 14px 82px;
 }
 
 @media (min-width: 880px) {
   .container {
-    padding: 24px 20px 48px;
+    padding: 12px 20px 36px;
   }
 }
 
 .hero-title {
-  font-size: 25px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.2;
-  margin-bottom: 8px;
+  margin-bottom: 3px;
 }
 
 @media (min-width: 640px) {
   .hero-title {
-    font-size: 30px;
+    font-size: 23px;
   }
 }
 
-/* Locked ward bar: the ward belongs to the logged-in account, so there is no switcher */
+#homeView .kicker {
+  margin-bottom: 2px;
+}
+
+#homeView .section-sub {
+  font-size: 12.5px;
+  margin-bottom: 10px;
+}
+
+#homeView .card {
+  padding: 12px 14px;
+}
+
+#homeView .card-header {
+  margin-bottom: 10px;
+}
+
+/* Locked ward bar: clean compact ward indicator with no ward desk phone */
 .ward-bar {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   box-shadow: var(--shadow);
 }
 
@@ -110,23 +127,27 @@
 }
 
 .ward-name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 800;
   letter-spacing: -0.01em;
-}
-
-.ward-desk-call {
-  flex-shrink: 0;
-  text-decoration: none;
 }
 
 .live-hero-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 18px;
-  margin-bottom: 18px;
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 10px;
   box-shadow: var(--shadow);
+}
+
+.live-hero-card .feed-desc {
+  font-size: 13px;
+}
+
+.live-hero-card .feed-footer {
+  margin-top: 6px;
+  padding-top: 7px;
 }
 
 .live-pill {
@@ -147,27 +168,21 @@
 }
 
 .cat-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-@media (min-width: 640px) {
-  .cat-grid {
-    grid-template-columns: repeat(4, 1fr);
-  }
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .cat-chip {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 10px 12px;
-  display: flex;
+  border-radius: 999px;
+  padding: 6px 11px;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: 12px;
   font-weight: 600;
   font-family: inherit;
   color: var(--ink);

@@ -24,7 +24,7 @@
       navComplaints: "My Complaints",
       navUpdates: "Updates & Schemes",
       navSms: "Notifications",
-      navDesk: "Ask Desk",
+      navDesk: "Ask a Query",
       logout: "Logout",
       wardLabel: "WARD",
       wardDesk: "Ward desk",
@@ -91,7 +91,7 @@
       mobTrack: "Track",
       mobUpdates: "Updates",
       mobSms: "SMS",
-      mobDesk: "Ask Desk",
+      mobDesk: "Query",
       beforeLabel: "Before (Reported)",
       afterLabel: "After (Resolved)",
       deleteBtn: "Delete",
@@ -117,21 +117,25 @@
       "st_Under Review": "Under review",
       "st_In Progress": "In progress",
       st_Resolved: "Resolved",
-      deskKicker: "24-Hour Advance Ward Helpdesk",
-      deskTitle: "Ask the Ward Desk",
-      deskSub: "Ask route, bus timing, or local service questions at least 24 hours before you need the information. For urgent issues, use Report.",
+      deskKicker: "Ward Query Desk",
+      deskTitle: "Ask a Query",
+      deskSub: "Ask route, bus timing, or local service queries anytime. Official replies may take a minimum of 24 hours, or try Quick AI Answer for instant guidance.",
       helplinesTitle: "1-Tap Ward Helplines",
-      askFormTitle: "Submit a Question (24-Hr Rule)",
-      qaQuestionLabel: "Your Question",
-      qaNeededLabel: "When do you need this info? (Must be at least 24 hours from now)",
+      askFormTitle: "Ask a Query",
+      qaQuestionLabel: "Your Query",
       askAiBtn: "Get Quick AI Answer",
       aiAnswerLabel: "Quick AI Answer (verify with ward desk)",
       aiThinking: "Getting answer...",
-      aiError: "AI answer is unavailable right now. Please send your question to the ward desk.",
-      aiEmpty: "Type your question first.",
-      qaSubmitBtn: "Send Question to Ward Admin",
-      myQuestionsTitle: "My Questions",
-      neededBy: "Needed by",
+      aiError: "AI answer is unavailable right now. Please submit your query to the ward desk.",
+      aiEmpty: "Type your query first.",
+      qaSubmitBtn: "Submit Query",
+      qaSentSuccess: "Query submitted. Official answer may take a minimum of 24 hours.",
+      qaPopupTitle: "Query Submitted",
+      qaPopupMsg: "Your query has been submitted. Official answer may take a minimum of 24 hours, or use the Quick AI Answer option to get a related answer right away.",
+      qaPopupAiBtn: "Use Quick AI Answer",
+      qaPopupClose: "OK, Got It",
+      queryTag: "Ward Query",
+      myQuestionsTitle: "My Queries",
       askedAt: "Asked",
       answeredWord: "Answered",
       pendingWord: "Pending",
@@ -254,21 +258,25 @@
       "st_Under Review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
       "st_In Progress": "ಕಾರ್ಯನಿರ್ವಹಣೆಯಲ್ಲಿದೆ",
       st_Resolved: "ಪರಿಹಾರವಾಗಿದೆ",
-      deskKicker: "24-ಗಂಟೆ ಮುಂಚಿತ ವಾರ್ಡ್ ಸಹಾಯ ಕೇಂದ್ರ",
-      deskTitle: "ವಾರ್ಡ್ ಡೆಸ್ಕ್‌ಗೆ ಕೇಳಿ",
-      deskSub: "ಬಸ್ ಮಾರ್ಗ, ಸಮಯ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಗಳ ಬಗ್ಗೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಮುಂಚಿತವಾಗಿ ಕೇಳಿ.",
+      deskKicker: "ವಾರ್ಡ್ ಪ್ರಶ್ನೆ ಕೇಂದ್ರ",
+      deskTitle: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
+      deskSub: "ಬಸ್ ಮಾರ್ಗ, ಸಮಯ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಗಳ ಬಗ್ಗೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಕೇಳಿ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು, ಅಥವಾ ತ್ವರಿತ AI ಉತ್ತರ ಬಳಸಿ.",
       helplinesTitle: "1-ಟ್ಯಾಪ್ ಸಹಾಯವಾಣಿಗಳು",
-      askFormTitle: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ (24-ಗಂಟೆ ನಿಯಮ)",
+      askFormTitle: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
       qaQuestionLabel: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ",
-      qaNeededLabel: "ಈ ಮಾಹಿತಿ ನಿಮಗೆ ಯಾವಾಗ ಬೇಕು? (ಕನಿಷ್ಠ 24 ಗಂಟೆ ಮುಂಚಿತ)",
       askAiBtn: "ತ್ವರಿತ AI ಉತ್ತರ ಪಡೆಯಿರಿ",
       aiAnswerLabel: "ತ್ವರಿತ AI ಉತ್ತರ (ವಾರ್ಡ್ ಡೆಸ್ಕ್ ಮೂಲಕ ದೃಢೀಕರಿಸಿ)",
       aiThinking: "ಉತ್ತರ ಪಡೆಯಲಾಗುತ್ತಿದೆ...",
-      aiError: "ಸದ್ಯ AI ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ವಾರ್ಡ್ ಡೆಸ್ಕ್‌ಗೆ ಕಳುಹಿಸಿ.",
+      aiError: "ಸದ್ಯ AI ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ವಾರ್ಡ್ ಡೆಸ್ಕ್‌ಗೆ ಸಲ್ಲಿಸಿ.",
       aiEmpty: "ಮೊದಲು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
-      qaSubmitBtn: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ",
+      qaSubmitBtn: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ",
+      qaSentSuccess: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು.",
+      qaPopupTitle: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಲಾಗಿದೆ",
+      qaPopupMsg: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಸಲ್ಲಿಸಲಾಗಿದೆ. ಅಧಿಕೃತ ಉತ್ತರ ಬರಲು ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು, ಅಥವಾ ಸಂಬಂಧಿತ ಉತ್ತರಕ್ಕಾಗಿ ತ್ವರಿತ AI ಉತ್ತರ ಆಯ್ಕೆಯನ್ನು ಬಳಸಿ.",
+      qaPopupAiBtn: "ತ್ವರಿತ AI ಉತ್ತರ ಬಳಸಿ",
+      qaPopupClose: "ಸರಿ",
+      queryTag: "ವಾರ್ಡ್ ಪ್ರಶ್ನೆ",
       myQuestionsTitle: "ನನ್ನ ಪ್ರಶ್ನೆಗಳು",
-      neededBy: "ಬೇಕಾದ ಸಮಯ",
       askedAt: "ಕೇಳಿದ್ದು",
       answeredWord: "ಉತ್ತರಿಸಲಾಗಿದೆ",
       pendingWord: "ಬಾಕಿ ಇದೆ",
@@ -391,21 +399,25 @@
       "st_Under Review": "समीक्षा में",
       "st_In Progress": "प्रगति पर",
       st_Resolved: "हल हो गया",
-      deskKicker: "24-घंटे पूर्व वार्ड हेल्पडेस्क",
-      deskTitle: "वार्ड डेस्क से पूछें",
-      deskSub: "बस रूट, समय या स्थानीय सेवाओं के बारे में कम से कम 24 घंटे पहले पूछें।",
+      deskKicker: "वार्ड क्वेरी डेस्क",
+      deskTitle: "प्रश्न पूछें",
+      deskSub: "बस रूट, समय या स्थानीय सेवाओं के बारे में कभी भी पूछें। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं, या तुरंत सहायता के लिए त्वरित AI उत्तर आज़माएं।",
       helplinesTitle: "1-टैप वार्ड हेल्पलाइन",
-      askFormTitle: "प्रश्न पूछें (24-घंटे नियम)",
+      askFormTitle: "प्रश्न पूछें",
       qaQuestionLabel: "आपका प्रश्न",
-      qaNeededLabel: "यह जानकारी आपको कब चाहिए? (कम से कम 24 घंटे बाद)",
       askAiBtn: "त्वरित AI उत्तर पाएं",
       aiAnswerLabel: "त्वरित AI उत्तर (वार्ड डेस्क से पुष्टि करें)",
       aiThinking: "उत्तर लाया जा रहा है...",
       aiError: "अभी AI उत्तर उपलब्ध नहीं है। कृपया अपना प्रश्न वार्ड डेस्क को भेजें।",
       aiEmpty: "पहले अपना प्रश्न लिखें।",
-      qaSubmitBtn: "वार्ड एडमिन को भेजें",
+      qaSubmitBtn: "प्रश्न सबमिट करें",
+      qaSentSuccess: "प्रश्न सबमिट हो गया। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं।",
+      qaPopupTitle: "प्रश्न सबमिट हो गया",
+      qaPopupMsg: "आपका प्रश्न सबमिट हो गया है। आधिकारिक उत्तर आने में कम से कम 24 घंटे लग सकते हैं, या संबंधित उत्तर पाने के लिए त्वरित AI उत्तर विकल्प का उपयोग करें।",
+      qaPopupAiBtn: "त्वरित AI उत्तर उपयोग करें",
+      qaPopupClose: "ठीक है",
+      queryTag: "वार्ड प्रश्न",
       myQuestionsTitle: "मेरे प्रश्न",
-      neededBy: "कब तक चाहिए",
       askedAt: "पूछा गया",
       answeredWord: "उत्तर दिया गया",
       pendingWord: "लंबित",
@@ -502,7 +514,6 @@
   let lastRenderedDb = null;
 
   const wardNameLabel = document.getElementById("wardNameLabel");
-  const wardDeskCall = document.getElementById("wardDeskCall");
   const cameraPreview = document.getElementById("cameraPreview");
   const photoCanvas = document.getElementById("photoCanvas");
   const capturedPhotoImg = document.getElementById("capturedPhotoImg");
@@ -718,15 +729,17 @@
     applyLanguage();
   }
 
-  // Ward is locked to the logged-in account: name and ward desk number only, no switching
+  // Ward is locked to the logged-in account: ward name only (no switching, no ward desk phone shown)
   function updateHeader() {
     if (!session) return;
     const area = DB.getArea(session.areaId);
-    document.getElementById("residentHeaderSub").textContent = `${session.name} - ${DB.getAreaName(session.areaId)}`;
-    if (area) {
+    const isWardAccount = String(session.id || "").startsWith("ward_");
+    const headerSub = area
+      ? (isWardAccount ? `${area.ward} - ${area.name}` : `${session.name} - ${area.name}`)
+      : `${session.name} - ${DB.getAreaName(session.areaId)}`;
+    document.getElementById("residentHeaderSub").textContent = headerSub;
+    if (area && wardNameLabel) {
       wardNameLabel.textContent = `${area.ward} - ${area.name}`;
-      wardDeskCall.href = "tel:+91" + area.deskPhone;
-      wardDeskCall.innerHTML = `${ICONS.PHONE} <span>${DB.escapeHTML(t("wardDesk"))}: +91 ${DB.escapeHTML(area.deskPhone)}</span>`;
     }
   }
 
@@ -763,12 +776,12 @@
       const etaText = top.eta ? ` | ${DB.escapeHTML(t("eta"))} ${DB.escapeHTML(top.eta)}` : "";
       featuredBox.innerHTML = `
         <div class="live-hero-card">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
             <div class="live-pill"><span class="live-dot"></span>${DB.escapeHTML(t("liveNow"))}</div>
             ${priorityPill(top.priority, top.status)}
           </div>
           <div class="feed-cat-label">${DB.escapeHTML(catLabel(top.category))}</div>
-          <div style="font-size:18px; font-weight:800; margin:4px 0;">${DB.escapeHTML(top.title)}</div>
+          <div style="font-size:16px; font-weight:800; margin:2px 0;">${DB.escapeHTML(top.title)}</div>
           <p class="feed-desc">${DB.escapeHTML(top.description)}</p>
           <div class="feed-footer">
             <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.escapeHTML(areaName)}${etaText}</span>
@@ -936,7 +949,7 @@
               (q) => `
             <article class="feed-card">
               <div class="feed-card-top">
-                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("neededBy"))}: ${DB.escapeHTML(fmtTime(q.neededBy))}</span>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("queryTag"))}</span>
                 <span class="pill ${q.status === "Answered" ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(q.status === "Answered" ? t("answeredWord") : t("pendingWord"))}</span>
               </div>
               <div class="feed-title">${DB.escapeHTML(q.question)}</div>
@@ -1203,18 +1216,6 @@
     if (session && localStorage.getItem(DB.DB_KEY) !== lastRenderedDb) renderAll();
   }, 2500);
 
-  // Set minimum 24-hour advance datetime on picker
-  function refreshMinNeededBy() {
-    const input = document.getElementById("qaNeededBy");
-    if (!input) return;
-    const minDate = new Date(Date.now() + 24 * 60 * 60 * 1000);
-    const pad = (n) => String(n).padStart(2, "0");
-    const localIso = `${minDate.getFullYear()}-${pad(minDate.getMonth() + 1)}-${pad(minDate.getDate())}T${pad(minDate.getHours())}:${pad(minDate.getMinutes())}`;
-    input.min = localIso;
-    if (!input.value) input.value = localIso;
-  }
-  refreshMinNeededBy();
-
   // Toggle "I'm Affected" on live alerts
   document.getElementById("alertsList").addEventListener("click", (e) => {
     const btn = e.target.closest(".toggle-affected-btn");
@@ -1241,9 +1242,9 @@
     aiAnswerBox.classList.remove("hidden");
   }
 
-  askAiBtn.addEventListener("click", async () => {
+  async function requestQuickAiAnswer(questionText) {
     const qaMsg = document.getElementById("qaMsg");
-    const question = document.getElementById("qaQuestionInput").value.trim();
+    const question = String(questionText || "").trim();
     qaMsg.classList.remove("show");
     if (!question) {
       qaMsg.className = "msg-box msg-error show";
@@ -1254,46 +1255,112 @@
     askAiBtn.disabled = true;
     askAiBtn.textContent = t("aiThinking");
     try {
+      const db = DB.loadDB();
+      const activeAlerts = session
+        ? db.alerts
+            .filter((a) => a.areaId === session.areaId && a.status === "active")
+            .slice(0, 6)
+            .map((a) => ({
+              category: a.category,
+              title: a.title,
+              description: a.description,
+              eta: a.eta || ""
+            }))
+        : [];
+      const wardFaqs = session && Array.isArray(db.questions)
+        ? db.questions
+            .filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer)
+            .slice(0, 4)
+            .map((q) => ({ question: q.question, answer: q.answer }))
+        : [];
+
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question,
           lang: currentLang,
-          wardName: session ? DB.getAreaName(session.areaId) : ""
+          wardName: session ? DB.getAreaName(session.areaId) : "",
+          activeAlerts,
+          wardFaqs
         })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.answer) throw new Error("AI unavailable");
+      if (!res.ok || !data.answer) {
+        const errMsg = (data && data.error) ? String(data.error) : "";
+        if (data && data.detail) console.warn("AI API detail:", data.detail);
+        throw new Error(errMsg || t("aiError"));
+      }
       showAiAnswer(String(data.answer));
     } catch (err) {
       aiAnswerBox.classList.add("hidden");
       qaMsg.className = "msg-box msg-error show";
-      qaMsg.textContent = t("aiError");
+      qaMsg.textContent = (err && err.message && err.message !== "Failed to fetch") ? err.message : t("aiError");
     } finally {
       askAiBtn.disabled = false;
       askAiBtn.textContent = t("askAiBtn");
     }
+  }
+
+  askAiBtn.addEventListener("click", () => {
+    requestQuickAiAnswer(document.getElementById("qaQuestionInput").value);
   });
 
-  // Submit 24-Hr Advance Question
+  // Query Submitted Confirmation Modal
+  const qaSubmittedModal = document.getElementById("qaSubmittedModal");
+  const qaPopupAiBtn = document.getElementById("qaPopupAiBtn");
+  const qaPopupCloseBtn = document.getElementById("qaPopupCloseBtn");
+  const qaPopupXBtn = document.getElementById("qaPopupXBtn");
+  let lastSubmittedQuery = "";
+
+  function openQaModal() {
+    if (qaSubmittedModal) qaSubmittedModal.classList.remove("hidden");
+  }
+
+  function closeQaModal() {
+    if (qaSubmittedModal) qaSubmittedModal.classList.add("hidden");
+  }
+
+  if (qaPopupCloseBtn) qaPopupCloseBtn.addEventListener("click", closeQaModal);
+  if (qaPopupXBtn) qaPopupXBtn.addEventListener("click", closeQaModal);
+  if (qaSubmittedModal) {
+    qaSubmittedModal.addEventListener("click", (e) => {
+      if (e.target === qaSubmittedModal) closeQaModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && qaSubmittedModal && !qaSubmittedModal.classList.contains("hidden")) {
+      closeQaModal();
+    }
+  });
+  if (qaPopupAiBtn) {
+    qaPopupAiBtn.addEventListener("click", () => {
+      closeQaModal();
+      const inputEl = document.getElementById("qaQuestionInput");
+      if (inputEl && lastSubmittedQuery && !inputEl.value.trim()) {
+        inputEl.value = lastSubmittedQuery;
+      }
+      requestQuickAiAnswer(lastSubmittedQuery || (inputEl ? inputEl.value : ""));
+    });
+  }
+
+  // Submit Query (no 24-hr advance date restriction; opens popup notice)
   const askForm = document.getElementById("askQuestionForm");
   if (askForm) {
     askForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const qaMsg = document.getElementById("qaMsg");
       qaMsg.classList.remove("show");
+      const queryText = document.getElementById("qaQuestionInput").value.trim();
       try {
-        DB.submitQuestion({
-          question: document.getElementById("qaQuestionInput").value,
-          neededBy: document.getElementById("qaNeededBy").value
-        });
+        DB.submitQuestion({ question: queryText });
+        lastSubmittedQuery = queryText;
         askForm.reset();
-        refreshMinNeededBy();
         qaMsg.className = "msg-box msg-success show";
-        qaMsg.textContent = "Question sent to Ward Admin. You will be notified when answered.";
-        DB.showToast("Question submitted to Ward Desk.", "success");
+        qaMsg.textContent = t("qaSentSuccess");
+        DB.showToast(t("qaPopupTitle"), "success");
         renderAll();
+        openQaModal();
       } catch (err) {
         qaMsg.className = "msg-box msg-error show";
         qaMsg.textContent = err.message;
