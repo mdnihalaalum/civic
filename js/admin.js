@@ -1,4 +1,4 @@
-/* Namma Alert - Master Admin Console Controller (All Areas + Analytics) */
+/* TumkurNow - Master Admin Console Controller (All Areas + Analytics) */
 (function () {
   "use strict";
 
@@ -163,7 +163,7 @@
     ctx.fillRect(0, h - barH, w, barH);
     ctx.fillStyle = "#ffffff";
     ctx.font = `bold ${Math.max(12, Math.floor(w * 0.024))}px sans-serif`;
-    ctx.fillText(`Namma Alert Resolved Proof | ${new Date().toLocaleString("en-IN")}`, 10, h - 12);
+    ctx.fillText(`TumkurNow Resolved Proof | ${new Date().toLocaleString("en-IN")}`, 10, h - 12);
 
     setResolvedPhoto(adminPhotoCanvas.toDataURL("image/jpeg", 0.78));
   });
@@ -473,6 +473,14 @@
               : ""
           }
         </div>
+        ${
+          t.videoDataUrl && DB.sanitizeVideoUrl(t.videoDataUrl)
+            ? `<div class="video-block">
+                <div class="photo-label"><span>Live Compressed Video</span></div>
+                <video src="${DB.sanitizeVideoUrl(t.videoDataUrl)}" controls playsinline class="ticket-video"></video>
+              </div>`
+            : ""
+        }
         <div class="feed-footer">
           <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--ink); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} Open Live GPS Map</a>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -587,16 +595,12 @@
           .join("")
       : `<div class="empty-state">No SMS messages dispatched yet.</div>`;
 
-    // Ward Q&A Desk (skip re-render while admin is actively typing a reply)
+    // Ward Q&A Desk
     const qaBadge = document.getElementById("qaScopeBadge");
     if (qaBadge) qaBadge.textContent = scopeName;
     const areaQa = (Array.isArray(db.questions) ? db.questions : []).filter(matchArea);
     const qaListEl = document.getElementById("adminQaList");
-    const isTypingReply =
-      document.activeElement &&
-      document.activeElement.closest &&
-      document.activeElement.closest(".admin-qa-form");
-    if (qaListEl && !isTypingReply) {
+    if (qaListEl) {
       qaListEl.innerHTML = areaQa.length
         ? areaQa
             .map(
@@ -798,10 +802,9 @@
     if (e.key === DB.DB_KEY) renderDashboard();
   });
   window.addEventListener("db:updated", renderDashboard);
-
   setInterval(() => {
-    const active = document.activeElement;
-    if (active && active.closest && active.closest(".admin-qa-form")) return;
+    const activeEl = document.activeElement;
+    if (activeEl && activeEl.closest && activeEl.closest(".admin-qa-form")) return;
     renderDashboard();
   }, 2500);
 

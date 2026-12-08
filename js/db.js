@@ -1,52 +1,71 @@
-/* Namma Alert - Shared Firebase Realtime Database & Security Layer (Single Master Admin) */
+/* TumkurNow - Shared Firebase Realtime Database & Security Layer (Single Master Admin) */
 (function (global) {
   "use strict";
 
   const FIREBASE_DB_URL =
-    "https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app/civicpulse_db_v2.json";
-  const DB_KEY = "civicpulse_db_v2";
-  const SESSION_KEY = "civicpulse_active_session_v2";
-  const LOCKOUT_KEY = "civicpulse_admin_lockout_v2";
+    "https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app/tumkurnow_db_v4.json";
+  const DB_KEY = "tumkurnow_db_v4";
+  const SESSION_KEY = "tumkurnow_active_session_v4";
+  const LOCKOUT_KEY = "tumkurnow_admin_lockout_v4";
   const SALT = "CP_SALT_2026_";
   const MAX_LOGIN_ATTEMPTS = 5;
   const LOCKOUT_DURATION_MS = 30 * 1000;
 
   /* =========================================================================
-   * EDIT TEAM MEMBER NUMBERS HERE (3 Residents per Area = 15 Total)
-   * Slot 1 in each area is reserved for your team member's real phone/Gmail.
-   * Changes here take effect immediately on reload/deploy (even with Firebase).
+   * 5 BUSY TUMAKURU WARDS (3 Residents per Ward = 15 Total)
+   * Slot 1 = Team member number | Slots 2-3 = Sample residents
+   * Resident Login Password = ward1 / ward2 / ward3 / ward4 / ward5
    * ========================================================================= */
+  const WARD_PASSWORDS = {
+    mandipete: "ward1",
+    sit_extension: "ward2",
+    batawadi: "ward3",
+    kyathsandra: "ward4",
+    ss_puram: "ward5"
+  };
+
+  const AREAS_MASTER = [
+    { id: "mandipete",     name: "Mandipete",     ward: "Ward 1", lat: 13.3409, lng: 77.1010 },
+    { id: "sit_extension", name: "SIT Extension", ward: "Ward 2", lat: 13.3269, lng: 77.1261 },
+    { id: "batawadi",      name: "Batawadi",      ward: "Ward 3", lat: 13.3176, lng: 77.1318 },
+    { id: "kyathsandra",   name: "Kyathsandra",   ward: "Ward 4", lat: 13.3075, lng: 77.1456 },
+    { id: "ss_puram",      name: "S.S. Puram",    ward: "Ward 5", lat: 13.3382, lng: 77.1102 }
+  ];
+
   const RESIDENT_DIRECTORY = [
-    // --- AREA 1: Vinoba Nagar ---
-    { id: "res_vn_1", name: "Team Member 1 (Vinoba Nagar)", email: "team1.vn@gmail.com", phone: "9845100101", areaId: "vinoba_nagar", role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
-    { id: "res_vn_2", name: "Aarav Sharma",                 email: "aarav.vn@gmail.com", phone: "9845011111", areaId: "vinoba_nagar", role: "resident" },
-    { id: "res_vn_3", name: "Meera Joshi",                  email: "meera.vn@gmail.com", phone: "9845011112", areaId: "vinoba_nagar", role: "resident" },
+    // --- WARD 1: Mandipete (Password: ward1) ---
+    { id: "res_mp_1",  name: "Team Member 1 (Mandipete)",     email: "team1.mandipete@gmail.com",   phone: "9380645020", areaId: "mandipete",     ward: "Ward 1", role: "resident" },
+    { id: "res_mp_2",  name: "Aarav Sharma",                  email: "aarav.mp@gmail.com",          phone: "9845011111", areaId: "mandipete",     ward: "Ward 1", role: "resident" },
+    { id: "res_mp_3",  name: "Meera Joshi",                   email: "meera.mp@gmail.com",          phone: "9845011112", areaId: "mandipete",     ward: "Ward 1", role: "resident" },
 
-    // --- AREA 2: P.H. Colony ---
-    { id: "res_ph_1", name: "Team Member 2 (P.H. Colony)",  email: "team2.ph@gmail.com", phone: "9845200201", areaId: "ph_colony",    role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
-    { id: "res_ph_2", name: "Priya Nair",                   email: "priya.ph@gmail.com", phone: "9845022222", areaId: "ph_colony",    role: "resident" },
-    { id: "res_ph_3", name: "Vikram Shetty",                email: "vikram.ph@gmail.com",phone: "9845022223", areaId: "ph_colony",    role: "resident" },
+    // --- WARD 2: SIT Extension (Password: ward2) ---
+    { id: "res_sit_1", name: "Team Member 2 (SIT Extension)", email: "team2.sit@gmail.com",         phone: "9986614761", areaId: "sit_extension", ward: "Ward 2", role: "resident" },
+    { id: "res_sit_2", name: "Karthik Rao",                   email: "karthik.sit@gmail.com",       phone: "9845022222", areaId: "sit_extension", ward: "Ward 2", role: "resident" },
+    { id: "res_sit_3", name: "Ananya Gowda",                  email: "ananya.sit@gmail.com",        phone: "9845022223", areaId: "sit_extension", ward: "Ward 2", role: "resident" },
 
-    // --- AREA 3: SIT Extension ---
-    { id: "res_sit_1", name: "Team Member 3 (SIT Ext)",     email: "team3.sit@gmail.com",phone: "9845300301", areaId: "sit_extension",role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
-    { id: "res_sit_2", name: "Karthik Rao",                 email: "karthik.sit@gmail.com",phone: "9845033333",areaId: "sit_extension",role: "resident" },
-    { id: "res_sit_3", name: "Ananya Gowda",                email: "ananya.sit@gmail.com", phone: "9845033334",areaId: "sit_extension",role: "resident" },
+    // --- WARD 3: Batawadi (Password: ward3) ---
+    { id: "res_bt_1",  name: "Team Member 3 (Batawadi)",      email: "team3.batawadi@gmail.com",    phone: "9972994657", areaId: "batawadi",      ward: "Ward 3", role: "resident" },
+    { id: "res_bt_2",  name: "Sneha Kulkarni",                email: "sneha.bt@gmail.com",          phone: "9845033333", areaId: "batawadi",      ward: "Ward 3", role: "resident" },
+    { id: "res_bt_3",  name: "Darshan Hegde",                 email: "darshan.bt@gmail.com",        phone: "9845033334", areaId: "batawadi",      ward: "Ward 3", role: "resident" },
 
-    // --- AREA 4: Batawadi ---
-    { id: "res_bt_1", name: "Team Member 4 (Batawadi)",     email: "team4.bt@gmail.com", phone: "9845400401", areaId: "batawadi",     role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
-    { id: "res_bt_2", name: "Sneha Kulkarni",               email: "sneha.bt@gmail.com", phone: "9845044444", areaId: "batawadi",     role: "resident" },
-    { id: "res_bt_3", name: "Darshan Hegde",                email: "darshan.bt@gmail.com",phone: "9845044445",areaId: "batawadi",     role: "resident" },
+    // --- WARD 4: Kyathsandra (Password: ward4) ---
+    { id: "res_ky_1",  name: "Team Member 4 (Kyathsandra)",   email: "team4.kyathsandra@gmail.com", phone: "8150920071", areaId: "kyathsandra",   ward: "Ward 4", role: "resident" },
+    { id: "res_ky_2",  name: "Rohan Verma",                   email: "rohan.ky@gmail.com",          phone: "9845044444", areaId: "kyathsandra",   ward: "Ward 4", role: "resident" },
+    { id: "res_ky_3",  name: "Kavya Murthy",                  email: "kavya.ky@gmail.com",          phone: "9845044445", areaId: "kyathsandra",   ward: "Ward 4", role: "resident" },
 
-    // --- AREA 5: Kyathsandra ---
-    { id: "res_ky_1", name: "Team Member 5 (Kyathsandra)",  email: "team5.ky@gmail.com", phone: "9845500501", areaId: "kyathsandra",  role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
-    { id: "res_ky_2", name: "Rohan Verma",                  email: "rohan.ky@gmail.com", phone: "9845055555", areaId: "kyathsandra",  role: "resident" },
-    { id: "res_ky_3", name: "Kavya Murthy",                 email: "kavya.ky@gmail.com", phone: "9845055556", areaId: "kyathsandra",  role: "resident" }
+    // --- WARD 5: S.S. Puram (Password: ward5) ---
+    { id: "res_ssp_1", name: "Team Member 5 (S.S. Puram)",    email: "team5.sspuram@gmail.com",     phone: "9343208063", areaId: "ss_puram",      ward: "Ward 5", role: "resident" },
+    { id: "res_ssp_2", name: "Priya Nair",                    email: "priya.ssp@gmail.com",         phone: "9845055555", areaId: "ss_puram",      ward: "Ward 5", role: "resident" },
+    { id: "res_ssp_3", name: "Vikram Shetty",                 email: "vikram.ssp@gmail.com",        phone: "9845055556", areaId: "ss_puram",      ward: "Ward 5", role: "resident" }
   ];
 
   function cloneResidents() {
     return RESIDENT_DIRECTORY.map((r) => Object.assign({}, r));
   }
 
+  function cloneAreas() {
+    return AREAS_MASTER.map((a) => Object.assign({}, a));
+  }
 
   let isSavingToCloud = false;
   let lastLocalSaveAt = 0;
@@ -74,14 +93,19 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Strict Data-URI Validator to prevent Stored XSS on image render
+  // Strict Data-URI Validators
   function sanitizeImageUrl(url) {
     const s = String(url || "");
     if (s.length > 1650000) return "";
     return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
   }
 
-  // Strict GPS Coordinate Validator
+  function sanitizeVideoUrl(url) {
+    const s = String(url || "");
+    if (!s || s.length > 1500000) return "";
+    return /^data:video\/(webm|mp4)(?:;[a-zA-Z0-9=.,\s-]+)?;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
+  }
+
   function safeCoord(val) {
     const n = Number(val);
     return Number.isFinite(n) && n >= -180 && n <= 180 ? Number(n.toFixed(6)) : 0;
@@ -100,12 +124,13 @@
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     let suffix = "";
     for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
-    return `NA-${num}-${suffix}`;
+    return `TN-${num}-${suffix}`;
   }
 
-  function formatTime(iso) {
+  function formatTime(iso, lang) {
     try {
-      return new Date(iso).toLocaleString("en-IN", {
+      const locale = lang === "kn" ? "kn-IN" : lang === "hi" ? "hi-IN" : "en-IN";
+      return new Date(iso).toLocaleString(locale, {
         day: "2-digit",
         month: "short",
         hour: "2-digit",
@@ -132,23 +157,17 @@
     const tMinus = (mins) => new Date(now.getTime() - mins * 60000).toISOString();
 
     return {
-      areas: [
-        { id: "vinoba_nagar", name: "Vinoba Nagar", ward: "Ward 11", lat: 13.3379, lng: 77.1173 },
-        { id: "ph_colony", name: "P.H. Colony", ward: "Ward 12", lat: 13.3412, lng: 77.1125 },
-        { id: "sit_extension", name: "SIT Extension", ward: "Ward 14", lat: 13.3269, lng: 77.1261 },
-        { id: "batawadi", name: "Batawadi", ward: "Ward 18", lat: 13.3176, lng: 77.1318 },
-        { id: "kyathsandra", name: "Kyathsandra", ward: "Ward 22", lat: 13.3075, lng: 77.1456 }
-      ],
+      areas: cloneAreas(),
       residents: cloneResidents(),
       admins: [getMasterAdminRecord()],
       alerts: [
         {
           id: "alt_seed_1",
-          areaId: "vinoba_nagar",
+          areaId: "mandipete",
           category: "Water Supply",
           priority: "CRITICAL",
-          title: "Water supply interruption near 2nd Cross",
-          description: "Main pipeline pressure check underway. Water supply will be restored by 1:30 PM.",
+          title: "Water supply interruption near Mandipete Grain Market",
+          description: "Main pipeline pressure check underway near 2nd Cross. Water supply will be restored by 1:30 PM.",
           eta: "1:30 PM",
           status: "active",
           createdBy: "City Municipal Admin",
@@ -157,19 +176,6 @@
         },
         {
           id: "alt_seed_2",
-          areaId: "ph_colony",
-          category: "Electricity",
-          priority: "HIGH",
-          title: "Scheduled power maintenance, 10 AM to 1 PM",
-          description: "BESCOM transformer servicing on Main Road. Please plan lifts and home equipment accordingly.",
-          eta: "1:00 PM",
-          status: "active",
-          createdBy: "City Municipal Admin",
-          createdAt: tMinus(30),
-          resolvedAt: null
-        },
-        {
-          id: "alt_seed_3",
           areaId: "sit_extension",
           category: "Transportation",
           priority: "MEDIUM",
@@ -178,18 +184,57 @@
           eta: "2:15 PM",
           status: "active",
           createdBy: "City Municipal Admin",
+          createdAt: tMinus(30),
+          resolvedAt: null
+        },
+        {
+          id: "alt_seed_3",
+          areaId: "batawadi",
+          category: "Electricity",
+          priority: "HIGH",
+          title: "Scheduled power maintenance, 10 AM to 1 PM",
+          description: "BESCOM transformer servicing on Batawadi Main Road. Please plan lifts and commercial equipment accordingly.",
+          eta: "1:00 PM",
+          status: "active",
+          createdBy: "City Municipal Admin",
+          createdAt: tMinus(25),
+          resolvedAt: null
+        },
+        {
+          id: "alt_seed_4",
+          areaId: "kyathsandra",
+          category: "Road Closure",
+          priority: "HIGH",
+          title: "Service road lane restricted near NH-48 junction",
+          description: "Heavy culvert repair work underway near Kyathsandra flyover approach. Use alternate market road.",
+          eta: "5:00 PM",
+          status: "active",
+          createdBy: "City Municipal Admin",
           createdAt: tMinus(20),
+          resolvedAt: null
+        },
+        {
+          id: "alt_seed_5",
+          areaId: "ss_puram",
+          category: "Garbage Collection",
+          priority: "MEDIUM",
+          title: "Evening sanitation drive along S.S. Puram Main Road",
+          description: "Additional tipper vans scheduled at 5:30 PM for commercial shops and residential cross roads.",
+          eta: "6:30 PM",
+          status: "active",
+          createdBy: "City Municipal Admin",
+          createdAt: tMinus(15),
           resolvedAt: null
         }
       ],
       schemes: [
         {
           id: "sch_seed_1",
-          areaId: "vinoba_nagar",
+          areaId: "mandipete",
           postType: "scheme",
           title: "Rooftop Solar Subsidy Drive 2026",
           department: "Energy & Civic Welfare",
-          details: "Residents can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.",
+          details: "Residents and shop owners can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.",
           deadline: "31 Dec 2026",
           createdAt: tMinus(180)
         },
@@ -202,32 +247,57 @@
           details: "Smart LED lights are being installed across all cross roads in SIT Extension this week.",
           deadline: "",
           createdAt: tMinus(120)
+        },
+        {
+          id: "sch_seed_3",
+          areaId: "batawadi",
+          postType: "announcement",
+          title: "Batawadi Footpath & Drainage Modernization",
+          department: "",
+          details: "Stormwater drain desilting and new pedestrian paving started from Batawadi Circle to APMC road.",
+          deadline: "",
+          createdAt: tMinus(100)
         }
       ],
       tickets: [],
       questions: [
         {
           id: "qa_seed_1",
-          areaId: "vinoba_nagar",
-          residentId: "res_vn_2",
+          areaId: "mandipete",
+          residentId: "res_mp_2",
           residentName: "Aarav Sharma",
-          question: "Which city bus goes from Vinoba Nagar to Tumakuru KSRTC Bus Stand after 7:30 AM?",
+          question: "Which city bus goes from Mandipete to Tumakuru KSRTC Bus Stand after 7:30 AM?",
           neededBy: new Date(now.getTime() + 36 * 3600000).toISOString(),
           status: "Answered",
-          answer: "Bus Route 4A and 4B depart every 15 minutes from Vinoba Nagar Main Road starting 6:45 AM.",
+          answer: "Bus Route 4A and 4B depart every 15 minutes from Mandipete Main Circle starting 6:45 AM.",
+          aiAnswer: "",
           isPublicFaq: true,
           createdAt: tMinus(140),
           answeredAt: tMinus(90)
+        },
+        {
+          id: "qa_seed_2",
+          areaId: "sit_extension",
+          residentId: "res_sit_2",
+          residentName: "Karthik Rao",
+          question: "What time does the morning garbage collection tipper arrive on SIT Main Road?",
+          neededBy: new Date(now.getTime() + 30 * 3600000).toISOString(),
+          status: "Answered",
+          answer: "Municipal tipper vans cover SIT Extension between 7:15 AM and 8:30 AM daily.",
+          aiAnswer: "",
+          isPublicFaq: true,
+          createdAt: tMinus(110),
+          answeredAt: tMinus(70)
         }
       ],
       smsLogs: [
         {
           id: "sms_seed_1",
-          areaId: "vinoba_nagar",
-          recipientId: "res_vn_2",
-          recipientName: "Aarav Sharma",
-          recipientPhone: "+91 9845011111",
-          message: "[Namma Alert] Welcome to Vinoba Nagar Ward Board. You will receive SMS notices here when alerts are resolved.",
+          areaId: "mandipete",
+          recipientId: "res_mp_1",
+          recipientName: "Team Member 1 (Mandipete)",
+          recipientPhone: "+91 9380645020",
+          message: "[TumkurNow] Welcome to Mandipete (Ward 1) Board. You will receive SMS confirmations here when alerts or complaints are resolved.",
           sentAt: tMinus(200),
           read: false
         }
@@ -239,16 +309,9 @@
     const seed = getSeedData();
     if (!data || typeof data !== "object") return seed;
     return {
-      areas: Array.isArray(data.areas) && data.areas.length ? data.areas : seed.areas,
-      // Always keep RESIDENT_DIRECTORY authoritative so edited team numbers work immediately
-      residents: cloneResidents().map((base) => {
-        const cloudMatch = Array.isArray(data.residents) ? data.residents.find((r) => r && r.id === base.id) : null;
-        if (cloudMatch && cloudMatch.areaId && seed.areas.some((a) => a.id === cloudMatch.areaId)) {
-          base.areaId = cloudMatch.areaId;
-        }
-        return base;
-      }),
-      // Always enforce single Master Admin record even if old Firebase data had multiple admins
+      // Keep the 5 Tumakuru areas & resident directory authoritative (locked wards)
+      areas: cloneAreas(),
+      residents: cloneResidents(),
       admins: [getMasterAdminRecord()],
       alerts: Array.isArray(data.alerts) ? data.alerts : [],
       schemes: Array.isArray(data.schemes) ? data.schemes : [],
@@ -316,7 +379,7 @@
   }
 
   syncFromCloud();
-  setInterval(syncFromCloud, 2000);
+  setInterval(syncFromCloud, 2500);
 
   function isMasterAdmin(session) {
     return Boolean(session && session.role === "admin" && session.id === "adm_master");
@@ -362,9 +425,11 @@
     localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state));
   }
 
-  function loginResident(identifier) {
+  function loginResident(identifier, password) {
     const clean = String(identifier || "").trim();
-    if (!clean) return { ok: false, error: "Enter your Gmail address or 10-digit phone number." };
+    const cleanPass = String(password || "").trim().toLowerCase();
+    if (!clean) return { ok: false, error: "Enter your registered 10-digit mobile number or Gmail address." };
+    if (!cleanPass) return { ok: false, error: "Enter your Ward Password (e.g., ward1 to ward5)." };
 
     const db = loadDB();
     const lowerEmail = clean.toLowerCase();
@@ -374,7 +439,12 @@
       return r.email.toLowerCase() === lowerEmail || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone);
     });
 
-    if (!user) return { ok: false, error: "No resident account found for that Gmail or Phone number." };
+    if (!user) return { ok: false, error: "No resident account found for that phone number or Gmail." };
+
+    const expectedPass = WARD_PASSWORDS[user.areaId];
+    if (!expectedPass || cleanPass !== expectedPass) {
+      return { ok: false, error: `Invalid Ward Password for ${getAreaName(user.areaId)}.` };
+    }
 
     const session = {
       id: user.id,
@@ -382,6 +452,7 @@
       email: user.email,
       phone: user.phone,
       areaId: user.areaId,
+      ward: user.ward,
       role: "resident",
       loginAt: new Date().toISOString()
     };
@@ -425,55 +496,32 @@
     return { ok: true, session };
   }
 
-  function findNearestArea(lat, lng) {
-    const db = loadDB();
-    let best = db.areas[0];
-    let minDist = Infinity;
-    for (const a of db.areas) {
-      const dLat = (a.lat - lat) * Math.PI / 180;
-      const dLng = (a.lng - lng) * Math.PI / 180;
-      const x = Math.sin(dLat / 2) ** 2 +
-        Math.cos(lat * Math.PI / 180) * Math.cos(a.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
-      const dist = 2 * 6371 * Math.asin(Math.sqrt(x));
-      if (dist < minDist) {
-        minDist = dist;
-        best = a;
-      }
-    }
-    return { area: best, distanceKm: Number(minDist.toFixed(2)) };
+  function getArea(areaId) {
+    return AREAS_MASTER.find((a) => a.id === areaId) || null;
   }
 
   function getAreaName(areaId) {
     if (areaId === "ALL") return "All Areas";
-    const db = loadDB();
-    const found = db.areas.find((a) => a.id === areaId);
+    const found = getArea(areaId);
     return found ? found.name : areaId;
   }
 
-  function updateResidentArea(newAreaId) {
-    const session = getSession();
-    if (!session || session.role !== "resident") throw new Error("Unauthorized");
-    const db = loadDB();
-    if (!db.areas.some((a) => a.id === newAreaId)) throw new Error("Invalid area");
-    session.areaId = newAreaId;
-    setSession(session);
-    const res = db.residents.find((r) => r.id === session.id);
-    if (res) {
-      res.areaId = newAreaId;
-      saveDB(db);
-    }
-    return session;
-  }
-
-  function submitTicket({ title, category, description, exactLocation, photoDataUrl, lat, lng, capturedAt }) {
+  function submitTicket({ title, category, description, exactLocation, photoDataUrl, videoDataUrl, lat, lng, capturedAt }) {
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
 
     const validImageRegex = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
     if (!photoDataUrl || !validImageRegex.test(photoDataUrl)) {
-      throw new Error("Live camera capture is required.");
+      throw new Error("Live camera photo capture is required.");
     }
     if (photoDataUrl.length > 1600000) throw new Error("Captured image is too large.");
+
+    let cleanVideo = "";
+    if (videoDataUrl) {
+      cleanVideo = sanitizeVideoUrl(videoDataUrl);
+      if (!cleanVideo) throw new Error("Compressed video is invalid or exceeds 1.5 MB limit.");
+    }
+
     if (typeof lat !== "number" || typeof lng !== "number" || Number.isNaN(lat) || Number.isNaN(lng)) {
       throw new Error("Live GPS coordinates are required.");
     }
@@ -491,6 +539,7 @@
       description: String(description || "").trim().slice(0, 500),
       exactLocation: String(exactLocation || "").trim().slice(0, 120),
       photoDataUrl,
+      videoDataUrl: cleanVideo || null,
       resolvedPhotoDataUrl: null,
       resolvedAt: null,
       lat: Number(lat.toFixed(6)),
@@ -619,7 +668,7 @@
         recipientId: res.id,
         recipientName: res.name,
         recipientPhone: "+91 " + res.phone,
-        message: `[Namma Alert - ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
+        message: `[TumkurNow - ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -682,7 +731,7 @@
         recipientId: ticket.residentId,
         recipientName: ticket.residentName,
         recipientPhone: "+91 " + ticket.residentPhone,
-        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with before/after proof photo.`,
+        message: `[TumkurNow - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with before/after proof photo.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -760,6 +809,7 @@
       neededBy: neededDate.toISOString(),
       status: "Pending",
       answer: "",
+      aiAnswer: "",
       isPublicFaq: false,
       createdAt: new Date().toISOString(),
       answeredAt: null
@@ -767,6 +817,17 @@
     db.questions.unshift(item);
     saveDB(db);
     return item;
+  }
+
+  function saveAiAnswer(questionId, aiText) {
+    const session = getSession();
+    if (!session || session.role !== "resident") return null;
+    const db = loadDB();
+    const q = db.questions.find((item) => item.id === questionId && item.residentId === session.id);
+    if (!q) return null;
+    q.aiAnswer = String(aiText || "").trim().slice(0, 800);
+    saveDB(db);
+    return q;
   }
 
   function answerQuestion(questionId, answerText, shareToFaq) {
@@ -792,7 +853,7 @@
       recipientId: q.residentId,
       recipientName: q.residentName,
       recipientPhone: "+91 " + (q.residentPhone || ""),
-      message: `[Namma Alert - ${areaName}] Ward Desk answered your question: "${q.question.slice(0, 50)}..."`,
+      message: `[TumkurNow - ${areaName}] Ward Desk answered your question: "${q.question.slice(0, 50)}..."`,
       sentAt: new Date().toISOString(),
       read: false
     });
@@ -836,6 +897,7 @@
     DB_KEY,
     escapeHTML,
     sanitizeImageUrl,
+    sanitizeVideoUrl,
     safeCoord,
     formatTime,
     loadDB,
@@ -844,9 +906,8 @@
     clearSession,
     loginResident,
     loginAdmin,
-    findNearestArea,
+    getArea,
     getAreaName,
-    updateResidentArea,
     submitTicket,
     deleteTicketAsResident,
     markSmsAsRead,
@@ -859,6 +920,7 @@
     deleteTicketAsAdmin,
     toggleAlertAffected,
     submitQuestion,
+    saveAiAnswer,
     answerQuestion,
     deleteQuestion,
     showToast
