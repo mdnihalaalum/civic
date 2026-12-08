@@ -147,7 +147,16 @@
       imAffected: "I'm Affected",
       affectedMarked: "Marked Affected",
       noMyQuestions: "You have not asked any questions yet.",
-      noPublicFaq: "No public FAQs shared for this ward yet."
+      noPublicFaq: "No public FAQs shared for this ward yet.",
+      fabQuery: "Query",
+      chatTitle: "Query Chat",
+      chatSub: "Instant AI & Ward Desk help",
+      chatPlaceholder: "Type your ward query...",
+      chatSend: "Send",
+      chatWelcome: "Hi! Ask any question about your ward for a quick AI answer, or forward it directly to your Ward Admin.",
+      chatSendToAdmin: "Send to Ward Admin",
+      chatSentToAdmin: "Sent to Ward Admin",
+      chatAdminQueued: "Query submitted to Ward Admin. Official answer may take a minimum of 24 hours."
     },
     kn: {
       brandSub: "ಸ್ಮಾರ್ಟ್ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳು",
@@ -288,7 +297,16 @@
       imAffected: "ನನಗೂ ಸಮಸ್ಯೆ ಇದೆ",
       affectedMarked: "ದಾಖಲಾಗಿದೆ",
       noMyQuestions: "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿಲ್ಲ.",
-      noPublicFaq: "ಈ ವಾರ್ಡ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ FAQ ಹಂಚಲಾಗಿಲ್ಲ."
+      noPublicFaq: "ಈ ವಾರ್ಡ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ FAQ ಹಂಚಲಾಗಿಲ್ಲ.",
+      fabQuery: "ಪ್ರಶ್ನೆ",
+      chatTitle: "ಪ್ರಶ್ನೆ ಚಾಟ್",
+      chatSub: "ತ್ವರಿತ AI ಮತ್ತು ವಾರ್ಡ್ ಸಹಾಯ",
+      chatPlaceholder: "ನಿಮ್ಮ ವಾರ್ಡ್ ಪ್ರಶ್ನೆ ಟೈಪ್ ಮಾಡಿ...",
+      chatSend: "ಕಳುಹಿಸಿ",
+      chatWelcome: "ನಮಸ್ಕಾರ! ತ್ವರಿತ AI ಉತ್ತರಕ್ಕಾಗಿ ನಿಮ್ಮ ವಾರ್ಡ್ ಬಗ್ಗೆ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಅಥವಾ ನೇರವಾಗಿ ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ.",
+      chatSendToAdmin: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ",
+      chatSentToAdmin: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
+      chatAdminQueued: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು."
     },
     hi: {
       brandSub: "स्मार्ट कम्युनिटी अलर्ट",
@@ -429,7 +447,16 @@
       imAffected: "मैं भी प्रभावित हूँ",
       affectedMarked: "प्रभावित दर्ज",
       noMyQuestions: "आपने अभी तक कोई प्रश्न नहीं पूछा है।",
-      noPublicFaq: "इस वार्ड के लिए अभी कोई पब्लिक FAQ नहीं है।"
+      noPublicFaq: "इस वार्ड के लिए अभी कोई पब्लिक FAQ नहीं है।",
+      fabQuery: "पूछें",
+      chatTitle: "क्वेरी चैट",
+      chatSub: "त्वरित AI और वार्ड सहायता",
+      chatPlaceholder: "अपना वार्ड प्रश्न लिखें...",
+      chatSend: "भेजें",
+      chatWelcome: "नमस्ते! तुरंत AI उत्तर के लिए अपने वार्ड के बारे में कोई भी प्रश्न पूछें, या सीधे वार्ड एडमिन को भेजें।",
+      chatSendToAdmin: "वार्ड एडमिन को भेजें",
+      chatSentToAdmin: "वार्ड एडमिन को भेजा गया",
+      chatAdminQueued: "प्रश्न सबमिट हो गया। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं।"
     }
   };
 
@@ -727,6 +754,7 @@
     }
 
     applyLanguage();
+    restoreFabPosition();
   }
 
   // Ward is locked to the logged-in account: ward name only (no switching, no ward desk phone shown)
@@ -1381,6 +1409,263 @@
       } catch (err) {
         DB.showToast(err.message, "error");
       }
+    });
+  }
+
+  // =========================================================================
+  // Draggable Floating Query Button + Direct Query Chat (across all tabs)
+  // =========================================================================
+  const FAB_POS_KEY = "tumkurnow_fab_pos_v1";
+  const floatingFab = document.getElementById("floatingQueryFab");
+  const queryChatBackdrop = document.getElementById("queryChatBackdrop");
+  const queryChatPanel = document.getElementById("queryChatPanel");
+  const queryChatSub = document.getElementById("queryChatSub");
+  const queryChatMessages = document.getElementById("queryChatMessages");
+  const queryChatForm = document.getElementById("queryChatForm");
+  const queryChatInput = document.getElementById("queryChatInput");
+  const queryChatSendBtn = document.getElementById("queryChatSendBtn");
+  const closeQueryChatBtn = document.getElementById("closeQueryChatBtn");
+  let chatInitialized = false;
+
+  function clampFabPosition(x, y) {
+    if (!floatingFab) return { x: 16, y: 16 };
+    const rect = floatingFab.getBoundingClientRect();
+    const w = rect.width || 96;
+    const h = rect.height || 46;
+    const margin = 8;
+    const maxX = Math.max(margin, window.innerWidth - w - margin);
+    const maxY = Math.max(margin, window.innerHeight - h - margin);
+    return {
+      x: Math.min(Math.max(margin, x), maxX),
+      y: Math.min(Math.max(margin, y), maxY)
+    };
+  }
+
+  function applyFabPosition(x, y) {
+    if (!floatingFab) return { x: 16, y: 16 };
+    const clamped = clampFabPosition(x, y);
+    floatingFab.style.left = clamped.x + "px";
+    floatingFab.style.top = clamped.y + "px";
+    floatingFab.style.right = "auto";
+    floatingFab.style.bottom = "auto";
+    return clamped;
+  }
+
+  function restoreFabPosition() {
+    if (!floatingFab) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || "null");
+      if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
+        applyFabPosition(saved.x, saved.y);
+      }
+    } catch (e) {}
+  }
+
+  function appendChatBubble(role, text, extraClass, queryForAdmin) {
+    if (!queryChatMessages) return null;
+    const div = document.createElement("div");
+    div.className = "chat-bubble " + role + (extraClass ? " " + extraClass : "");
+    const body = document.createElement("div");
+    body.textContent = text;
+    div.appendChild(body);
+
+    if (queryForAdmin) {
+      const actions = document.createElement("div");
+      actions.className = "chat-bubble-actions";
+      const sendAdminBtn = document.createElement("button");
+      sendAdminBtn.type = "button";
+      sendAdminBtn.className = "btn btn-outline btn-sm";
+      sendAdminBtn.textContent = t("chatSendToAdmin");
+      sendAdminBtn.addEventListener("click", () => {
+        try {
+          DB.submitQuestion({ question: queryForAdmin });
+          sendAdminBtn.disabled = true;
+          sendAdminBtn.textContent = t("chatSentToAdmin");
+          appendChatBubble("bot", t("chatAdminQueued"), "notice");
+          DB.showToast(t("qaPopupTitle"), "success");
+          renderAll();
+        } catch (err) {
+          appendChatBubble("bot", err.message, "error");
+        }
+      });
+      actions.appendChild(sendAdminBtn);
+      div.appendChild(actions);
+    }
+
+    queryChatMessages.appendChild(div);
+    queryChatMessages.scrollTop = queryChatMessages.scrollHeight;
+    return div;
+  }
+
+  function openQueryChat() {
+    if (!queryChatPanel || !session) return;
+    const area = DB.getArea(session.areaId);
+    if (queryChatSub) {
+      queryChatSub.textContent = area ? `${area.ward} - ${area.name}` : t("chatSub");
+    }
+    if (!chatInitialized && queryChatMessages) {
+      queryChatMessages.textContent = "";
+      appendChatBubble("bot", t("chatWelcome"));
+      chatInitialized = true;
+    }
+    if (queryChatBackdrop) queryChatBackdrop.classList.remove("hidden");
+    queryChatPanel.classList.remove("hidden");
+    if (queryChatInput) {
+      setTimeout(() => queryChatInput.focus(), 60);
+    }
+  }
+
+  function closeQueryChat() {
+    if (queryChatBackdrop) queryChatBackdrop.classList.add("hidden");
+    if (queryChatPanel) queryChatPanel.classList.add("hidden");
+  }
+
+  if (floatingFab) {
+    let isPointerDown = false;
+    let didDrag = false;
+    let startX = 0;
+    let startY = 0;
+    let origLeft = 0;
+    let origTop = 0;
+    let activePointerId = null;
+
+    floatingFab.addEventListener("pointerdown", (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      isPointerDown = true;
+      didDrag = false;
+      activePointerId = e.pointerId;
+      const rect = floatingFab.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origLeft = rect.left;
+      origTop = rect.top;
+      if (floatingFab.setPointerCapture) {
+        try {
+          floatingFab.setPointerCapture(e.pointerId);
+        } catch (err) {}
+      }
+    });
+
+    floatingFab.addEventListener("pointermove", (e) => {
+      if (!isPointerDown || e.pointerId !== activePointerId) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (!didDrag && Math.hypot(dx, dy) > 6) {
+        didDrag = true;
+        floatingFab.classList.add("dragging");
+      }
+      if (didDrag) {
+        applyFabPosition(origLeft + dx, origTop + dy);
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (!isPointerDown || e.pointerId !== activePointerId) return;
+      isPointerDown = false;
+      activePointerId = null;
+      floatingFab.classList.remove("dragging");
+      if (didDrag) {
+        const rect = floatingFab.getBoundingClientRect();
+        const saved = applyFabPosition(rect.left, rect.top);
+        try {
+          localStorage.setItem(FAB_POS_KEY, JSON.stringify(saved));
+        } catch (err) {}
+      } else {
+        if (queryChatPanel && !queryChatPanel.classList.contains("hidden")) {
+          closeQueryChat();
+        } else {
+          openQueryChat();
+        }
+      }
+    };
+
+    floatingFab.addEventListener("pointerup", finishDrag);
+    floatingFab.addEventListener("pointercancel", finishDrag);
+
+    window.addEventListener("resize", () => {
+      if (floatingFab.style.left && floatingFab.style.top) {
+        applyFabPosition(parseFloat(floatingFab.style.left), parseFloat(floatingFab.style.top));
+      }
+    });
+  }
+
+  if (closeQueryChatBtn) closeQueryChatBtn.addEventListener("click", closeQueryChat);
+  if (queryChatBackdrop) queryChatBackdrop.addEventListener("click", closeQueryChat);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && queryChatPanel && !queryChatPanel.classList.contains("hidden")) {
+      closeQueryChat();
+    }
+  });
+
+  if (queryChatForm) {
+    queryChatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!session) return;
+      const question = queryChatInput.value.trim();
+      if (!question) return;
+
+      queryChatInput.value = "";
+      appendChatBubble("user", question);
+      const thinkingBubble = appendChatBubble("bot", t("aiThinking"));
+      queryChatInput.disabled = true;
+      queryChatSendBtn.disabled = true;
+
+      try {
+        const db = DB.loadDB();
+        const activeAlerts = db.alerts
+          .filter((a) => a.areaId === session.areaId && a.status === "active")
+          .slice(0, 6)
+          .map((a) => ({
+            category: a.category,
+            title: a.title,
+            description: a.description,
+            eta: a.eta || ""
+          }));
+        const wardFaqs = Array.isArray(db.questions)
+          ? db.questions
+              .filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer)
+              .slice(0, 4)
+              .map((q) => ({ question: q.question, answer: q.answer }))
+          : [];
+
+        const res = await fetch("/api/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question,
+            lang: currentLang,
+            wardName: DB.getAreaName(session.areaId),
+            activeAlerts,
+            wardFaqs
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (thinkingBubble) thinkingBubble.remove();
+
+        if (!res.ok || !data.answer) {
+          const errMsg = (data && data.error) ? String(data.error) : t("aiError");
+          appendChatBubble("bot", errMsg, "error", question);
+        } else {
+          appendChatBubble("bot", String(data.answer), "", question);
+        }
+      } catch (err) {
+        if (thinkingBubble) thinkingBubble.remove();
+        appendChatBubble("bot", t("aiError"), "error", question);
+      } finally {
+        queryChatInput.disabled = false;
+        queryChatSendBtn.disabled = false;
+        queryChatInput.focus();
+      }
+    });
+  }
+
+  // Close & reset query chat on logout
+  const logoutBtnForChat = document.getElementById("residentLogoutBtn");
+  if (logoutBtnForChat) {
+    logoutBtnForChat.addEventListener("click", () => {
+      closeQueryChat();
+      chatInitialized = false;
+      if (queryChatMessages) queryChatMessages.textContent = "";
     });
   }
 

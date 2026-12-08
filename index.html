@@ -324,6 +324,36 @@
       <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span data-i18n="mobUpdates">Updates</span></button>
       <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="mobSms">SMS</span><span id="mobSmsBadge" class="count-badge hidden">0</span></button>
     </nav>
+
+    <!-- Draggable Floating Query Button (visible across all tabs) -->
+    <button type="button" id="floatingQueryFab" class="floating-query-fab" aria-label="Ask a Query" title="Drag anywhere or click to open Query Chat">
+      <svg class="icon fab-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.7 9.3a2.3 2.3 0 0 1 4.5.7c0 1.4-2.2 2-2.2 2"/><line x1="12" y1="15.5" x2="12.01" y2="15.5"/></svg>
+      <span class="fab-label" data-i18n="fabQuery">Query</span>
+    </button>
+
+    <!-- Direct Query Chat Drawer -->
+    <div id="queryChatBackdrop" class="chat-backdrop hidden" aria-hidden="true"></div>
+    <section id="queryChatPanel" class="query-chat-panel hidden" role="dialog" aria-modal="true" aria-labelledby="queryChatTitle">
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <div class="chat-avatar">
+            <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          </div>
+          <div>
+            <div id="queryChatTitle" class="chat-title" data-i18n="chatTitle">Query Chat</div>
+            <div id="queryChatSub" class="chat-sub" data-i18n="chatSub">Instant AI &amp; Ward Desk help</div>
+          </div>
+        </div>
+        <button type="button" id="closeQueryChatBtn" class="btn btn-outline btn-sm chat-close-btn" aria-label="Close">&times;</button>
+      </header>
+
+      <div id="queryChatMessages" class="chat-messages"></div>
+
+      <form id="queryChatForm" class="chat-input-bar" autocomplete="off">
+        <input type="text" id="queryChatInput" maxlength="400" placeholder="Type your ward query..." data-i18n-placeholder="chatPlaceholder" required />
+        <button type="submit" id="queryChatSendBtn" class="btn btn-dark btn-sm chat-send-btn" data-i18n="chatSend">Send</button>
+      </form>
+    </section>
   </div>
 
   <!-- Query Submitted Confirmation Popup -->
