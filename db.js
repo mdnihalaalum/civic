@@ -1,4 +1,4 @@
-/* CivicPulse Shared Database & Security Layer (Firebase Realtime DB + localStorage cache) */
+/* Namma Alert — Shared Firebase Realtime Database & Security Layer */
 (function (global) {
   "use strict";
 
@@ -14,7 +14,6 @@
   let isSavingToCloud = false;
   let lastLocalSaveAt = 0;
 
-  // Deterministic hash (works offline and online)
   function hashPassword(plain) {
     const text = SALT + String(plain || "");
     let h1 = (0xdeadbeef ^ text.length) >>> 0;
@@ -29,7 +28,6 @@
     return h2.toString(16).padStart(8, "0") + h1.toString(16).padStart(8, "0");
   }
 
-  // Strict XSS Sanitizer
   function escapeHTML(str) {
     return String(str == null ? "" : str)
       .replace(/&/g, "&amp;")
@@ -44,7 +42,15 @@
   }
 
   function generateId(prefix) {
-    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+  }
+
+  function generateTrackingCode() {
+    const num = Math.floor(100000 + Math.random() * 900000);
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let suffix = "";
+    for (let i = 0; i < 4; i++) suffix += chars[Math.floor(Math.random() * chars.length)];
+    return `NA-${num}-${suffix}`;
   }
 
   function formatTime(iso) {
@@ -60,18 +66,17 @@
     }
   }
 
-  // Seed Database: 5 Areas, 1 Public Resident per Area, 1 Admin per Area
   function getSeedData() {
     const now = new Date();
     const tMinus = (mins) => new Date(now.getTime() - mins * 60000).toISOString();
 
     return {
       areas: [
-        { id: "vinoba_nagar", name: "Vinoba Nagar", lat: 13.3379, lng: 77.1173 },
-        { id: "ph_colony", name: "P.H. Colony", lat: 13.3412, lng: 77.1125 },
-        { id: "sit_extension", name: "SIT Extension", lat: 13.3269, lng: 77.1261 },
-        { id: "batawadi", name: "Batawadi", lat: 13.3176, lng: 77.1318 },
-        { id: "kyathsandra", name: "Kyathsandra", lat: 13.3075, lng: 77.1456 }
+        { id: "vinoba_nagar", name: "Vinoba Nagar", ward: "Ward 11", lat: 13.3379, lng: 77.1173 },
+        { id: "ph_colony", name: "P.H. Colony", ward: "Ward 12", lat: 13.3412, lng: 77.1125 },
+        { id: "sit_extension", name: "SIT Extension", ward: "Ward 14", lat: 13.3269, lng: 77.1261 },
+        { id: "batawadi", name: "Batawadi", ward: "Ward 18", lat: 13.3176, lng: 77.1318 },
+        { id: "kyathsandra", name: "Kyathsandra", ward: "Ward 22", lat: 13.3075, lng: 77.1456 }
       ],
       residents: [
         { id: "res_01", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9845011111", areaId: "vinoba_nagar", role: "resident" },
@@ -92,8 +97,9 @@
           id: "alt_seed_1",
           areaId: "vinoba_nagar",
           category: "Water Supply",
-          title: "Morning Water Tanker Schedule Delayed",
-          description: "Main pipeline pressure check near 2nd Cross. Supply expected to resume by 1:30 PM.",
+          priority: "CRITICAL",
+          title: "Water supply interruption near 2nd Cross",
+          description: "Main pipeline pressure check underway. Water supply will be restored by 1:30 PM.",
           eta: "1:30 PM",
           status: "active",
           createdBy: "Vinoba Nagar Ward Officer",
@@ -103,10 +109,11 @@
         {
           id: "alt_seed_2",
           areaId: "ph_colony",
-          category: "Power Cut",
-          title: "Scheduled Feeder Maintenance",
-          description: "BESCOM transformer servicing on Main Road. Power will be restored within 2 hours.",
-          eta: "2:00 PM",
+          category: "Electricity",
+          priority: "HIGH",
+          title: "Scheduled power maintenance, 10 AM to 1 PM",
+          description: "BESCOM transformer servicing on Main Road. Please plan lifts and home equipment accordingly.",
+          eta: "1:00 PM",
           status: "active",
           createdBy: "P.H. Colony Ward Officer",
           createdAt: tMinus(30),
@@ -115,10 +122,11 @@
         {
           id: "alt_seed_3",
           areaId: "sit_extension",
-          category: "Bus Delay",
-          title: "City Bus Route 4B Delayed by 25 Mins",
-          description: "Traffic diversion near SIT Main Gate due to drainage repair work.",
-          eta: "12:15 PM",
+          category: "Transportation",
+          priority: "MEDIUM",
+          title: "City bus route 4B diverted via 11th Main",
+          description: "Due to drainage pipeline repair near SIT Main Gate, temporary stops are marked at the ward office.",
+          eta: "2:15 PM",
           status: "active",
           createdBy: "SIT Extension Ward Officer",
           createdAt: tMinus(20),
@@ -153,7 +161,7 @@
           recipientId: "res_01",
           recipientName: "Aarav Sharma",
           recipientPhone: "+91 9845011111",
-          message: "[CivicPulse] Welcome to Vinoba Nagar Local Alert Board. You will receive SMS alerts here when issues are resolved.",
+          message: "[Namma Alert] Welcome to Vinoba Nagar Ward Board. You will receive SMS notices here when alerts are resolved.",
           sentAt: tMinus(200),
           read: false
         }
@@ -161,7 +169,6 @@
     };
   }
 
-  // Firebase strips empty arrays, so normalize every loaded DB object
   function normalizeDB(data) {
     const seed = getSeedData();
     if (!data || typeof data !== "object") return seed;
@@ -200,7 +207,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(db)
     })
-      .catch((err) => console.warn("Firebase sync push failed:", err))
+      .catch((err) => console.warn("Cloud sync push failed:", err))
       .finally(() => {
         isSavingToCloud = false;
       });
@@ -212,7 +219,6 @@
     pushToCloud(clean);
   }
 
-  // Pull latest state from Firebase every 2 seconds for real-time phone-to-phone sync
   async function syncFromCloud() {
     if (isSavingToCloud || Date.now() - lastLocalSaveAt < 1800) return;
     try {
@@ -220,18 +226,17 @@
       if (!res.ok) return;
       const cloudData = await res.json();
       if (!cloudData) {
-        // First run on empty Firebase DB -> seed it
-        const seed = loadDB();
-        pushToCloud(seed);
+        pushToCloud(loadDB());
         return;
       }
       const normalized = normalizeDB(cloudData);
       const nextStr = JSON.stringify(normalized);
       if (localStorage.getItem(DB_KEY) !== nextStr) {
         localStorage.setItem(DB_KEY, nextStr);
+        window.dispatchEvent(new CustomEvent("db:updated"));
       }
     } catch (e) {
-      // Offline fallback: keep using localStorage silently
+      // Offline fallback
     }
   }
 
@@ -240,67 +245,31 @@
 
   function resetDB() {
     const session = getSession();
-    if (!session || session.role !== "admin") {
-      throw new Error("Unauthorized: Only admins can reset demo data.");
-    }
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
     const seed = getSeedData();
     saveDB(seed);
     return seed;
   }
 
-  // Session Management (Tab-isolated via sessionStorage)
   function getSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (!raw) return null;
-      const session = JSON.parse(raw);
-      if (!session || !session.role || !session.id) return null;
-      return session;
+      const s = JSON.parse(raw);
+      return s && s.role && s.id ? s : null;
     } catch (e) {
       return null;
     }
   }
 
-  function setSession(sessionObj) {
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify(sessionObj));
+  function setSession(s) {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
   }
 
   function clearSession() {
     sessionStorage.removeItem(SESSION_KEY);
   }
 
-  // Strict Route Guards
-  function requireResident() {
-    const session = getSession();
-    if (!session || session.role !== "resident") {
-      clearSession();
-      window.location.replace("index.html");
-      return null;
-    }
-    return session;
-  }
-
-  function requireAdmin() {
-    const session = getSession();
-    if (!session || session.role !== "admin") {
-      if (session && session.role === "resident") {
-        window.location.replace("resident.html?blocked=1");
-      } else {
-        window.location.replace("admin-login.html");
-      }
-      return null;
-    }
-    const db = loadDB();
-    const admin = db.admins.find((a) => a.id === session.id && a.areaId === session.areaId);
-    if (!admin) {
-      clearSession();
-      window.location.replace("admin-login.html");
-      return null;
-    }
-    return session;
-  }
-
-  // Brute-force Lockout Helpers
   function getLockoutState() {
     try {
       const raw = localStorage.getItem(LOCKOUT_KEY);
@@ -314,24 +283,19 @@
     localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state));
   }
 
-  // Authentication APIs
   function loginResident(identifier) {
     const clean = String(identifier || "").trim();
-    if (!clean) return { ok: false, error: "Please enter your Gmail or Phone number." };
+    if (!clean) return { ok: false, error: "Enter your Gmail address or 10-digit phone number." };
 
     const db = loadDB();
     const lowerEmail = clean.toLowerCase();
     const cleanPhone = normalizePhone(clean);
 
     const user = db.residents.find((r) => {
-      const emailMatch = r.email.toLowerCase() === lowerEmail;
-      const phoneMatch = cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone;
-      return emailMatch || phoneMatch;
+      return r.email.toLowerCase() === lowerEmail || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone);
     });
 
-    if (!user) {
-      return { ok: false, error: "No resident account found with that Gmail or Phone number." };
-    }
+    if (!user) return { ok: false, error: "No resident account found for that Gmail or Phone number." };
 
     const session = {
       id: user.id,
@@ -351,30 +315,23 @@
     const lock = getLockoutState();
     if (lock.lockedUntil && now < lock.lockedUntil) {
       const secs = Math.ceil((lock.lockedUntil - now) / 1000);
-      return { ok: false, error: `Too many failed attempts. Try again in ${secs} seconds.` };
+      return { ok: false, error: `Locked out. Try again in ${secs}s.` };
     }
 
     const cleanUser = String(username || "").trim();
     const cleanPass = String(password || "");
-    if (!cleanUser || !cleanPass) {
-      return { ok: false, error: "Admin ID and Password are required." };
-    }
+    if (!cleanUser || !cleanPass) return { ok: false, error: "Admin ID and Password are required." };
 
     const db = loadDB();
     const admin = db.admins.find((a) => a.username === cleanUser);
-    const inputHash = hashPassword(cleanPass);
-
-    if (!admin || admin.passwordHash !== inputHash) {
+    if (!admin || admin.passwordHash !== hashPassword(cleanPass)) {
       const nextAttempts = (lock.attempts || 0) + 1;
       if (nextAttempts >= MAX_LOGIN_ATTEMPTS) {
         setLockoutState({ attempts: 0, lockedUntil: now + LOCKOUT_DURATION_MS });
-        return { ok: false, error: "Account locked for 30 seconds due to 5 failed login attempts." };
+        return { ok: false, error: "Too many failed attempts. Locked for 30 seconds." };
       }
       setLockoutState({ attempts: nextAttempts, lockedUntil: 0 });
-      return {
-        ok: false,
-        error: `Invalid Admin ID or Password. (${MAX_LOGIN_ATTEMPTS - nextAttempts} attempts left)`
-      };
+      return { ok: false, error: `Invalid Admin ID or Password (${MAX_LOGIN_ATTEMPTS - nextAttempts} left).` };
     }
 
     setLockoutState({ attempts: 0, lockedUntil: 0 });
@@ -414,13 +371,11 @@
     return found ? found.name : areaId;
   }
 
-  // Resident Actions
   function updateResidentArea(newAreaId) {
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
     const db = loadDB();
-    const exists = db.areas.some((a) => a.id === newAreaId);
-    if (!exists) throw new Error("Invalid area");
+    if (!db.areas.some((a) => a.id === newAreaId)) throw new Error("Invalid area");
     session.areaId = newAreaId;
     setSession(session);
     const res = db.residents.find((r) => r.id === session.id);
@@ -431,17 +386,15 @@
     return session;
   }
 
-  function submitTicket({ category, description, photoDataUrl, lat, lng, capturedAt }) {
+  function submitTicket({ title, category, description, exactLocation, photoDataUrl, lat, lng, capturedAt }) {
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
 
     const validImageRegex = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
     if (!photoDataUrl || !validImageRegex.test(photoDataUrl)) {
-      throw new Error("Invalid photo format. Live camera capture is required.");
+      throw new Error("Live camera capture is required.");
     }
-    if (photoDataUrl.length > 1500000) {
-      throw new Error("Captured image is too large.");
-    }
+    if (photoDataUrl.length > 1600000) throw new Error("Captured image is too large.");
     if (typeof lat !== "number" || typeof lng !== "number" || Number.isNaN(lat) || Number.isNaN(lng)) {
       throw new Error("Live GPS coordinates are required.");
     }
@@ -449,17 +402,20 @@
     const db = loadDB();
     const ticket = {
       id: generateId("tkt"),
+      trackingCode: generateTrackingCode(),
       areaId: session.areaId,
       residentId: session.id,
       residentName: session.name,
       residentPhone: session.phone,
+      title: String(title || category || "Civic Issue").trim().slice(0, 100),
       category: String(category || "General").slice(0, 60),
       description: String(description || "").trim().slice(0, 500),
+      exactLocation: String(exactLocation || "").trim().slice(0, 120),
       photoDataUrl,
       lat: Number(lat.toFixed(6)),
       lng: Number(lng.toFixed(6)),
       capturedAt: capturedAt || new Date().toISOString(),
-      status: "Open",
+      status: "Submitted",
       createdAt: new Date().toISOString()
     };
     db.tickets.unshift(ticket);
@@ -479,16 +435,16 @@
     if (changed) saveDB(db);
   }
 
-  // Admin Actions (Strictly RBAC + Area-Scoped)
-  function pushAlert({ category, title, description, eta }) {
-    const session = requireAdmin();
-    if (!session) throw new Error("Unauthorized");
+  function pushAlert({ category, priority, title, description, eta }) {
+    const session = getSession();
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
     const db = loadDB();
     const alert = {
       id: generateId("alt"),
       areaId: session.areaId,
-      category: String(category || "General").slice(0, 50),
+      category: String(category || "General Announcement").slice(0, 50),
+      priority: String(priority || "HIGH").toUpperCase(),
       title: String(title || "").trim().slice(0, 120),
       description: String(description || "").trim().slice(0, 600),
       eta: String(eta || "TBD").trim().slice(0, 60),
@@ -503,8 +459,8 @@
   }
 
   function resolveAlertAndSendSMS(alertId) {
-    const session = requireAdmin();
-    if (!session) throw new Error("Unauthorized");
+    const session = getSession();
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
     const db = loadDB();
     const alert = db.alerts.find((a) => a.id === alertId && a.areaId === session.areaId);
@@ -525,7 +481,7 @@
         recipientId: res.id,
         recipientName: res.name,
         recipientPhone: "+91 " + res.phone,
-        message: `[CivicPulse ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
+        message: `[Namma Alert · ${areaName}] RESOLVED: "${alert.title}" (${alert.category}) is now completed. Normal service restored.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -537,8 +493,8 @@
   }
 
   function pushScheme({ title, department, details, deadline }) {
-    const session = requireAdmin();
-    if (!session) throw new Error("Unauthorized");
+    const session = getSession();
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
     const db = loadDB();
     const scheme = {
@@ -556,10 +512,10 @@
   }
 
   function updateTicketStatus(ticketId, newStatus) {
-    const session = requireAdmin();
-    if (!session) throw new Error("Unauthorized");
+    const session = getSession();
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
-    const allowed = ["Open", "In Progress", "Resolved"];
+    const allowed = ["Submitted", "Under Review", "In Progress", "Resolved"];
     if (!allowed.includes(newStatus)) throw new Error("Invalid status");
 
     const db = loadDB();
@@ -575,7 +531,7 @@
         recipientId: ticket.residentId,
         recipientName: ticket.residentName,
         recipientPhone: "+91 " + ticket.residentPhone,
-        message: `[CivicPulse ${areaName}] Your complaint ticket (${ticket.category}) has been marked RESOLVED by the Ward Officer.`,
+        message: `[Namma Alert · ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been marked RESOLVED.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -596,9 +552,7 @@
     toast.className = `toast ${type}`;
     toast.textContent = message;
     container.appendChild(toast);
-    setTimeout(() => {
-      toast.remove();
-    }, 4000);
+    setTimeout(() => toast.remove(), 3800);
   }
 
   global.DB = {
@@ -609,8 +563,6 @@
     resetDB,
     getSession,
     clearSession,
-    requireResident,
-    requireAdmin,
     loginResident,
     loginAdmin,
     findNearestArea,
