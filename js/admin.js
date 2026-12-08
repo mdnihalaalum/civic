@@ -587,12 +587,16 @@
           .join("")
       : `<div class="empty-state">No SMS messages dispatched yet.</div>`;
 
-    // Ward Q&A Desk
+    // Ward Q&A Desk (skip re-render while admin is actively typing a reply)
     const qaBadge = document.getElementById("qaScopeBadge");
     if (qaBadge) qaBadge.textContent = scopeName;
     const areaQa = (Array.isArray(db.questions) ? db.questions : []).filter(matchArea);
     const qaListEl = document.getElementById("adminQaList");
-    if (qaListEl) {
+    const isTypingReply =
+      document.activeElement &&
+      document.activeElement.closest &&
+      document.activeElement.closest(".admin-qa-form");
+    if (qaListEl && !isTypingReply) {
       qaListEl.innerHTML = areaQa.length
         ? areaQa
             .map(
@@ -794,7 +798,12 @@
     if (e.key === DB.DB_KEY) renderDashboard();
   });
   window.addEventListener("db:updated", renderDashboard);
-  setInterval(renderDashboard, 2500);
+
+  setInterval(() => {
+    const active = document.activeElement;
+    if (active && active.closest && active.closest(".admin-qa-form")) return;
+    renderDashboard();
+  }, 2500);
 
   document.addEventListener("submit", (e) => {
     const qaForm = e.target.closest(".admin-qa-form");
