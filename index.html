@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>TumkurNow - Resident Portal</title>
   <link rel="stylesheet" href="css/theme.css" />
@@ -17,7 +17,7 @@
           <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <div>
             <div class="logo-title">TumkurNow</div>
-            <div class="logo-sub" data-i18n="brandSub">Smart Tumakuru ward alerts</div>
+            <div class="logo-sub" data-i18n="brandSub">Smart community alerts</div>
           </div>
         </div>
         <div class="lang-switch" role="group" aria-label="Language">
@@ -28,20 +28,20 @@
       </div>
 
       <h1 class="auth-title" data-i18n="loginTitle">Resident Sign In</h1>
-      <p class="auth-sub" data-i18n="loginSub">Sign in with your registered 10-digit mobile number or Gmail address and your Ward Password.</p>
+      <p class="auth-sub" data-i18n="loginSub">Sign in with your registered Gmail or 10-digit mobile number and password to view live alerts for your ward.</p>
 
       <div id="residentLoginError" class="msg-box msg-error"></div>
 
       <form id="residentLoginForm" autocomplete="off">
         <div class="form-group">
-          <label for="residentIdentifier" data-i18n="loginLabel">Mobile Number or Gmail Address</label>
-          <input type="text" id="residentIdentifier" placeholder="Enter 10-digit phone or Gmail" data-i18n-placeholder="loginPlaceholder" required />
+          <label for="residentIdentifier" data-i18n="loginLabel">Gmail or Mobile Number</label>
+          <input type="text" id="residentIdentifier" placeholder="Enter Gmail or 10-digit number" data-i18n-placeholder="loginPlaceholder" required />
         </div>
         <div class="form-group">
-          <label for="residentPassword" data-i18n="loginPassLabel">Ward Password</label>
-          <input type="password" id="residentPassword" placeholder="Enter ward password (e.g., ward1)" data-i18n-placeholder="loginPassPlaceholder" required />
+          <label for="residentPassword" data-i18n="passwordLabel">Password</label>
+          <input type="password" id="residentPassword" placeholder="Enter your password" data-i18n-placeholder="passwordPlaceholder" required />
         </div>
-        <button type="submit" class="btn btn-dark btn-full" style="margin-top:4px;" data-i18n="loginBtn">Continue to Ward Board</button>
+        <button type="submit" class="btn btn-dark btn-full" data-i18n="loginBtn">Continue to Ward Board</button>
       </form>
     </div>
   </section>
@@ -77,18 +77,18 @@
     </header>
 
     <main class="container">
-      <!-- Locked Ward Bar -->
+      <!-- Locked Ward Bar (no switching; each login belongs to one ward) -->
       <section class="ward-bar">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" data-i18n="wardLabel">ASSIGNED WARD</span>
-          <span id="lockedWardBadge" class="ward-locked-pill">Loading...</span>
+        <div class="ward-id">
+          <span style="font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" data-i18n="wardLabel">WARD</span>
+          <strong id="wardNameLabel" class="ward-name"></strong>
         </div>
-        <span id="locationStatus" style="font-size:11.5px; color:var(--muted);" data-i18n="wardLockedNote">Locked to your registered number</span>
+        <a id="wardDeskCall" class="btn btn-outline btn-sm ward-desk-call" href="tel:112"></a>
       </section>
 
       <!-- View 1: Home & Live Alerts -->
       <section id="homeView" class="view-panel active">
-        <div class="kicker" data-i18n="networkKicker">Tumakuru Live Civic Alert Network</div>
+        <div class="kicker" data-i18n="networkKicker">Karnataka Community Alert Network</div>
         <h1 class="hero-title" data-i18n="heroTitle">Every alert in your ward, the moment it matters.</h1>
         <p class="section-sub" data-i18n="heroSub">Water, power, transport, road, sanitation, weather and emergency notices from verified local authorities.</p>
 
@@ -115,7 +115,7 @@
       <section id="reportView" class="view-panel">
         <div class="kicker" data-i18n="complaintsKicker">Resident Complaints</div>
         <h2 class="section-title" data-i18n="fileComplaintTitle">File a complaint</h2>
-        <p class="section-sub" data-i18n="fileComplaintSub">Report a local problem with a live geo-tagged camera photo (and optional 6s compressed video) and track its resolution.</p>
+        <p class="section-sub" data-i18n="fileComplaintSub">Report a local problem with a live geo-tagged camera photo and track its resolution.</p>
 
         <div class="card">
           <div id="ticketMsg" class="msg-box"></div>
@@ -123,28 +123,28 @@
             <div class="form-section-label" style="margin-top:0;" data-i18n="theProblem">The Problem</div>
             <div class="form-group">
               <label for="ticketTitle" data-i18n="complaintTitleLabel">Complaint Title</label>
-              <input type="text" id="ticketTitle" placeholder="e.g., Large pothole on main road" data-i18n-placeholder="complaintTitlePlaceholder" required />
+              <input type="text" id="ticketTitle" placeholder="e.g., Large pothole on main road" required />
             </div>
             <div class="form-group">
               <label for="ticketCategory" data-i18n="complaintCatLabel">Complaint Category</label>
               <select id="ticketCategory" required>
-                <option value="Water Supply" data-i18n="cat_Water Supply">Water Supply</option>
-                <option value="Electricity" data-i18n="cat_Electricity">Electricity</option>
-                <option value="Road Closure" data-i18n="cat_Road Closure">Road / Pothole</option>
-                <option value="Garbage Collection" data-i18n="cat_Garbage Collection">Garbage / Sanitation</option>
-                <option value="Transportation" data-i18n="cat_Transportation">Bus / Transport</option>
-                <option value="Emergency" data-i18n="cat_Emergency">Emergency</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Electricity">Electricity</option>
+                <option value="Road Closure">Road / Pothole</option>
+                <option value="Garbage Collection">Garbage / Sanitation</option>
+                <option value="Transportation">Bus / Transport</option>
+                <option value="Emergency">Emergency</option>
               </select>
             </div>
             <div class="form-group">
               <label for="ticketDescription" data-i18n="complaintDescLabel">Complaint Description</label>
-              <textarea id="ticketDescription" placeholder="Describe the issue, since when it started, and nearby landmarks..." data-i18n-placeholder="complaintDescPlaceholder" required></textarea>
+              <textarea id="ticketDescription" placeholder="Describe the issue, since when it started, and nearby landmarks..." required></textarea>
             </div>
 
             <div class="form-section-label" data-i18n="whereItIs">Where It Is</div>
             <div class="form-group">
               <label for="ticketLocation" data-i18n="exactLocLabel">Exact Problem Location (Optional)</label>
-              <input type="text" id="ticketLocation" placeholder="e.g., Near main market circle" data-i18n-placeholder="exactLocPlaceholder" />
+              <input type="text" id="ticketLocation" placeholder="e.g., 4th Cross, opposite the temple" />
             </div>
 
             <div class="form-section-label" data-i18n="livePhotoLabel">Live Photo Evidence - Required (Gallery Disabled)</div>
@@ -161,23 +161,18 @@
                 <button type="button" id="retakePhotoBtn" class="btn btn-outline btn-sm hidden" data-i18n="retakePhoto">Retake Photo</button>
               </div>
               <div id="capturedGpsInfo" style="font-size:12px; color:var(--ok-text); font-weight:700; margin-top:8px;"></div>
-            </div>
 
-            <!-- Optional Compressed Live Video Evidence -->
-            <div class="form-section-label" data-i18n="liveVideoLabel">Compressed Live Video - Optional (Max 6s, 480p)</div>
-            <div class="camera-box">
-              <p style="font-size:12px; color:var(--muted); margin-bottom:8px;" data-i18n="videoHint">
-                Record a short 6-second compressed video clip on-site to show active leaks, outages, or road blocks.
-              </p>
-              <video id="videoRecPreview" autoplay muted playsinline class="hidden"></video>
-              <video id="capturedVideoPlayer" controls playsinline class="hidden"></video>
-              <div id="videoRecStatus" style="font-size:12px; font-weight:700; color:var(--crit-text); margin-top:6px;" class="hidden"></div>
-              <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" id="startVideoBtn" class="btn btn-outline btn-sm" data-i18n="recordVideoBtn">Record 6s Video</button>
-                <button type="button" id="stopVideoBtn" class="btn btn-dark btn-sm hidden" data-i18n="stopVideoBtn">Stop Recording</button>
-                <button type="button" id="clearVideoBtn" class="btn btn-outline btn-sm hidden" data-i18n="clearVideoBtn">Remove Video</button>
+              <!-- Optional live clip: 6 seconds, 480p, low bitrate, recorded in the app only -->
+              <div class="video-box">
+                <div class="form-section-label" style="margin-top:0;" data-i18n="videoLabel">Live Video (optional, 6 seconds)</div>
+                <p class="video-hint" data-i18n="videoHint">Add a short 480p clip for context. It is recorded live; gallery uploads are not allowed.</p>
+                <video id="videoPreviewEl" controls playsinline preload="metadata" class="ticket-video hidden"></video>
+                <div class="video-actions">
+                  <button type="button" id="recordVideoBtn" class="btn btn-outline btn-sm"><svg class="icon" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> <span data-i18n="recordVideoBtn">Record 6-sec Video</span></button>
+                  <button type="button" id="removeVideoBtn" class="btn btn-outline btn-sm hidden" data-i18n="removeVideo">Remove video</button>
+                </div>
+                <div id="videoStatus" class="video-status"></div>
               </div>
-              <div id="capturedVideoInfo" style="font-size:12px; color:var(--ok-text); font-weight:700; margin-top:6px;"></div>
             </div>
 
             <button type="submit" class="btn btn-dark btn-full" style="margin-top:16px;" data-i18n="submitComplaintBtn">Submit Complaint</button>
@@ -194,7 +189,7 @@
         <div class="card">
           <label for="trackInput" data-i18n="trackLabel">Track a complaint by ID</label>
           <div class="track-row">
-            <input type="text" id="trackInput" placeholder="e.g., TN-482910-AB12" />
+            <input type="text" id="trackInput" placeholder="e.g., NA-482910-AB12" />
             <button id="trackBtn" class="btn btn-dark btn-sm" type="button" data-i18n="findBtn">Find</button>
           </div>
           <div id="trackResult"></div>
@@ -240,38 +235,38 @@
         </div>
       </section>
 
-      <!-- View 6: Ask Ward Desk -->
+      <!-- View 6: Ask Ward Desk (24-Hr Advance Q&A + Quick AI Answer + Public FAQ + 1-Tap Helplines) -->
       <section id="deskView" class="view-panel">
         <div class="kicker" data-i18n="deskKicker">24-Hour Advance Ward Helpdesk</div>
         <h2 class="section-title" data-i18n="deskTitle">Ask the Ward Desk</h2>
-        <p class="section-sub" data-i18n="deskSub">Ask route, bus timing, or local service questions at least 24 hours before you need the information. Get an instant AI helper answer plus official Ward Admin reply.</p>
+        <p class="section-sub" data-i18n="deskSub">Ask route, bus timing, or local service questions at least 24 hours before you need the information. For urgent issues, use Report.</p>
 
         <!-- 1-Tap Emergency & Civic Helplines -->
         <div class="card">
           <div class="card-header">
             <span class="card-title" style="display:inline-flex; align-items:center; gap:6px;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span data-i18n="helplinesTitle">1-Tap Ward Helplines</span></span>
-            <span class="pill pill-neutral" data-i18n="directCallBadge">24x7 Direct Call</span>
+            <span class="pill pill-neutral">24x7 Direct Call</span>
           </div>
           <div class="helpline-grid">
             <a href="tel:1912" class="helpline-btn">
               <span class="helpline-num">1912</span>
-              <span class="helpline-name" data-i18n="helpBescom">BESCOM Power</span>
+              <span class="helpline-name">BESCOM Power</span>
             </a>
             <a href="tel:1916" class="helpline-btn">
               <span class="helpline-num">1916</span>
-              <span class="helpline-name" data-i18n="helpWater">Water Supply</span>
+              <span class="helpline-name">Water Supply</span>
             </a>
             <a href="tel:112" class="helpline-btn">
               <span class="helpline-num">112</span>
-              <span class="helpline-name" data-i18n="helpPolice">Police / SOS</span>
+              <span class="helpline-name">Police / SOS</span>
             </a>
             <a href="tel:108" class="helpline-btn">
               <span class="helpline-num">108</span>
-              <span class="helpline-name" data-i18n="helpAmbulance">Ambulance</span>
+              <span class="helpline-name">Ambulance</span>
             </a>
             <a href="tel:101" class="helpline-btn">
               <span class="helpline-num">101</span>
-              <span class="helpline-name" data-i18n="helpFire">Fire Service</span>
+              <span class="helpline-name">Fire Service</span>
             </a>
           </div>
         </div>
@@ -279,19 +274,26 @@
         <!-- Ask Question Form -->
         <div class="card">
           <div class="card-header">
-            <span class="card-title" data-i18n="askFormTitle">Submit a Question (24-Hr Rule + Instant AI Reply)</span>
+            <span class="card-title" data-i18n="askFormTitle">Submit a Question (24-Hr Rule)</span>
           </div>
           <div id="qaMsg" class="msg-box"></div>
           <form id="askQuestionForm">
             <div class="form-group">
               <label for="qaQuestionInput" data-i18n="qaQuestionLabel">Your Question</label>
-              <textarea id="qaQuestionInput" placeholder="e.g., Which bus goes from Mandipete to Tumakuru KSRTC Bus Stand at 8 AM?" data-i18n-placeholder="qaQuestionPlaceholder" required></textarea>
+              <textarea id="qaQuestionInput" maxlength="400" placeholder="e.g., Which bus goes from Mandipete to KSRTC Bus Stand at 8 AM?" required></textarea>
             </div>
             <div class="form-group">
               <label for="qaNeededBy" data-i18n="qaNeededLabel">When do you need this info? (Must be at least 24 hours from now)</label>
               <input type="datetime-local" id="qaNeededBy" required />
             </div>
-            <button type="submit" id="qaSubmitBtn" class="btn btn-dark btn-full" data-i18n="qaSubmitBtn">Send Question &amp; Get AI Answer</button>
+
+            <!-- Quick AI answer: shown to you only; the question still goes to the ward desk if you send it -->
+            <div class="ai-helper">
+              <button type="button" id="askAiBtn" class="btn btn-outline btn-full" data-i18n="askAiBtn">Get Quick AI Answer</button>
+              <div id="aiAnswerBox" class="qa-answer-box hidden"></div>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-full" data-i18n="qaSubmitBtn">Send Question to Ward Admin</button>
           </form>
         </div>
 
@@ -309,7 +311,7 @@
         <div class="card">
           <div class="card-header">
             <span class="card-title" data-i18n="publicFaqTitle">Ward Public FAQ</span>
-            <span class="pill pill-resolved" data-i18n="sharedByAdmin">Shared by Admin</span>
+            <span class="pill pill-resolved">Shared by Admin</span>
           </div>
           <div class="cards-scroll-box compact">
             <div id="wardFaqList" class="cards-grid two-col"></div>

@@ -1,251 +1,241 @@
-/* TumkurNow - Resident Portal Controller (EN / KN / HI Full Localization + Locked Ward + Compressed Video + AI Q&A) */
+/* TumkurNow - Resident Portal Controller (EN / KN / HI, locked ward, live photo + 6-sec video, AI quick answers) */
 (function () {
   "use strict";
 
-  const LANG_KEY = "tumkurnow_lang_v4";
+  const LANG_KEY = "namma_alert_lang_v1";
+  const VIDEO_MAX_MS = 6000;
+  const VIDEO_BITRATE = 250000;
+  const MAX_VIDEO_BYTES = 360 * 1024;
 
   const TRANSLATIONS = {
     en: {
-      brandSub: "Smart Tumakuru ward alerts",
+      brandSub: "Smart community alerts",
       loginTitle: "Resident Sign In",
-      loginSub: "Sign in with your registered 10-digit mobile number or Gmail address and your Ward Password.",
-      loginLabel: "Mobile Number or Gmail Address",
-      loginPlaceholder: "Enter 10-digit phone or Gmail",
-      loginPassLabel: "Ward Password",
-      loginPassPlaceholder: "Enter ward password (e.g., ward1)",
+      loginSub: "Sign in with your registered Gmail or 10-digit mobile number and password to view live alerts for your ward.",
+      loginLabel: "Gmail or Mobile Number",
+      loginPlaceholder: "Enter Gmail or 10-digit number",
+      passwordLabel: "Password",
+      passwordPlaceholder: "Enter your password",
+      loginErrEmpty: "Enter your Gmail or 10-digit number, and your password.",
+      loginErrInvalid: "Invalid ID or password. Please try again.",
       loginBtn: "Continue to Ward Board",
       navHome: "Home",
       navReport: "Report",
       navComplaints: "My Complaints",
       navUpdates: "Updates & Schemes",
       navSms: "Notifications",
+      navDesk: "Ask Desk",
       logout: "Logout",
-      wardLabel: "ASSIGNED WARD",
-      wardLockedNote: "Locked to your registered number",
-      networkKicker: "Tumakuru Live Civic Alert Network",
+      wardLabel: "WARD",
+      wardDesk: "Ward desk",
+      networkKicker: "Karnataka Community Alert Network",
       heroTitle: "Every alert in your ward, the moment it matters.",
       heroSub: "Water, power, transport, road, sanitation, weather and emergency notices from verified local authorities.",
       coverageKicker: "Coverage - Filter by Category",
       alertBoardKicker: "Alert Board",
       latestAnnouncements: "Latest announcements",
+      liveNow: "LIVE NOW",
+      liveWord: "Live",
+      totalWord: "Total",
+      eta: "ETA",
+      sev_CRITICAL: "CRITICAL",
+      sev_HIGH: "HIGH",
+      sev_MEDIUM: "MEDIUM",
       complaintsKicker: "Resident Complaints",
       fileComplaintTitle: "File a complaint",
-      fileComplaintSub: "Report a local problem with a live geo-tagged camera photo (and optional 6s compressed video) and track its resolution.",
+      fileComplaintSub: "Report a local problem with a live geo-tagged camera photo and track its resolution.",
       theProblem: "The Problem",
       complaintTitleLabel: "Complaint Title",
-      complaintTitlePlaceholder: "e.g., Large pothole on main road",
       complaintCatLabel: "Complaint Category",
       complaintDescLabel: "Complaint Description",
-      complaintDescPlaceholder: "Describe the issue, since when it started, and nearby landmarks...",
       whereItIs: "Where It Is",
       exactLocLabel: "Exact Problem Location (Optional)",
-      exactLocPlaceholder: "e.g., Near main market circle",
       livePhotoLabel: "Live Photo Evidence - Required (Gallery Disabled)",
       cameraHint: "Capture a live photo on-site. Local file and gallery uploads are disabled for verification.",
       takeLivePhoto: "Take Live Photo",
       captureGpsBtn: "Capture with Live GPS",
       retakePhoto: "Retake Photo",
-      liveVideoLabel: "Compressed Live Video - Optional (Max 6s, 480p)",
-      videoHint: "Record a short 6-second compressed video clip on-site to show active leaks, outages, or road blocks.",
-      recordVideoBtn: "Record 6s Video",
-      stopVideoBtn: "Stop Recording",
-      clearVideoBtn: "Remove Video",
-      videoLabel: "Live Video Proof",
+      videoLabel: "Live Video (optional, 6 seconds)",
+      videoHint: "Add a short 480p clip for context. It is recorded live; gallery uploads are not allowed.",
+      recordVideoBtn: "Record 6-sec Video",
+      recordingLabel: "Recording...",
+      videoReady: "Live video ready",
+      removeVideo: "Remove video",
+      videoTooLarge: "Video is too large. Please record again.",
+      videoUnsupported: "Live video is not supported on this browser. You can still submit with the live photo.",
+      videoDenied: "Camera permission denied. Please allow camera access.",
       submitComplaintBtn: "Submit Complaint",
       myComplaintsTitle: "My complaints",
       myComplaintsSub: "Track status, compare Before & After photos when resolved, or delete your submitted complaints.",
       trackLabel: "Track a complaint by ID",
       findBtn: "Find",
+      trackNotFound: "No complaint found with ID",
+      statusWord: "Status",
       submittedComplaintsTitle: "Submitted Complaints",
       schemesKicker: "Ward Updates and Schemes",
       schemesTitle: "Schemes & developments",
       schemesSub: "Official civic schemes, new road works, and ward announcements.",
       wardSchemesCardTitle: "Ward Schemes & Announcements",
+      devUpdate: "Development / Update",
+      validUntil: "Valid until",
+      postedAt: "Posted",
       smsKicker: "SMS and Resolution Alerts",
       smsTitle: "Notifications",
       smsSub: "Automatic SMS confirmations sent to your ward when alerts or complaints are resolved.",
       smsInboxTitle: "SMS Inbox",
+      smsToast: "New SMS alert received from Municipal Admin.",
+      smsRead: "Read",
+      smsNew: "New",
       mobHome: "Home",
       mobReport: "Report",
       mobTrack: "Track",
       mobUpdates: "Updates",
       mobSms: "SMS",
+      mobDesk: "Ask Desk",
       beforeLabel: "Before (Reported)",
       afterLabel: "After (Resolved)",
       deleteBtn: "Delete",
       verified: "Verified",
       official: "Official",
       delivered: "Delivered",
-      liveNow: "LIVE NOW",
       resolved: "Resolved",
-      etaLabel: "ETA",
-      liveCountWord: "Live",
-      totalCountWord: "Total",
-      validUntil: "Valid until",
-      postedOn: "Posted",
-      devUpdate: "Development / Update",
-      readLabel: "Read",
-      newLabel: "New",
-      neededBy: "Needed by",
-      askedOn: "Asked",
-      adminReply: "Official Admin Reply",
-      aiQuickReply: "AI Quick Assistant",
-      waitingAdmin: "Waiting for Ward Admin response...",
-      wardFaqBadge: "Ward FAQ",
-      officialAnswer: "Official Answer",
-      sharedByAdmin: "Shared by Admin",
-      directCallBadge: "24x7 Direct Call",
-      helpBescom: "BESCOM Power",
-      helpWater: "Water Supply",
-      helpPolice: "Police / SOS",
-      helpAmbulance: "Ambulance",
-      helpFire: "Fire Service",
       noAlerts: "No alerts matching this filter in",
       noSchemes: "No area schemes or updates published yet.",
       noComplaints: "No complaints yet. Open Report to file a problem with a live photo.",
       noSms: "No SMS notifications yet.",
       cat_ALL: "All categories",
-      "cat_Water Supply": "Water Supply",
+      "cat_Water Supply": "Water supply",
       cat_Electricity: "Electricity",
       cat_Transportation: "Transportation",
-      "cat_Road Closure": "Road Closure",
-      "cat_Garbage Collection": "Garbage Collection",
+      "cat_Road Closure": "Road closure",
+      "cat_Garbage Collection": "Garbage",
       cat_Weather: "Weather",
       cat_Emergency: "Emergency",
-      "cat_General Announcement": "General Announcement",
-      prio_CRITICAL: "CRITICAL",
-      prio_HIGH: "HIGH",
-      prio_MEDIUM: "MEDIUM",
-      prio_LOW: "LOW",
-      status_Submitted: "Submitted",
-      "status_Under Review": "Under Review",
-      "status_In Progress": "In Progress",
-      status_Resolved: "Resolved",
-      status_Pending: "Pending",
-      status_Answered: "Answered",
-      area_mandipete: "Mandipete",
-      area_sit_extension: "SIT Extension",
-      area_batawadi: "Batawadi",
-      area_kyathsandra: "Kyathsandra",
-      area_ss_puram: "S.S. Puram",
-      wardNum_mandipete: "Ward 1",
-      wardNum_sit_extension: "Ward 2",
-      wardNum_batawadi: "Ward 3",
-      wardNum_kyathsandra: "Ward 4",
-      wardNum_ss_puram: "Ward 5",
-      navDesk: "Ask Desk",
-      mobDesk: "Ask Desk",
+      cat_General: "General",
+      "cat_General Announcement": "General announcement",
+      "st_Submitted": "Submitted",
+      "st_Under Review": "Under review",
+      "st_In Progress": "In progress",
+      st_Resolved: "Resolved",
       deskKicker: "24-Hour Advance Ward Helpdesk",
       deskTitle: "Ask the Ward Desk",
-      deskSub: "Ask route, bus timing, or local service questions at least 24 hours before you need the information. Get an instant AI helper answer plus official Ward Admin reply.",
+      deskSub: "Ask route, bus timing, or local service questions at least 24 hours before you need the information. For urgent issues, use Report.",
       helplinesTitle: "1-Tap Ward Helplines",
-      askFormTitle: "Submit a Question (24-Hr Rule + Instant AI Reply)",
+      askFormTitle: "Submit a Question (24-Hr Rule)",
       qaQuestionLabel: "Your Question",
-      qaQuestionPlaceholder: "e.g., Which bus goes from Mandipete to Tumakuru KSRTC Bus Stand at 8 AM?",
       qaNeededLabel: "When do you need this info? (Must be at least 24 hours from now)",
-      qaSubmitBtn: "Send Question & Get AI Answer",
+      askAiBtn: "Get Quick AI Answer",
+      aiAnswerLabel: "Quick AI Answer (verify with ward desk)",
+      aiThinking: "Getting answer...",
+      aiError: "AI answer is unavailable right now. Please send your question to the ward desk.",
+      aiEmpty: "Type your question first.",
+      qaSubmitBtn: "Send Question to Ward Admin",
       myQuestionsTitle: "My Questions",
+      neededBy: "Needed by",
+      askedAt: "Asked",
+      answeredWord: "Answered",
+      pendingWord: "Pending",
+      adminReply: "Admin Reply",
+      waitingReply: "Waiting for Ward Admin response...",
       publicFaqTitle: "Ward Public FAQ",
+      wardFaqTag: "Ward FAQ",
+      officialAnswer: "Official Answer",
       imAffected: "I'm Affected",
       affectedMarked: "Marked Affected",
       noMyQuestions: "You have not asked any questions yet.",
       noPublicFaq: "No public FAQs shared for this ward yet."
     },
     kn: {
-      brandSub: "ಸ್ಮಾರ್ಟ್ ತುಮಕೂರು ವಾರ್ಡ್ ಎಚ್ಚರಿಕೆಗಳು",
+      brandSub: "ಸ್ಮಾರ್ಟ್ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳು",
       loginTitle: "ನಿವಾಸಿ ಲಾಗಿನ್",
-      loginSub: "ನಿಮ್ಮ ನೋಂದಾಯಿತ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ Gmail ಮತ್ತು ನಿಮ್ಮ ವಾರ್ಡ್ ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
-      loginLabel: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಅಥವಾ Gmail ವಿಳಾಸ",
-      loginPlaceholder: "10-ಅಂಕಿಯ ಫೋನ್ ಅಥವಾ Gmail ನಮೂದಿಸಿ",
-      loginPassLabel: "ವಾರ್ಡ್ ಪಾಸ್‌ವರ್ಡ್",
-      loginPassPlaceholder: "ವಾರ್ಡ್ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ (ಉದಾ: ward1)",
+      loginSub: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ನೇರ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ನೋಂದಾಯಿತ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+      loginLabel: "Gmail ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+      loginPlaceholder: "Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ",
+      passwordLabel: "ಪಾಸ್‌ವರ್ಡ್",
+      passwordPlaceholder: "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ",
+      loginErrEmpty: "ನಿಮ್ಮ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.",
+      loginErrInvalid: "ತಪ್ಪಾದ ID ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       loginBtn: "ವಾರ್ಡ್ ಬೋರ್ಡ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ",
       navHome: "ಮುಖಪುಟ",
       navReport: "ದೂರು ನೀಡಿ",
       navComplaints: "ನನ್ನ ದೂರುಗಳು",
       navUpdates: "ಯೋಜನೆಗಳು",
       navSms: "ಸೂಚನೆಗಳು",
+      navDesk: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
       logout: "ಲಾಗ್ ಔಟ್",
-      wardLabel: "ನಿಗದಿತ ವಾರ್ಡ್",
-      wardLockedNote: "ನಿಮ್ಮ ನೋಂದಾಯಿತ ಸಂಖ್ಯೆಗೆ ಲಾಕ್ ಮಾಡಲಾಗಿದೆ",
-      networkKicker: "ತುಮಕೂರು ನೇರ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆ ಜಾಲ",
+      wardLabel: "ವಾರ್ಡ್",
+      wardDesk: "ವಾರ್ಡ್ ಡೆಸ್ಕ್",
+      networkKicker: "ಕರ್ನಾಟಕ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆ ಜಾಲ",
       heroTitle: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ಪ್ರತಿ ಎಚ್ಚರಿಕೆ, ತಕ್ಷಣವೇ ನಿಮಗೆ.",
       heroSub: "ನೀರು, ವಿದ್ಯುತ್, ಸಾರಿಗೆ, ರಸ್ತೆ, ನೈರ್ಮಲ್ಯ, ಹವಾಮಾನ ಮತ್ತು ತುರ್ತು ಸೂಚನೆಗಳು ಅಧಿಕೃತ ಸ್ಥಳೀಯ ಅಧಿಕಾರಿಗಳಿಂದ.",
       coverageKicker: "ವರ್ಗದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
       alertBoardKicker: "ಎಚ್ಚರಿಕೆ ಫಲಕ",
       latestAnnouncements: "ಇತ್ತೀಚಿನ ಪ್ರಕಟಣೆಗಳು",
+      liveNow: "ನೇರ ಎಚ್ಚರಿಕೆ",
+      liveWord: "ನೇರ",
+      totalWord: "ಒಟ್ಟು",
+      eta: "ಅಂದಾಜು ಸಮಯ",
+      sev_CRITICAL: "ತೀವ್ರ",
+      sev_HIGH: "ಹೆಚ್ಚು",
+      sev_MEDIUM: "ಮಧ್ಯಮ",
       complaintsKicker: "ನಿವಾಸಿ ದೂರುಗಳು",
       fileComplaintTitle: "ದೂರು ದಾಖಲಿಸಿ",
-      fileComplaintSub: "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ಲೈವ್ GPS ಫೋಟೋ (ಮತ್ತು ಐಚ್ಛಿಕ 6 ಸೆಕೆಂಡ್ ವೀಡಿಯೊ) ನೊಂದಿಗೆ ವರದಿ ಮಾಡಿ.",
+      fileComplaintSub: "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ಲೈವ್ GPS ಫೋಟೋದೊಂದಿಗೆ ವರದಿ ಮಾಡಿ ಮತ್ತು ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
       theProblem: "ಸಮಸ್ಯೆಯ ವಿವರ",
       complaintTitleLabel: "ದೂರಿನ ಶೀರ್ಷಿಕೆ",
-      complaintTitlePlaceholder: "ಉದಾ., ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿ",
       complaintCatLabel: "ದೂರಿನ ವರ್ಗ",
       complaintDescLabel: "ದೂರಿನ ವಿವರಣೆ",
-      complaintDescPlaceholder: "ಸಮಸ್ಯೆ, ಯಾವಾಗ ಪ್ರಾರಂಭವಾಯಿತು ಮತ್ತು ಹತ್ತಿರದ ಗುರುತುಗಳನ್ನು ವಿವರಿಸಿ...",
       whereItIs: "ಸಮಸ್ಯೆಯ ಸ್ಥಳ",
       exactLocLabel: "ನಿಖರ ಸ್ಥಳ (ಐಚ್ಛಿಕ)",
-      exactLocPlaceholder: "ಉದಾ., ಮುಖ್ಯ ಮಾರುಕಟ್ಟೆ ವೃತ್ತದ ಹತ್ತಿರ",
       livePhotoLabel: "ಲೈವ್ ಫೋಟೋ ಪುರಾವೆ - ಕಡ್ಡಾಯ (ಗ್ಯಾಲರಿ ನಿಷ್ಕ್ರಿಯ)",
       cameraHint: "ಸ್ಥಳದಲ್ಲೇ ಲೈವ್ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಗ್ಯಾಲರಿ ಅಪ್‌ಲೋಡ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
       takeLivePhoto: "ಲೈವ್ ಫೋಟೋ ತೆಗೆಯಿರಿ",
       captureGpsBtn: "ಲೈವ್ GPS ನೊಂದಿಗೆ ಕ್ಯಾಪ್ಚರ್ ಮಾಡಿ",
       retakePhoto: "ಮತ್ತೆ ಫೋಟೋ ತೆಗೆಯಿರಿ",
-      liveVideoLabel: "ಸಂಕುಚಿತ ಲೈವ್ ವೀಡಿಯೊ - ಐಚ್ಛಿಕ (ಗರಿಷ್ಠ 6 ಸೆ., 480p)",
-      videoHint: "ನೀರಿನ ಸೋರಿಕೆ ಅಥವಾ ರಸ್ತೆ ತಡೆಯನ್ನು ತೋರಿಸಲು 6 ಸೆಕೆಂಡ್ ಲೈವ್ ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಮಾಡಿ.",
-      recordVideoBtn: "6 ಸೆ. ವೀಡಿಯೊ ರೆಕಾರ್ಡ್ ಮಾಡಿ",
-      stopVideoBtn: "ರೆಕಾರ್ಡಿಂಗ್ ನಿಲ್ಲಿಸಿ",
-      clearVideoBtn: "ವೀಡಿಯೊ ತೆಗೆದುಹಾಕಿ",
-      videoLabel: "ಲೈವ್ ವೀಡಿಯೊ ಪುರಾವೆ",
+      videoLabel: "ಲೈವ್ ವೀಡಿಯೊ (ಐಚ್ಛಿಕ, 6 ಸೆಕೆಂಡ್)",
+      videoHint: "ಸಂದರ್ಭಕ್ಕಾಗಿ 480p ನ ಸಣ್ಣ ವೀಡಿಯೊ ಸೇರಿಸಿ. ನೇರವಾಗಿ ದಾಖಲಿಸಲಾಗುತ್ತದೆ; ಗ್ಯಾಲರಿ ಅಪ್‌ಲೋಡ್ ಇಲ್ಲ.",
+      recordVideoBtn: "6 ಸೆಕೆಂಡ್ ವೀಡಿಯೊ ದಾಖಲಿಸಿ",
+      recordingLabel: "ದಾಖಲಾಗುತ್ತಿದೆ...",
+      videoReady: "ಲೈವ್ ವೀಡಿಯೊ ಸಿದ್ಧವಾಗಿದೆ",
+      removeVideo: "ವೀಡಿಯೊ ತೆಗೆದುಹಾಕಿ",
+      videoTooLarge: "ವೀಡಿಯೊ ತುಂಬಾ ದೊಡ್ಡದು. ಮತ್ತೆ ದಾಖಲಿಸಿ.",
+      videoUnsupported: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಲೈವ್ ವೀಡಿಯೊ ಬೆಂಬಲಿತವಿಲ್ಲ. ಲೈವ್ ಫೋಟೋ ಮೂಲಕ ದೂರು ಸಲ್ಲಿಸಬಹುದು.",
+      videoDenied: "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.",
       submitComplaintBtn: "ದೂರು ಸಲ್ಲಿಸಿ",
       myComplaintsTitle: "ನನ್ನ ದೂರುಗಳು",
       myComplaintsSub: "ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ, ಪರಿಹಾರವಾದಾಗ ಮೊದಲು ಮತ್ತು ನಂತರದ ಫೋಟೋಗಳನ್ನು ನೋಡಿ.",
       trackLabel: "ದೂರು ID ಮೂಲಕ ಹುಡುಕಿ",
       findBtn: "ಹುಡುಕಿ",
+      trackNotFound: "ಈ ID ಯಿಂದ ಯಾವುದೇ ದೂರು ಸಿಗಲಿಲ್ಲ:",
+      statusWord: "ಸ್ಥಿತಿ",
       submittedComplaintsTitle: "ಸಲ್ಲಿಸಿದ ದೂರುಗಳು",
       schemesKicker: "ವಾರ್ಡ್ ನವೀಕರಣಗಳು ಮತ್ತು ಯೋಜನೆಗಳು",
       schemesTitle: "ಯೋಜನೆಗಳು ಮತ್ತು ಅಭಿವೃದ್ಧಿ",
       schemesSub: "ನಿಮ್ಮ ವಾರ್ಡ್‌ಗಾಗಿ ಅಧಿಕೃತ ಯೋಜನೆಗಳು, ಹೊಸ ರಸ್ತೆ ಕಾಮಗಾರಿಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು.",
       wardSchemesCardTitle: "ವಾರ್ಡ್ ಯೋಜನೆಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು",
+      devUpdate: "ಅಭಿವೃದ್ಧಿ / ಪ್ರಕಟಣೆ",
+      validUntil: "ಮಾನ್ಯತೆ ಅವಧಿ",
+      postedAt: "ಪ್ರಕಟಿಸಿದ್ದು",
       smsKicker: "SMS ಮತ್ತು ಪರಿಹಾರ ಸೂಚನೆಗಳು",
       smsTitle: "ಸೂಚನೆಗಳು",
       smsSub: "ಎಚ್ಚರಿಕೆಗಳು ಅಥವಾ ದೂರುಗಳು ಪರಿಹಾರವಾದಾಗ ಸ್ವಯಂಚಾಲಿತ SMS ಸಂದೇಶಗಳು.",
       smsInboxTitle: "SMS ಇನ್‌ಬಾಕ್ಸ್",
+      smsToast: "ನಗರ ಆಡಳಿತದಿಂದ ಹೊಸ SMS ಸೂಚನೆ ಬಂದಿದೆ.",
+      smsRead: "ಓದಲಾಗಿದೆ",
+      smsNew: "ಹೊಸದು",
       mobHome: "ಮುಖಪುಟ",
       mobReport: "ದೂರು",
       mobTrack: "ಸ್ಥಿತಿ",
       mobUpdates: "ಯೋಜನೆ",
       mobSms: "SMS",
+      mobDesk: "ಪ್ರಶ್ನೆ",
       beforeLabel: "ಮೊದಲು (ವರದಿ ಮಾಡಿದ)",
       afterLabel: "ನಂತರ (ಪರಿಹಾರವಾದ)",
       deleteBtn: "ಅಳಿಸಿ",
       verified: "ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
       official: "ಅಧಿಕೃತ",
       delivered: "ತಲುಪಿದೆ",
-      liveNow: "ನೇರ ಎಚ್ಚರಿಕೆ",
       resolved: "ಪರಿಹಾರವಾಗಿದೆ",
-      etaLabel: "ಅಂದಾಜು ಸಮಯ",
-      liveCountWord: "ನೇರ",
-      totalCountWord: "ಒಟ್ಟು",
-      validUntil: "ಕೊನೆಯ ದಿನಾಂಕ",
-      postedOn: "ಪ್ರಕಟಿಸಲಾಗಿದೆ",
-      devUpdate: "ಅಭಿವೃದ್ಧಿ / ಪ್ರಕಟಣೆ",
-      readLabel: "ಓದಲಾಗಿದೆ",
-      newLabel: "ಹೊಸದು",
-      neededBy: "ಬೇಕಾದ ಸಮಯ",
-      askedOn: "ಕೇಳಿದ ಸಮಯ",
-      adminReply: "ಅಧಿಕೃತ ವಾರ್ಡ್ ಉತ್ತರ",
-      aiQuickReply: "AI ತ್ವರಿತ ಸಹಾಯಕ",
-      waitingAdmin: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಯ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ...",
-      wardFaqBadge: "ವಾರ್ಡ್ FAQ",
-      officialAnswer: "ಅಧಿಕೃತ ಉತ್ತರ",
-      sharedByAdmin: "ಅಧಿಕಾರಿ ಹಂಚಿದ್ದಾರೆ",
-      directCallBadge: "24x7 ನೇರ ಕರೆ",
-      helpBescom: "ಬೆಸ್ಕಾಂ ವಿದ್ಯುತ್",
-      helpWater: "ನೀರು ಸರಬರಾಜು",
-      helpPolice: "ಪೊಲೀಸ್ / SOS",
-      helpAmbulance: "ಆಂಬ್ಯುಲೆನ್ಸ್",
-      helpFire: "ಅಗ್ನಿಶಾಮಕ ದಳ",
       noAlerts: "ಈ ಫಿಲ್ಟರ್‌ಗೆ ಯಾವುದೇ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ:",
       noSchemes: "ಇನ್ನೂ ಯಾವುದೇ ಯೋಜನೆಗಳು ಅಥವಾ ಪ್ರಕಟಣೆಗಳಿಲ್ಲ.",
       noComplaints: "ಇನ್ನೂ ಯಾವುದೇ ದೂರುಗಳಿಲ್ಲ. ದೂರು ನೀಡಲು ವರದಿ ತೆರೆಯಿರಿ.",
@@ -258,140 +248,131 @@
       "cat_Garbage Collection": "ಕಸ ಸಂಗ್ರಹಣೆ",
       cat_Weather: "ಹವಾಮಾನ",
       cat_Emergency: "ತುರ್ತು",
+      cat_General: "ಸಾಮಾನ್ಯ",
       "cat_General Announcement": "ಸಾಮಾನ್ಯ ಪ್ರಕಟಣೆ",
-      prio_CRITICAL: "ಅತ್ಯಂತ ತುರ್ತು",
-      prio_HIGH: "ಹೆಚ್ಚಿನ ಆದ್ಯತೆ",
-      prio_MEDIUM: "ಮಧ್ಯಮ",
-      prio_LOW: "ಕಡಿಮೆ",
-      status_Submitted: "ಸಲ್ಲಿಸಲಾಗಿದೆ",
-      "status_Under Review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
-      "status_In Progress": "ಪ್ರಗತಿಯಲ್ಲಿದೆ",
-      status_Resolved: "ಪರಿಹಾರವಾಗಿದೆ",
-      status_Pending: "ಬಾಕಿ ಇದೆ",
-      status_Answered: "ಉತ್ತರಿಸಲಾಗಿದೆ",
-      area_mandipete: "ಮಂಡಿಪೇಟೆ",
-      area_sit_extension: "SIT ಎಕ್ಸ್‌ಟೆನ್ಶನ್",
-      area_batawadi: "ಬಟವಾಡಿ",
-      area_kyathsandra: "ಕ್ಯಾತ್ಸಂದ್ರ",
-      area_ss_puram: "ಎಸ್.ಎಸ್. ಪುರಂ",
-      wardNum_mandipete: "ವಾರ್ಡ್ 1",
-      wardNum_sit_extension: "ವಾರ್ಡ್ 2",
-      wardNum_batawadi: "ವಾರ್ಡ್ 3",
-      wardNum_kyathsandra: "ವಾರ್ಡ್ 4",
-      wardNum_ss_puram: "ವಾರ್ಡ್ 5",
-      navDesk: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
-      mobDesk: "ಪ್ರಶ್ನೆ",
+      "st_Submitted": "ಸಲ್ಲಿಸಲಾಗಿದೆ",
+      "st_Under Review": "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ",
+      "st_In Progress": "ಕಾರ್ಯನಿರ್ವಹಣೆಯಲ್ಲಿದೆ",
+      st_Resolved: "ಪರಿಹಾರವಾಗಿದೆ",
       deskKicker: "24-ಗಂಟೆ ಮುಂಚಿತ ವಾರ್ಡ್ ಸಹಾಯ ಕೇಂದ್ರ",
       deskTitle: "ವಾರ್ಡ್ ಡೆಸ್ಕ್‌ಗೆ ಕೇಳಿ",
-      deskSub: "ಬಸ್ ಮಾರ್ಗ, ಸಮಯ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಗಳ ಬಗ್ಗೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಮುಂಚಿತವಾಗಿ ಕೇಳಿ. ತಕ್ಷಣ AI ಉತ್ತರ ಮತ್ತು ಅಧಿಕೃತ ವಾರ್ಡ್ ಉತ್ತರ ಪಡೆಯಿರಿ.",
+      deskSub: "ಬಸ್ ಮಾರ್ಗ, ಸಮಯ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಗಳ ಬಗ್ಗೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಮುಂಚಿತವಾಗಿ ಕೇಳಿ.",
       helplinesTitle: "1-ಟ್ಯಾಪ್ ಸಹಾಯವಾಣಿಗಳು",
-      askFormTitle: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ (24-ಗಂಟೆ ನಿಯಮ + ತಕ್ಷಣದ AI ಉತ್ತರ)",
+      askFormTitle: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಿ (24-ಗಂಟೆ ನಿಯಮ)",
       qaQuestionLabel: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ",
-      qaQuestionPlaceholder: "ಉದಾ., ಬೆಳಿಗ್ಗೆ 8 ಗಂಟೆಗೆ ಮಂಡಿಪೇಟೆಯಿಂದ ತುಮಕೂರು KSRTC ಬಸ್ ನಿಲ್ದಾಣಕ್ಕೆ ಯಾವ ಬಸ್ ಹೋಗುತ್ತದೆ?",
       qaNeededLabel: "ಈ ಮಾಹಿತಿ ನಿಮಗೆ ಯಾವಾಗ ಬೇಕು? (ಕನಿಷ್ಠ 24 ಗಂಟೆ ಮುಂಚಿತ)",
-      qaSubmitBtn: "ಪ್ರಶ್ನೆ ಕಳುಹಿಸಿ & AI ಉತ್ತರ ಪಡೆಯಿರಿ",
+      askAiBtn: "ತ್ವರಿತ AI ಉತ್ತರ ಪಡೆಯಿರಿ",
+      aiAnswerLabel: "ತ್ವರಿತ AI ಉತ್ತರ (ವಾರ್ಡ್ ಡೆಸ್ಕ್ ಮೂಲಕ ದೃಢೀಕರಿಸಿ)",
+      aiThinking: "ಉತ್ತರ ಪಡೆಯಲಾಗುತ್ತಿದೆ...",
+      aiError: "ಸದ್ಯ AI ಉತ್ತರ ಲಭ್ಯವಿಲ್ಲ. ದಯವಿಟ್ಟು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ವಾರ್ಡ್ ಡೆಸ್ಕ್‌ಗೆ ಕಳುಹಿಸಿ.",
+      aiEmpty: "ಮೊದಲು ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ.",
+      qaSubmitBtn: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ",
       myQuestionsTitle: "ನನ್ನ ಪ್ರಶ್ನೆಗಳು",
+      neededBy: "ಬೇಕಾದ ಸಮಯ",
+      askedAt: "ಕೇಳಿದ್ದು",
+      answeredWord: "ಉತ್ತರಿಸಲಾಗಿದೆ",
+      pendingWord: "ಬಾಕಿ ಇದೆ",
+      adminReply: "ವಾರ್ಡ್ ಉತ್ತರ",
+      waitingReply: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಯ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ...",
       publicFaqTitle: "ವಾರ್ಡ್ ಸಾರ್ವಜನಿಕ FAQ",
+      wardFaqTag: "ವಾರ್ಡ್ FAQ",
+      officialAnswer: "ಅಧಿಕೃತ ಉತ್ತರ",
       imAffected: "ನನಗೂ ಸಮಸ್ಯೆ ಇದೆ",
       affectedMarked: "ದಾಖಲಾಗಿದೆ",
       noMyQuestions: "ನೀವು ಇನ್ನೂ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿಲ್ಲ.",
       noPublicFaq: "ಈ ವಾರ್ಡ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ FAQ ಹಂಚಲಾಗಿಲ್ಲ."
     },
     hi: {
-      brandSub: "स्मार्ट तुमकुरु वार्ड अलर्ट",
+      brandSub: "स्मार्ट कम्युनिटी अलर्ट",
       loginTitle: "निवासी लॉगिन",
-      loginSub: "अपने पंजीकृत 10-अंकीय मोबाइल नंबर या Gmail और अपने वार्ड पासवर्ड से साइन इन करें।",
-      loginLabel: "मोबाइल नंबर या Gmail पता",
-      loginPlaceholder: "10-अंकीय फोन या Gmail दर्ज करें",
-      loginPassLabel: "वार्ड पासवर्ड",
-      loginPassPlaceholder: "वार्ड पासवर्ड दर्ज करें (उदा: ward1)",
+      loginSub: "अपने वार्ड के लाइव अलर्ट देखने के लिए पंजीकृत Gmail या 10-अंकीय मोबाइल नंबर और पासवर्ड से साइन इन करें।",
+      loginLabel: "Gmail या मोबाइल नंबर",
+      loginPlaceholder: "Gmail या 10-अंकीय नंबर दर्ज करें",
+      passwordLabel: "पासवर्ड",
+      passwordPlaceholder: "अपना पासवर्ड दर्ज करें",
+      loginErrEmpty: "अपना Gmail या 10-अंकीय नंबर और पासवर्ड दर्ज करें।",
+      loginErrInvalid: "गलत ID या पासवर्ड। कृपया फिर से कोशिश करें।",
       loginBtn: "वार्ड बोर्ड पर जाएं",
       navHome: "होम",
       navReport: "शिकायत",
       navComplaints: "मेरी शिकायतें",
       navUpdates: "योजनाएं",
       navSms: "सूचनाएं",
+      navDesk: "पूछताछ",
       logout: "लॉग आउट",
-      wardLabel: "निर्धारित वार्ड",
-      wardLockedNote: "आपके पंजीकृत नंबर से लॉक किया गया",
-      networkKicker: "तुमकुरु लाइव कम्युनिटी अलर्ट नेटवर्क",
+      wardLabel: "वार्ड",
+      wardDesk: "वार्ड डेस्क",
+      networkKicker: "कर्नाटक कम्युनिटी अलर्ट नेटवर्क",
       heroTitle: "आपके वार्ड का हर अलर्ट, सही समय पर।",
       heroSub: "पानी, बिजली, बस, सड़क, सफाई, मौसम और आपातकालीन सूचनाएं सीधे स्थानीय अधिकारियों से।",
       coverageKicker: "श्रेणी के अनुसार फ़िल्टर करें",
       alertBoardKicker: "अलर्ट बोर्ड",
       latestAnnouncements: "ताज़ा घोषणाएं",
+      liveNow: "लाइव अलर्ट",
+      liveWord: "लाइव",
+      totalWord: "कुल",
+      eta: "अनुमानित समय",
+      sev_CRITICAL: "गंभीर",
+      sev_HIGH: "उच्च",
+      sev_MEDIUM: "मध्यम",
       complaintsKicker: "निवासी शिकायतें",
       fileComplaintTitle: "शिकायत दर्ज करें",
-      fileComplaintSub: "लाइव GPS फोटो (और वैकल्पिक 6 सेकंड के संपीड़ित वीडियो) के साथ स्थानीय समस्या की रिपोर्ट करें।",
+      fileComplaintSub: "लाइव GPS फोटो के साथ स्थानीय समस्या की रिपोर्ट करें और स्थिति ट्रैक करें।",
       theProblem: "समस्या का विवरण",
       complaintTitleLabel: "शिकायत का शीर्षक",
-      complaintTitlePlaceholder: "उदा., मुख्य सड़क पर बड़ा गड्ढा",
       complaintCatLabel: "शिकायत की श्रेणी",
       complaintDescLabel: "शिकायत का विवरण",
-      complaintDescPlaceholder: "समस्या, कब से शुरू हुई और नज़दीकी पहचान बताएं...",
       whereItIs: "स्थान",
       exactLocLabel: "सटीक स्थान (वैकल्पिक)",
-      exactLocPlaceholder: "उदा., मुख्य बाज़ार सर्कल के पास",
       livePhotoLabel: "लाइव फोटो प्रमाण - अनिवार्य (गैलरी बंद)",
       cameraHint: "मौके पर लाइव फोटो लें। सत्यापन के लिए गैलरी अपलोड बंद है।",
       takeLivePhoto: "लाइव फोटो लें",
       captureGpsBtn: "लाइव GPS के साथ कैप्चर करें",
       retakePhoto: "फिर से फोटो लें",
-      liveVideoLabel: "संपीड़ित लाइव वीडियो - वैकल्पिक (अधिकतम 6 सेकंड, 480p)",
-      videoHint: "पानी के रिसाव या सड़क जाम को दिखाने के लिए मौके पर 6 सेकंड का लाइव वीडियो रिकॉर्ड करें।",
-      recordVideoBtn: "6 सेकंड वीडियो रिकॉर्ड करें",
-      stopVideoBtn: "रिकॉर्डिंग रोकें",
-      clearVideoBtn: "वीडियो हटाएं",
-      videoLabel: "लाइव वीडियो प्रमाण",
+      videoLabel: "लाइव वीडियो (वैकल्पिक, 6 सेकंड)",
+      videoHint: "संदर्भ के लिए 480p का छोटा वीडियो जोड़ें। यह सीधे रिकॉर्ड होता है, गैलरी से अपलोड नहीं।",
+      recordVideoBtn: "6 सेकंड का वीडियो रिकॉर्ड करें",
+      recordingLabel: "रिकॉर्ड हो रहा है...",
+      videoReady: "लाइव वीडियो तैयार है",
+      removeVideo: "वीडियो हटाएं",
+      videoTooLarge: "वीडियो बहुत बड़ा है। दोबारा रिकॉर्ड करें।",
+      videoUnsupported: "इस ब्राउज़र में लाइव वीडियो समर्थित नहीं है। आप लाइव फोटो से शिकायत भेज सकते हैं।",
+      videoDenied: "कैमरा अनुमति अस्वीकार। कैमरा एक्सेस की अनुमति दें।",
       submitComplaintBtn: "शिकायत सबमिट करें",
       myComplaintsTitle: "मेरी शिकायतें",
       myComplaintsSub: "स्थिति ट्रैक करें, समाधान के बाद पहले और बाद की फोटो देखें, या शिकायत हटाएं।",
       trackLabel: "ID से शिकायत ट्रैक करें",
       findBtn: "खोजें",
+      trackNotFound: "इस ID से कोई शिकायत नहीं मिली:",
+      statusWord: "स्थिति",
       submittedComplaintsTitle: "दर्ज शिकायतें",
       schemesKicker: "वार्ड अपडेट और योजनाएं",
       schemesTitle: "योजनाएं और विकास कार्य",
       schemesSub: "आपके वार्ड के लिए आधिकारिक योजनाएं, नई सड़क और स्थानीय घोषणाएं।",
       wardSchemesCardTitle: "वार्ड योजनाएं और घोषणाएं",
+      devUpdate: "विकास / अपडेट",
+      validUntil: "तक मान्य",
+      postedAt: "प्रकाशित",
       smsKicker: "SMS और समाधान अलर्ट",
       smsTitle: "सूचनाएं",
       smsSub: "अलर्ट या शिकायत हल होने पर स्वचालित SMS संदेश।",
       smsInboxTitle: "SMS इनबॉक्स",
+      smsToast: "नगर प्रशासन से नई SMS सूचना मिली है।",
+      smsRead: "पढ़ा गया",
+      smsNew: "नया",
       mobHome: "होम",
       mobReport: "रिपोर्ट",
       mobTrack: "ट्रैक",
       mobUpdates: "अपडेट",
       mobSms: "SMS",
+      mobDesk: "पूछताछ",
       beforeLabel: "पहले (शिकायत फोटो)",
       afterLabel: "बाद में (समाधान फोटो)",
       deleteBtn: "हटाएं",
       verified: "सत्यापित",
       official: "आधिकारिक",
       delivered: "प्राप्त",
-      liveNow: "लाइव अलर्ट",
       resolved: "हल हो गया",
-      etaLabel: "अनुमानित समय",
-      liveCountWord: "लाइव",
-      totalCountWord: "कुल",
-      validUntil: "अंतिम तिथि",
-      postedOn: "प्रकाशित",
-      devUpdate: "विकास / अपडेट",
-      readLabel: "पढ़ा गया",
-      newLabel: "नया",
-      neededBy: "आवश्यक समय",
-      askedOn: "पूछा गया",
-      adminReply: "आधिकारिक एडमिन उत्तर",
-      aiQuickReply: "AI त्वरित सहायक",
-      waitingAdmin: "वार्ड एडमिन के उत्तर की प्रतीक्षा है...",
-      wardFaqBadge: "वार्ड FAQ",
-      officialAnswer: "आधिकारिक उत्तर",
-      sharedByAdmin: "एडमिन द्वारा साझा",
-      directCallBadge: "24x7 सीधी कॉल",
-      helpBescom: "बेस्कॉम बिजली",
-      helpWater: "पानी की आपूर्ति",
-      helpPolice: "पुलिस / SOS",
-      helpAmbulance: "एम्बुलेंस",
-      helpFire: "अग्निशमन सेवा",
       noAlerts: "इस श्रेणी में कोई अलर्ट नहीं:",
       noSchemes: "अभी कोई योजना या अपडेट प्रकाशित नहीं हुआ है।",
       noComplaints: "अभी कोई शिकायत नहीं। शिकायत दर्ज करने के लिए रिपोर्ट खोलें।",
@@ -404,109 +385,41 @@
       "cat_Garbage Collection": "कचरा संग्रहण",
       cat_Weather: "मौसम",
       cat_Emergency: "आपातकाल",
+      cat_General: "सामान्य",
       "cat_General Announcement": "सामान्य घोषणा",
-      prio_CRITICAL: "अति आवश्यक",
-      prio_HIGH: "उच्च",
-      prio_MEDIUM: "मध्यम",
-      prio_LOW: "सामान्य",
-      status_Submitted: "दर्ज",
-      "status_Under Review": "समीक्षाधीन",
-      "status_In Progress": "प्रगति पर",
-      status_Resolved: "हल हो गया",
-      status_Pending: "लंबित",
-      status_Answered: "उत्तर दिया गया",
-      area_mandipete: "मंडीपेटे",
-      area_sit_extension: "SIT एक्सटेंशन",
-      area_batawadi: "बटावाड़ी",
-      area_kyathsandra: "क्याथसांद्रा",
-      area_ss_puram: "एस.एस. पुरम",
-      wardNum_mandipete: "वार्ड 1",
-      wardNum_sit_extension: "वार्ड 2",
-      wardNum_batawadi: "वार्ड 3",
-      wardNum_kyathsandra: "वार्ड 4",
-      wardNum_ss_puram: "वार्ड 5",
-      navDesk: "पूछताछ",
-      mobDesk: "पूछताछ",
+      "st_Submitted": "दर्ज",
+      "st_Under Review": "समीक्षा में",
+      "st_In Progress": "प्रगति पर",
+      st_Resolved: "हल हो गया",
       deskKicker: "24-घंटे पूर्व वार्ड हेल्पडेस्क",
       deskTitle: "वार्ड डेस्क से पूछें",
-      deskSub: "बस रूट, समय या स्थानीय सेवाओं के बारे में कम से कम 24 घंटे पहले पूछें। तुरंत AI उत्तर और आधिकारिक एडमिन उत्तर पाएं।",
+      deskSub: "बस रूट, समय या स्थानीय सेवाओं के बारे में कम से कम 24 घंटे पहले पूछें।",
       helplinesTitle: "1-टैप वार्ड हेल्पलाइन",
-      askFormTitle: "प्रश्न पूछें (24-घंटे नियम + तुरंत AI उत्तर)",
+      askFormTitle: "प्रश्न पूछें (24-घंटे नियम)",
       qaQuestionLabel: "आपका प्रश्न",
-      qaQuestionPlaceholder: "उदा., सुबह 8 बजे मंडीपेटे से तुमकुरु KSRTC बस स्टैंड के लिए कौन सी बस जाती है?",
       qaNeededLabel: "यह जानकारी आपको कब चाहिए? (कम से कम 24 घंटे बाद)",
-      qaSubmitBtn: "प्रश्न भेजें और AI उत्तर पाएं",
+      askAiBtn: "त्वरित AI उत्तर पाएं",
+      aiAnswerLabel: "त्वरित AI उत्तर (वार्ड डेस्क से पुष्टि करें)",
+      aiThinking: "उत्तर लाया जा रहा है...",
+      aiError: "अभी AI उत्तर उपलब्ध नहीं है। कृपया अपना प्रश्न वार्ड डेस्क को भेजें।",
+      aiEmpty: "पहले अपना प्रश्न लिखें।",
+      qaSubmitBtn: "वार्ड एडमिन को भेजें",
       myQuestionsTitle: "मेरे प्रश्न",
+      neededBy: "कब तक चाहिए",
+      askedAt: "पूछा गया",
+      answeredWord: "उत्तर दिया गया",
+      pendingWord: "लंबित",
+      adminReply: "वार्ड का उत्तर",
+      waitingReply: "वार्ड एडमिन के उत्तर की प्रतीक्षा...",
       publicFaqTitle: "वार्ड पब्लिक FAQ",
+      wardFaqTag: "वार्ड FAQ",
+      officialAnswer: "आधिकारिक उत्तर",
       imAffected: "मैं भी प्रभावित हूँ",
       affectedMarked: "प्रभावित दर्ज",
       noMyQuestions: "आपने अभी तक कोई प्रश्न नहीं पूछा है।",
       noPublicFaq: "इस वार्ड के लिए अभी कोई पब्लिक FAQ नहीं है।"
     }
   };
-
-  // Instant built-in translations for seeded dynamic records (works offline too)
-  const SEED_TEXT_I18N = {
-    kn: {
-      "Water supply interruption near Mandipete Grain Market": "ಮಂಡಿಪೇಟೆ ಧಾನ್ಯ ಮಾರುಕಟ್ಟೆ ಬಳಿ ನೀರು ಸರಬರಾಜು ವ್ಯತ್ಯಯ",
-      "Main pipeline pressure check underway near 2nd Cross. Water supply will be restored by 1:30 PM.": "2ನೇ ಕ್ರಾಸ್ ಬಳಿ ಮುಖ್ಯ ಪೈಪ್‌ಲೈನ್ ಒತ್ತಡ ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತಿದೆ. ಮಧ್ಯಾಹ್ನ 1:30 ಕ್ಕೆ ನೀರು ಸರಬರಾಜು ಪುನರಾರಂಭವಾಗಲಿದೆ.",
-      "City bus route 4B diverted via 11th Main": "ನಗರ ಬಸ್ ಮಾರ್ಗ 4B ಅನ್ನು 11ನೇ ಮೇನ್ ಮೂಲಕ ತಿರುಗಿಸಲಾಗಿದೆ",
-      "Due to drainage pipeline repair near SIT Main Gate, temporary stops are marked at the ward office.": "SIT ಮುಖ್ಯ ಗೇಟ್ ಬಳಿ ಚರಂಡಿ ಪೈಪ್‌ಲೈನ್ ದುರಸ್ತಿ ಕಾರಣ, ವಾರ್ಡ್ ಕಚೇರಿ ಬಳಿ ತಾತ್ಕಾಲಿಕ ನಿಲ್ದಾಣಗಳನ್ನು ಗುರುತಿಸಲಾಗಿದೆ.",
-      "Scheduled power maintenance, 10 AM to 1 PM": "ನಿಗದಿತ ವಿದ್ಯುತ್ ನಿರ್ವಹಣೆ, ಬೆಳಿಗ್ಗೆ 10 ರಿಂದ ಮಧ್ಯಾಹ್ನ 1 ರವರೆಗೆ",
-      "BESCOM transformer servicing on Batawadi Main Road. Please plan lifts and commercial equipment accordingly.": "ಬಟವಾಡಿ ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ಬೆಸ್ಕಾಂ ಟ್ರಾನ್ಸ್‌ಫಾರ್ಮರ್ ನಿರ್ವಹಣೆ ನಡೆಯುತ್ತಿದೆ. ದಯವಿಟ್ಟು ಸಹಕರಿಸಿ.",
-      "Service road lane restricted near NH-48 junction": "NH-48 ಜಂಕ್ಷನ್ ಬಳಿ ಸರ್ವಿಸ್ ರಸ್ತೆ ಸಂಚಾರ ನಿರ್ಬಂಧ",
-      "Heavy culvert repair work underway near Kyathsandra flyover approach. Use alternate market road.": "ಕ್ಯಾತ್ಸಂದ್ರ ಫ್ಲೈಓವರ್ ಬಳಿ ಕಲ್ವರ್ಟ್ ದುರಸ್ತಿ ಕಾರ್ಯ ನಡೆಯುತ್ತಿದೆ. ಪರ್ಯಾಯ ಮಾರುಕಟ್ಟೆ ರಸ್ತೆ ಬಳಸಿ.",
-      "Evening sanitation drive along S.S. Puram Main Road": "ಎಸ್.ಎಸ್. ಪುರಂ ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ಸಂಜೆ ಸ್ವಚ್ಛತಾ ಅಭಿಯಾನ",
-      "Additional tipper vans scheduled at 5:30 PM for commercial shops and residential cross roads.": "ವಾಣಿಜ್ಯ ಅಂಗಡಿಗಳು ಮತ್ತು ನಿವಾಸಿ ಕ್ರಾಸ್ ರಸ್ತೆಗಳಿಗಾಗಿ ಸಂಜೆ 5:30 ಕ್ಕೆ ಹೆಚ್ಚುವರಿ ಟಿಪ್ಪರ್ ವಾಹನಗಳು ಬರಲಿವೆ.",
-      "Rooftop Solar Subsidy Drive 2026": "ರೂಫ್‌ಟಾಪ್ ಸೋಲಾರ್ ಸಬ್ಸಿಡಿ ಅಭಿಯಾನ 2026",
-      "Energy & Civic Welfare": "ಇಂಧನ ಮತ್ತು ನಾಗರಿಕ ಕಲ್ಯಾಣ",
-      "Residents and shop owners can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.": "ನಿವಾಸಿಗಳು ಮತ್ತು ಅಂಗಡಿ ಮಾಲೀಕರು ವಾರ್ಡ್ ಕಚೇರಿಯಲ್ಲಿ 1kW–3kW ಸೋಲಾರ್ ಪ್ಯಾನೆಲ್‌ಗಳಿಗೆ 40% ವರೆಗೆ ಸಬ್ಸಿಡಿಗಾಗಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.",
-      "LED Streetlight Upgrade Phase II": "LED ಬೀದಿದೀಪ ಮೇಲ್ದರ್ಜೆಗೇರಿಸುವಿಕೆ ಹಂತ II",
-      "Smart LED lights are being installed across all cross roads in SIT Extension this week.": "ಈ ವಾರ SIT ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ನ ಎಲ್ಲಾ ಕ್ರಾಸ್ ರಸ್ತೆಗಳಲ್ಲಿ ಸ್ಮಾರ್ಟ್ LED ದೀಪಗಳನ್ನು ಅಳವಡಿಸಲಾಗುತ್ತಿದೆ.",
-      "Batawadi Footpath & Drainage Modernization": "ಬಟವಾಡಿ ಪಾದಚಾರಿ ಮಾರ್ಗ ಮತ್ತು ಚರಂಡಿ ಆಧುನೀಕರಣ",
-      "Stormwater drain desilting and new pedestrian paving started from Batawadi Circle to APMC road.": "ಬಟವಾಡಿ ವೃತ್ತದಿಂದ APMC ರಸ್ತೆಯವರೆಗೆ ಮಳೆನೀರು ಚರಂಡಿ ಹೂಳೆತ್ತುವಿಕೆ ಮತ್ತು ಹೊಸ ಪಾದಚಾರಿ ಮಾರ್ಗ ಕಾಮಗಾರಿ ಆರಂಭವಾಗಿದೆ.",
-      "Which city bus goes from Mandipete to Tumakuru KSRTC Bus Stand after 7:30 AM?": "ಬೆಳಿಗ್ಗೆ 7:30 ರ ನಂತರ ಮಂಡಿಪೇಟೆಯಿಂದ ತುಮಕೂರು KSRTC ಬಸ್ ನಿಲ್ದಾಣಕ್ಕೆ ಯಾವ ನಗರ ಬಸ್ ಹೋಗುತ್ತದೆ?",
-      "Bus Route 4A and 4B depart every 15 minutes from Mandipete Main Circle starting 6:45 AM.": "ಬಸ್ ಮಾರ್ಗ 4A ಮತ್ತು 4B ಬೆಳಿಗ್ಗೆ 6:45 ರಿಂದ ಪ್ರತಿ 15 ನಿಮಿಷಕ್ಕೊಮ್ಮೆ ಮಂಡಿಪೇಟೆ ಮುಖ್ಯ ವೃತ್ತದಿಂದ ಹೊರಡುತ್ತವೆ.",
-      "What time does the morning garbage collection tipper arrive on SIT Main Road?": "SIT ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ಬೆಳಗಿನ ಕಸ ಸಂಗ್ರಹಣೆ ಟಿಪ್ಪರ್ ಎಷ್ಟು ಗಂಟೆಗೆ ಬರುತ್ತದೆ?",
-      "Municipal tipper vans cover SIT Extension between 7:15 AM and 8:30 AM daily.": "ನಗರಸಭೆ ಟಿಪ್ಪರ್ ವಾಹನಗಳು ಪ್ರತಿದಿನ ಬೆಳಿಗ್ಗೆ 7:15 ರಿಂದ 8:30 ರ ನಡುವೆ SIT ಎಕ್ಸ್‌ಟೆನ್ಶನ್‌ಗೆ ಬರುತ್ತವೆ.",
-      "[TumkurNow] Welcome to Mandipete (Ward 1) Board. You will receive SMS confirmations here when alerts or complaints are resolved.": "[TumkurNow] ಮಂಡಿಪೇಟೆ (ವಾರ್ಡ್ 1) ಫಲಕಕ್ಕೆ ಸ್ವಾಗತ. ಎಚ್ಚರಿಕೆಗಳು ಅಥವಾ ದೂರುಗಳು ಪರಿಹಾರವಾದಾಗ ಇಲ್ಲಿ SMS ದೃಢೀಕರಣ ಸಿಗುತ್ತದೆ."
-    },
-    hi: {
-      "Water supply interruption near Mandipete Grain Market": "मंडीपेटे अनाज मंडी के पास पानी की आपूर्ति में बाधा",
-      "Main pipeline pressure check underway near 2nd Cross. Water supply will be restored by 1:30 PM.": "2nd क्रॉस के पास मुख्य पाइपलाइन की जांच चल रही है। दोपहर 1:30 बजे तक पानी की आपूर्ति बहाल हो जाएगी।",
-      "City bus route 4B diverted via 11th Main": "सिटी बस रूट 4B को 11th मेन से डायवर्ट किया गया",
-      "Due to drainage pipeline repair near SIT Main Gate, temporary stops are marked at the ward office.": "SIT मेन गेट के पास ड्रेनेज पाइपलाइन मरम्मत के कारण वार्ड कार्यालय पर अस्थायी स्टॉप बनाए गए हैं।",
-      "Scheduled power maintenance, 10 AM to 1 PM": "निर्धारित बिजली रखरखाव, सुबह 10 से दोपहर 1 बजे तक",
-      "BESCOM transformer servicing on Batawadi Main Road. Please plan lifts and commercial equipment accordingly.": "बटावाड़ी मेन रोड पर BESCOM ट्रांसफार्मर सर्विसिंग चल रही है। कृपया सहयोग करें।",
-      "Service road lane restricted near NH-48 junction": "NH-48 जंक्शन के पास सर्विस रोड लेन सीमित",
-      "Heavy culvert repair work underway near Kyathsandra flyover approach. Use alternate market road.": "क्याथसांद्रा फ्लाईओवर के पास पुलिया मरम्मत कार्य जारी है। वैकल्पिक मार्केट रोड का उपयोग करें।",
-      "Evening sanitation drive along S.S. Puram Main Road": "एस.एस. पुरम मेन रोड पर शाम का सफाई अभियान",
-      "Additional tipper vans scheduled at 5:30 PM for commercial shops and residential cross roads.": "दुकानों और आवासीय सड़कों के लिए शाम 5:30 बजे अतिरिक्त टिपर वैन निर्धारित की गई हैं।",
-      "Rooftop Solar Subsidy Drive 2026": "रूफटॉप सोलर सब्सिडी अभियान 2026",
-      "Energy & Civic Welfare": "ऊर्जा एवं नागरिक कल्याण",
-      "Residents and shop owners can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.": "निवासी और दुकानदार वार्ड कार्यालय में 1kW–3kW सोलर पैनल पर 40% तक सब्सिडी के लिए आवेदन कर सकते हैं।",
-      "LED Streetlight Upgrade Phase II": "LED स्ट्रीटलाइट अपग्रेड चरण II",
-      "Smart LED lights are being installed across all cross roads in SIT Extension this week.": "इस सप्ताह SIT एक्सटेंशन की सभी क्रॉस सड़कों पर स्मार्ट LED लाइटें लगाई जा रही हैं।",
-      "Batawadi Footpath & Drainage Modernization": "बटावाड़ी फुटपाथ एवं ड्रेनेज आधुनिकीकरण",
-      "Stormwater drain desilting and new pedestrian paving started from Batawadi Circle to APMC road.": "बटावाड़ी सर्कल से APMC रोड तक नाले की सफाई और नए फुटपाथ का काम शुरू हो गया है।",
-      "Which city bus goes from Mandipete to Tumakuru KSRTC Bus Stand after 7:30 AM?": "सुबह 7:30 बजे के बाद मंडीपेटे से तुमकुरु KSRTC बस स्टैंड के लिए कौन सी सिटी बस जाती है?",
-      "Bus Route 4A and 4B depart every 15 minutes from Mandipete Main Circle starting 6:45 AM.": "बस रूट 4A और 4B सुबह 6:45 बजे से हर 15 मिनट में मंडीपेटे मेन सर्कल से चलती हैं।",
-      "What time does the morning garbage collection tipper arrive on SIT Main Road?": "SIT मेन रोड पर सुबह कचरा संग्रहण टिपर कितने बजे आता है?",
-      "Municipal tipper vans cover SIT Extension between 7:15 AM and 8:30 AM daily.": "नगर निगम की टिपर वैन रोज़ सुबह 7:15 से 8:30 बजे के बीच SIT एक्सटेंशन में आती हैं।",
-      "[TumkurNow] Welcome to Mandipete (Ward 1) Board. You will receive SMS confirmations here when alerts or complaints are resolved.": "[TumkurNow] मंडीपेटे (वार्ड 1) बोर्ड में आपका स्वागत है। अलर्ट या शिकायत हल होने पर यहाँ SMS मिलेगा।"
-    }
-  };
-
-  // Runtime cache for dynamically translated admin posts (via /api/translate)
-  const DYN_CACHE_KEY = "tumkurnow_dyn_i18n_v4";
-  let dynCache = { kn: {}, hi: {} };
-  try {
-    const saved = JSON.parse(localStorage.getItem(DYN_CACHE_KEY) || "null");
-    if (saved && typeof saved === "object") dynCache = Object.assign({ kn: {}, hi: {} }, saved);
-  } catch (e) {}
-
-  let pendingTranslateTexts = new Set();
-  let translateTimer = null;
 
   let currentLang = localStorage.getItem(LANG_KEY) || "en";
   if (!TRANSLATIONS[currentLang]) currentLang = "en";
@@ -515,75 +428,230 @@
     return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
   }
 
-  function localizeAreaName(areaId) {
-    return t("area_" + areaId) || DB.getAreaName(areaId);
+  // Dynamic labels fall back to the stored value when no translation exists
+  function catLabel(cat) {
+    const key = "cat_" + cat;
+    const label = t(key);
+    return label === key ? String(cat || "") : label;
   }
 
-  function localizeWardNum(areaId) {
-    return t("wardNum_" + areaId) || "";
+  function sevLabel(priority) {
+    const key = "sev_" + priority;
+    const label = t(key);
+    return label === key ? priority : label;
   }
 
-  function localizeCategory(cat) {
-    return t("cat_" + cat) || cat;
+  function statusLabel(status) {
+    const key = "st_" + status;
+    const label = t(key);
+    return label === key ? String(status || "") : label;
   }
 
-  function localizePriority(p) {
-    const up = String(p || "HIGH").toUpperCase();
-    return t("prio_" + up) || up;
+  function fmtTime(iso) {
+    return DB.formatTime(iso, currentLang);
   }
 
-  function localizeStatus(status) {
-    return t("status_" + status) || status;
+  const ICONS = {
+    ALL: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    "Water Supply": '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+    Electricity: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+    Transportation: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="7.5" cy="14.5" r="1"/><circle cx="16.5" cy="14.5" r="1"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
+    "Road Closure": '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    "Garbage Collection": '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
+    Weather: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
+    Emergency: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    DEFAULT: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+    CHECK: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+    PIN: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    PHONE: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    TRASH: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
+  };
+
+  const CATEGORIES = [
+    "ALL",
+    "Water Supply",
+    "Electricity",
+    "Transportation",
+    "Road Closure",
+    "Garbage Collection",
+    "Weather",
+    "Emergency"
+  ];
+
+  const authScreen = document.getElementById("residentAuthScreen");
+  const appEl = document.getElementById("residentApp");
+  const loginForm = document.getElementById("residentLoginForm");
+  const loginError = document.getElementById("residentLoginError");
+  const identifierInput = document.getElementById("residentIdentifier");
+  const passwordInput = document.getElementById("residentPassword");
+
+  // Drop a session left over from before the ward list changed
+  let session = DB.getSession();
+  if (session && (session.role !== "resident" || !DB.getArea(session.areaId))) {
+    DB.clearSession();
+    session = null;
   }
 
-  function localizeDynamic(text) {
-    const s = String(text || "").trim();
-    if (!s || currentLang === "en") return s;
-    if (SEED_TEXT_I18N[currentLang] && SEED_TEXT_I18N[currentLang][s]) {
-      return SEED_TEXT_I18N[currentLang][s];
+  let selectedCategory = "ALL";
+  let mediaStream = null;
+  let capturedPhotoData = null;
+  let capturedCoords = null;
+  let capturedVideoData = null;
+  let activeRecording = null;
+  let lastSmsCount = 0;
+  let lastRenderedDb = null;
+
+  const wardNameLabel = document.getElementById("wardNameLabel");
+  const wardDeskCall = document.getElementById("wardDeskCall");
+  const cameraPreview = document.getElementById("cameraPreview");
+  const photoCanvas = document.getElementById("photoCanvas");
+  const capturedPhotoImg = document.getElementById("capturedPhotoImg");
+  const startCameraBtn = document.getElementById("startCameraBtn");
+  const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+  const retakePhotoBtn = document.getElementById("retakePhotoBtn");
+  const capturedGpsInfo = document.getElementById("capturedGpsInfo");
+  const ticketMsg = document.getElementById("ticketMsg");
+  const recordVideoBtn = document.getElementById("recordVideoBtn");
+  const removeVideoBtn = document.getElementById("removeVideoBtn");
+  const videoPreviewEl = document.getElementById("videoPreviewEl");
+  const videoStatus = document.getElementById("videoStatus");
+  const askAiBtn = document.getElementById("askAiBtn");
+  const aiAnswerBox = document.getElementById("aiAnswerBox");
+
+  function showTicketError(message) {
+    ticketMsg.className = "msg-box msg-error show";
+    ticketMsg.textContent = message;
+  }
+
+  function setVideoStatus(text) {
+    videoStatus.textContent = text || "";
+  }
+
+  // ---- Live video (MediaRecorder, 854x480 cap, ~250 kbps, stops at 6 seconds) ----
+
+  function pickVideoMime() {
+    if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+    return ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ""));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  // Strips codec parameters so the stored value matches the server's WebM/MP4 check
+  function normalizeVideoDataUrl(dataUrl) {
+    const m = /^data:(video\/(?:webm|mp4))[^,]*;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+    return m ? `data:${m[1]};base64,${m[2]}` : "";
+  }
+
+  function resetVideo() {
+    capturedVideoData = null;
+    videoPreviewEl.removeAttribute("src");
+    videoPreviewEl.load();
+    videoPreviewEl.classList.add("hidden");
+    removeVideoBtn.classList.add("hidden");
+    setVideoStatus("");
+  }
+
+  function stopLiveRecording(discard) {
+    const rec = activeRecording;
+    if (!rec) return;
+    if (discard) rec.discard = true;
+    clearTimeout(rec.timer);
+    if (rec.recorder.state !== "inactive") rec.recorder.stop();
+  }
+
+  function failVideo(message) {
+    setVideoStatus("");
+    showTicketError(message);
+  }
+
+  async function finishLiveRecording(rec, mimeType) {
+    if (activeRecording === rec) activeRecording = null;
+    rec.stream.getTracks().forEach((tr) => tr.stop());
+    cameraPreview.srcObject = null;
+    cameraPreview.classList.add("hidden");
+    recordVideoBtn.disabled = false;
+    if (rec.discard) {
+      setVideoStatus("");
+      return;
     }
-    if (dynCache[currentLang] && dynCache[currentLang][s]) {
-      return dynCache[currentLang][s];
-    }
-    // Queue for live background translation via /api/translate
-    pendingTranslateTexts.add(s);
-    scheduleDynamicTranslation();
-    return s;
+
+    const blob = new Blob(rec.chunks, { type: rec.recorder.mimeType || mimeType || "video/webm" });
+    if (!blob.size) return failVideo(t("videoUnsupported"));
+    if (blob.size > MAX_VIDEO_BYTES) return failVideo(t("videoTooLarge"));
+
+    const dataUrl = normalizeVideoDataUrl(await blobToDataUrl(blob));
+    if (!dataUrl) return failVideo(t("videoUnsupported"));
+
+    capturedVideoData = dataUrl;
+    videoPreviewEl.src = dataUrl;
+    videoPreviewEl.classList.remove("hidden");
+    removeVideoBtn.classList.remove("hidden");
+    setVideoStatus(t("videoReady"));
   }
 
-  function scheduleDynamicTranslation() {
-    if (translateTimer || currentLang === "en") return;
-    translateTimer = setTimeout(async () => {
-      translateTimer = null;
-      const targetLang = currentLang;
-      if (targetLang === "en" || !pendingTranslateTexts.size) return;
-      const batch = Array.from(pendingTranslateTexts).slice(0, 25);
-      batch.forEach((item) => pendingTranslateTexts.delete(item));
-      try {
-        const resp = await fetch("/api/translate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texts: batch, targetLang })
-        });
-        if (!resp.ok) return;
-        const payload = await resp.json();
-        if (payload && Array.isArray(payload.translations)) {
-          if (!dynCache[targetLang]) dynCache[targetLang] = {};
-          batch.forEach((orig, idx) => {
-            if (payload.translations[idx]) dynCache[targetLang][orig] = payload.translations[idx];
-          });
-          try {
-            localStorage.setItem(DYN_CACHE_KEY, JSON.stringify(dynCache));
-          } catch (e) {}
-          if (currentLang === targetLang && session) renderAll();
-        }
-      } catch (e) {
-        // Silent offline fallback
-      }
-    }, 180);
+  async function recordLiveVideo() {
+    ticketMsg.classList.remove("show");
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return failVideo(t("videoUnsupported"));
+    }
+    if (activeRecording) return;
+
+    stopCamera();
+    resetVideo();
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: "environment",
+          width: { ideal: 854, max: 854 },
+          height: { ideal: 480, max: 480 },
+          frameRate: { ideal: 15, max: 15 }
+        },
+        audio: false
+      });
+    } catch (err) {
+      return failVideo(t("videoDenied"));
+    }
+
+    const mimeType = pickVideoMime();
+    const options = { videoBitsPerSecond: VIDEO_BITRATE };
+    if (mimeType) options.mimeType = mimeType;
+
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, options);
+    } catch (err) {
+      stream.getTracks().forEach((tr) => tr.stop());
+      return failVideo(t("videoUnsupported"));
+    }
+
+    const rec = { recorder, stream, timer: null, discard: false, chunks: [] };
+    activeRecording = rec;
+    recorder.addEventListener("dataavailable", (e) => {
+      if (e.data && e.data.size) rec.chunks.push(e.data);
+    });
+    recorder.addEventListener("stop", () => finishLiveRecording(rec, mimeType));
+
+    recordVideoBtn.disabled = true;
+    cameraPreview.srcObject = stream;
+    cameraPreview.classList.remove("hidden");
+    setVideoStatus(t("recordingLabel"));
+    recorder.start(500);
+    rec.timer = setTimeout(() => stopLiveRecording(false), VIDEO_MAX_MS);
   }
+
+  // ---- Language ----
 
   function applyLanguage() {
+    document.documentElement.lang = currentLang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = t(el.dataset.i18n);
     });
@@ -608,103 +676,14 @@
     });
   });
 
-  const ICONS = {
-    ALL: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
-    "Water Supply": '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
-    Electricity: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
-    Transportation: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="7.5" cy="14.5" r="1"/><circle cx="16.5" cy="14.5" r="1"/><path d="M5 18v2"/><path d="M19 18v2"/></svg>',
-    "Road Closure": '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
-    "Garbage Collection": '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
-    Weather: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>',
-    Emergency: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
-    DEFAULT: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    CHECK: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
-    PIN: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    TRASH: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>',
-    LOCK: '<svg class="icon icon-sm" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-  };
-
-  const CATEGORIES = [
-    "ALL",
-    "Water Supply",
-    "Electricity",
-    "Transportation",
-    "Road Closure",
-    "Garbage Collection",
-    "Weather",
-    "Emergency"
-  ];
-
-  const authScreen = document.getElementById("residentAuthScreen");
-  const appEl = document.getElementById("residentApp");
-  const loginForm = document.getElementById("residentLoginForm");
-  const loginError = document.getElementById("residentLoginError");
-
-  let session = DB.getSession();
-  if (session && session.role !== "resident") {
-    session = null;
-  }
-
-  let selectedCategory = "ALL";
-  let mediaStream = null;
-  let capturedPhotoData = null;
-  let capturedCoords = null;
-  let lastSmsCount = 0;
-
-  // Compressed Video Recorder state (max 6s, 480p, ~250 kbps)
-  let videoStream = null;
-  let mediaRecorder = null;
-  let videoChunks = [];
-  let capturedVideoData = null;
-  let videoTimer = null;
-  let videoCountdown = 6;
-
-  const lockedWardBadge = document.getElementById("lockedWardBadge");
-  const cameraPreview = document.getElementById("cameraPreview");
-  const photoCanvas = document.getElementById("photoCanvas");
-  const capturedPhotoImg = document.getElementById("capturedPhotoImg");
-  const startCameraBtn = document.getElementById("startCameraBtn");
-  const capturePhotoBtn = document.getElementById("capturePhotoBtn");
-  const retakePhotoBtn = document.getElementById("retakePhotoBtn");
-  const capturedGpsInfo = document.getElementById("capturedGpsInfo");
-  const ticketMsg = document.getElementById("ticketMsg");
-
-  const videoRecPreview = document.getElementById("videoRecPreview");
-  const capturedVideoPlayer = document.getElementById("capturedVideoPlayer");
-  const videoRecStatus = document.getElementById("videoRecStatus");
-  const startVideoBtn = document.getElementById("startVideoBtn");
-  const stopVideoBtn = document.getElementById("stopVideoBtn");
-  const clearVideoBtn = document.getElementById("clearVideoBtn");
-  const capturedVideoInfo = document.getElementById("capturedVideoInfo");
-
   function stopCamera() {
+    stopLiveRecording(true);
     if (mediaStream) {
       mediaStream.getTracks().forEach((tr) => tr.stop());
       mediaStream = null;
     }
     cameraPreview.srcObject = null;
     cameraPreview.classList.add("hidden");
-  }
-
-  function stopVideoRecorder(abort) {
-    if (videoTimer) {
-      clearInterval(videoTimer);
-      videoTimer = null;
-    }
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      try {
-        if (abort) mediaRecorder.onstop = null;
-        mediaRecorder.stop();
-      } catch (e) {}
-    }
-    if (videoStream) {
-      videoStream.getTracks().forEach((tr) => tr.stop());
-      videoStream = null;
-    }
-    videoRecPreview.srcObject = null;
-    videoRecPreview.classList.add("hidden");
-    videoRecStatus.classList.add("hidden");
-    stopVideoBtn.classList.add("hidden");
   }
 
   function catIcon(cat) {
@@ -717,7 +696,7 @@
     }
     const p = String(priority || "HIGH").toUpperCase();
     const cls = p === "CRITICAL" ? "pill-critical" : p === "MEDIUM" ? "pill-medium" : "pill-high";
-    return `<span class="pill ${cls}"><span class="pill-dot"></span>${DB.escapeHTML(localizePriority(p))}</span>`;
+    return `<span class="pill ${cls}"><span class="pill-dot"></span>${DB.escapeHTML(sevLabel(p))}</span>`;
   }
 
   function showAuth() {
@@ -736,17 +715,18 @@
       window.history.replaceState({}, "", "index.html");
     }
 
-    updateHeader();
     applyLanguage();
   }
 
+  // Ward is locked to the logged-in account: name and ward desk number only, no switching
   function updateHeader() {
     if (!session) return;
-    const areaLoc = localizeAreaName(session.areaId);
-    const wardLoc = localizeWardNum(session.areaId);
-    document.getElementById("residentHeaderSub").textContent = `${session.name} - ${areaLoc} (${wardLoc})`;
-    if (lockedWardBadge) {
-      lockedWardBadge.innerHTML = `${ICONS.LOCK} ${DB.escapeHTML(areaLoc)} &bull; ${DB.escapeHTML(wardLoc)}`;
+    const area = DB.getArea(session.areaId);
+    document.getElementById("residentHeaderSub").textContent = `${session.name} - ${DB.getAreaName(session.areaId)}`;
+    if (area) {
+      wardNameLabel.textContent = `${area.ward} - ${area.name}`;
+      wardDeskCall.href = "tel:+91" + area.deskPhone;
+      wardDeskCall.innerHTML = `${ICONS.PHONE} <span>${DB.escapeHTML(t("wardDesk"))}: +91 ${DB.escapeHTML(area.deskPhone)}</span>`;
     }
   }
 
@@ -763,8 +743,9 @@
 
   function renderAll() {
     if (!session) return;
+    lastRenderedDb = localStorage.getItem(DB.DB_KEY);
     const db = DB.loadDB();
-    const areaName = localizeAreaName(session.areaId);
+    const areaName = DB.getAreaName(session.areaId);
 
     const areaAlerts = db.alerts.filter((a) => a.areaId === session.areaId);
     const activeAlerts = areaAlerts.filter((a) => a.status === "active");
@@ -773,21 +754,22 @@
         ? areaAlerts
         : areaAlerts.filter((a) => a.category.toLowerCase() === selectedCategory.toLowerCase());
 
-    document.getElementById("alertCountPill").textContent = `${activeAlerts.length} ${t("liveCountWord")} / ${areaAlerts.length} ${t("totalCountWord")}`;
+    document.getElementById("alertCountPill").textContent =
+      `${activeAlerts.length} ${t("liveWord")} / ${areaAlerts.length} ${t("totalWord")}`;
 
     const featuredBox = document.getElementById("featuredAlertBox");
     if (activeAlerts.length > 0) {
       const top = activeAlerts[0];
-      const etaText = top.eta ? ` | ${t("etaLabel")} ${DB.escapeHTML(top.eta)}` : "";
+      const etaText = top.eta ? ` | ${DB.escapeHTML(t("eta"))} ${DB.escapeHTML(top.eta)}` : "";
       featuredBox.innerHTML = `
         <div class="live-hero-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
             <div class="live-pill"><span class="live-dot"></span>${DB.escapeHTML(t("liveNow"))}</div>
             ${priorityPill(top.priority, top.status)}
           </div>
-          <div class="feed-cat-label">${DB.escapeHTML(localizeCategory(top.category))}</div>
-          <div style="font-size:18px; font-weight:800; margin:4px 0;">${DB.escapeHTML(localizeDynamic(top.title))}</div>
-          <p class="feed-desc">${DB.escapeHTML(localizeDynamic(top.description))}</p>
+          <div class="feed-cat-label">${DB.escapeHTML(catLabel(top.category))}</div>
+          <div style="font-size:18px; font-weight:800; margin:4px 0;">${DB.escapeHTML(top.title)}</div>
+          <p class="feed-desc">${DB.escapeHTML(top.description)}</p>
           <div class="feed-footer">
             <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.escapeHTML(areaName)}${etaText}</span>
             <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("verified"))}</span>
@@ -801,7 +783,7 @@
     document.getElementById("alertsList").innerHTML = filteredAlerts.length
       ? filteredAlerts
           .map((a) => {
-            const etaBit = a.eta ? ` | ${t("etaLabel")} ${DB.escapeHTML(a.eta)}` : "";
+            const etaBit = a.eta ? ` | ${DB.escapeHTML(t("eta"))} ${DB.escapeHTML(a.eta)}` : "";
             const affectedList = Array.isArray(a.affectedBy) ? a.affectedBy : [];
             const isAffected = affectedList.includes(session.id);
             const affectedBtn =
@@ -814,11 +796,11 @@
                 <div class="cat-icon-box">${catIcon(a.category)}</div>
                 ${priorityPill(a.priority, a.status)}
               </div>
-              <div class="feed-cat-label">${DB.escapeHTML(localizeCategory(a.category))}</div>
-              <div class="feed-title">${DB.escapeHTML(localizeDynamic(a.title))}</div>
-              <p class="feed-desc">${DB.escapeHTML(localizeDynamic(a.description))}</p>
+              <div class="feed-cat-label">${DB.escapeHTML(catLabel(a.category))}</div>
+              <div class="feed-title">${DB.escapeHTML(a.title)}</div>
+              <p class="feed-desc">${DB.escapeHTML(a.description)}</p>
               <div class="feed-footer">
-                <span>${DB.escapeHTML(areaName)}${etaBit} | ${DB.escapeHTML(DB.formatTime(a.createdAt, currentLang))}</span>
+                <span>${DB.escapeHTML(areaName)}${etaBit} | ${DB.escapeHTML(fmtTime(a.createdAt))}</span>
                 ${affectedBtn}
               </div>
             </article>
@@ -832,20 +814,20 @@
       ? areaSchemes
           .map((s) => {
             const isScheme = s.postType !== "announcement";
-            const badgeText = isScheme && s.department ? localizeDynamic(s.department) : t("devUpdate");
+            const badgeText = isScheme && s.department ? s.department : t("devUpdate");
             const badgeClass = isScheme ? "pill-medium" : "pill-neutral";
             const leftFooter =
               isScheme && s.deadline
                 ? `<span>${DB.escapeHTML(t("validUntil"))}: <strong>${DB.escapeHTML(s.deadline)}</strong></span>`
-                : `<span>${DB.escapeHTML(t("postedOn"))}: ${DB.escapeHTML(DB.formatTime(s.createdAt, currentLang))}</span>`;
+                : `<span>${DB.escapeHTML(t("postedAt"))}: ${DB.escapeHTML(fmtTime(s.createdAt))}</span>`;
             return `
             <article class="feed-card">
               <div class="feed-card-top">
                 <div class="cat-icon-box">${ICONS.DEFAULT}</div>
                 <span class="pill ${badgeClass}">${DB.escapeHTML(badgeText)}</span>
               </div>
-              <div class="feed-title">${DB.escapeHTML(localizeDynamic(s.title))}</div>
-              <p class="feed-desc">${DB.escapeHTML(localizeDynamic(s.details))}</p>
+              <div class="feed-title">${DB.escapeHTML(s.title)}</div>
+              <p class="feed-desc">${DB.escapeHTML(s.details)}</p>
               <div class="feed-footer">
                 ${leftFooter}
                 <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("official"))}</span>
@@ -862,15 +844,14 @@
           .map((tk) => {
             const cls = tk.status === "Resolved" ? "pill-resolved" : tk.status === "In Progress" ? "pill-high" : "pill-medium";
             const hasAfter = Boolean(tk.resolvedPhotoDataUrl);
-            const cleanVideo = tk.videoDataUrl ? DB.sanitizeVideoUrl(tk.videoDataUrl) : "";
             return `
               <article class="feed-card">
                 <div class="feed-card-top">
                   <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)}</span>
-                  <span class="pill ${cls}">${DB.escapeHTML(localizeStatus(tk.status))}</span>
+                  <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
                 </div>
-                <div class="feed-title">${DB.escapeHTML(localizeDynamic(tk.title || tk.category))}</div>
-                <p class="feed-desc">${DB.escapeHTML(localizeDynamic(tk.description))}</p>
+                <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
+                <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
                 <div class="photo-compare ${hasAfter ? "has-after" : ""}">
                   <div class="photo-block">
                     <div class="photo-label"><span>${DB.escapeHTML(t("beforeLabel"))}</span></div>
@@ -887,15 +868,12 @@
                   }
                 </div>
                 ${
-                  cleanVideo
-                    ? `<div class="video-block">
-                        <div class="photo-label"><span>${DB.escapeHTML(t("videoLabel"))}</span></div>
-                        <video src="${cleanVideo}" controls playsinline class="ticket-video"></video>
-                      </div>`
+                  tk.videoDataUrl
+                    ? `<video class="ticket-video" controls playsinline preload="metadata" src="${DB.sanitizeVideoUrl(tk.videoDataUrl)}"></video>`
                     : ""
                 }
                 <div class="feed-footer">
-                  <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.safeCoord(tk.lat)}, ${DB.safeCoord(tk.lng)} | ${DB.escapeHTML(DB.formatTime(tk.createdAt, currentLang))}</span>
+                  <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.safeCoord(tk.lat)}, ${DB.safeCoord(tk.lng)} | ${DB.escapeHTML(fmtTime(tk.createdAt))}</span>
                   <button type="button" class="btn btn-danger-outline btn-sm delete-my-ticket-btn" data-id="${DB.escapeHTML(tk.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
                 </div>
               </article>
@@ -920,7 +898,7 @@
     });
 
     if (lastSmsCount > 0 && mySms.length > lastSmsCount) {
-      DB.showToast("New SMS alert received from Municipal Admin.", "success");
+      DB.showToast(t("smsToast"), "success");
     }
     lastSmsCount = mySms.length;
 
@@ -931,11 +909,11 @@
             <article class="feed-card ${m.read ? "" : "unread-card"}">
               <div class="feed-card-top">
                 <span style="font-size:12px; font-weight:700;">SMS - ${DB.escapeHTML(m.recipientPhone)}</span>
-                <span class="pill ${m.read ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(m.read ? t("readLabel") : t("newLabel"))}</span>
+                <span class="pill ${m.read ? "pill-resolved" : "pill-high"}">${m.read ? DB.escapeHTML(t("smsRead")) : DB.escapeHTML(t("smsNew"))}</span>
               </div>
-              <p class="feed-desc" style="color:var(--ink);">${DB.escapeHTML(localizeDynamic(m.message))}</p>
+              <p class="feed-desc" style="color:var(--ink);">${DB.escapeHTML(m.message)}</p>
               <div class="feed-footer">
-                <span>${DB.escapeHTML(DB.formatTime(m.sentAt, currentLang))}</span>
+                <span>${DB.escapeHTML(fmtTime(m.sentAt))}</span>
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("delivered"))}</span>
                   <button type="button" class="btn btn-danger-outline btn-sm delete-my-sms-btn" data-id="${DB.escapeHTML(m.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
@@ -947,7 +925,7 @@
           .join("")
       : `<div class="empty-state">${DB.escapeHTML(t("noSms"))}</div>`;
 
-    // My Questions (24-Hr Desk + Instant AI Answer)
+    // My Questions (24-Hr Desk)
     const allQ = Array.isArray(db.questions) ? db.questions : [];
     const myQ = allQ.filter((q) => q.residentId === session.id);
     const myQEl = document.getElementById("myQuestionsList");
@@ -958,22 +936,17 @@
               (q) => `
             <article class="feed-card">
               <div class="feed-card-top">
-                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("neededBy"))}: ${DB.escapeHTML(DB.formatTime(q.neededBy, currentLang))}</span>
-                <span class="pill ${q.status === "Answered" ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(localizeStatus(q.status))}</span>
+                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("neededBy"))}: ${DB.escapeHTML(fmtTime(q.neededBy))}</span>
+                <span class="pill ${q.status === "Answered" ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(q.status === "Answered" ? t("answeredWord") : t("pendingWord"))}</span>
               </div>
-              <div class="feed-title">${DB.escapeHTML(localizeDynamic(q.question))}</div>
-              ${
-                q.aiAnswer
-                  ? `<div class="ai-answer-box"><div class="ai-answer-label">${DB.escapeHTML(t("aiQuickReply"))}</div>${DB.escapeHTML(q.aiAnswer)}</div>`
-                  : ""
-              }
+              <div class="feed-title">${DB.escapeHTML(q.question)}</div>
               ${
                 q.answer
-                  ? `<div class="qa-answer-box"><div class="qa-answer-label">${DB.escapeHTML(t("adminReply"))}</div>${DB.escapeHTML(localizeDynamic(q.answer))}</div>`
-                  : `<p class="feed-desc">${DB.escapeHTML(t("waitingAdmin"))}</p>`
+                  ? `<div class="qa-answer-box"><div class="qa-answer-label">${DB.escapeHTML(t("adminReply"))}</div>${DB.escapeHTML(q.answer)}</div>`
+                  : `<p class="feed-desc">${DB.escapeHTML(t("waitingReply"))}</p>`
               }
               <div class="feed-footer">
-                <span>${DB.escapeHTML(t("askedOn"))}: ${DB.escapeHTML(DB.formatTime(q.createdAt, currentLang))}</span>
+                <span>${DB.escapeHTML(t("askedAt"))}: ${DB.escapeHTML(fmtTime(q.createdAt))}</span>
                 <button type="button" class="btn btn-danger-outline btn-sm delete-my-qa-btn" data-id="${DB.escapeHTML(q.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
               </div>
             </article>
@@ -993,13 +966,13 @@
               (q) => `
             <article class="feed-card">
               <div class="feed-card-top">
-                <span class="pill pill-resolved">${DB.escapeHTML(t("wardFaqBadge"))}</span>
-                <span style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(DB.formatTime(q.answeredAt || q.createdAt, currentLang))}</span>
+                <span class="pill pill-resolved">${DB.escapeHTML(t("wardFaqTag"))}</span>
+                <span style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(fmtTime(q.answeredAt || q.createdAt))}</span>
               </div>
-              <div class="feed-title">${DB.escapeHTML(localizeDynamic(q.question))}</div>
+              <div class="feed-title">${DB.escapeHTML(q.question)}</div>
               <div class="qa-answer-box">
                 <div class="qa-answer-label">${DB.escapeHTML(t("officialAnswer"))}</div>
-                ${DB.escapeHTML(localizeDynamic(q.answer))}
+                ${DB.escapeHTML(q.answer)}
               </div>
             </article>
           `
@@ -1011,12 +984,9 @@
 
   loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const res = DB.loginResident(
-      document.getElementById("residentIdentifier").value,
-      document.getElementById("residentPassword").value
-    );
+    const res = DB.loginResident(identifierInput.value, passwordInput.value);
     if (!res.ok) {
-      loginError.textContent = res.error;
+      loginError.textContent = res.code === "empty" ? t("loginErrEmpty") : t("loginErrInvalid");
       loginError.classList.add("show");
       return;
     }
@@ -1037,10 +1007,7 @@
       DB.markSmsAsRead(session.areaId, session.id);
       renderAll();
     }
-    if (viewId !== "reportView") {
-      stopCamera();
-      stopVideoRecorder(true);
-    }
+    if (viewId !== "reportView") stopCamera();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -1083,7 +1050,6 @@
 
   document.getElementById("residentLogoutBtn").addEventListener("click", () => {
     stopCamera();
-    stopVideoRecorder(true);
     DB.clearSession();
     session = null;
     showAuth();
@@ -1096,22 +1062,20 @@
     const db = DB.loadDB();
     const found = db.tickets.find((tk) => String(tk.trackingCode || "").toUpperCase() === code);
     if (!found) {
-      out.innerHTML = `<div class="msg-box msg-error show" style="margin:0;">No complaint found with ID ${DB.escapeHTML(code)}.</div>`;
+      out.innerHTML = `<div class="msg-box msg-error show" style="margin:0;">${DB.escapeHTML(t("trackNotFound"))} ${DB.escapeHTML(code)}.</div>`;
     } else {
-      out.innerHTML = `<div class="msg-box msg-success show" style="margin:0;"><strong>${DB.escapeHTML(found.trackingCode)}</strong> - ${DB.escapeHTML(localizeDynamic(found.title))} | ${DB.escapeHTML(localizeStatus(found.status))}</div>`;
+      out.innerHTML = `<div class="msg-box msg-success show" style="margin:0;"><strong>${DB.escapeHTML(found.trackingCode)}</strong> - ${DB.escapeHTML(found.title)} | ${DB.escapeHTML(t("statusWord"))}: <strong>${DB.escapeHTML(statusLabel(found.status))}</strong></div>`;
     }
   });
 
-  // Live Camera Photo Capture
   startCameraBtn.addEventListener("click", async () => {
     ticketMsg.classList.remove("show");
+    stopLiveRecording(true);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      ticketMsg.className = "msg-box msg-error show";
-      ticketMsg.textContent = "Live camera requires HTTPS (Vercel) or localhost.";
+      showTicketError("Live camera requires HTTPS (Vercel) or localhost.");
       return;
     }
     try {
-      stopVideoRecorder(true);
       mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
         audio: false
@@ -1123,8 +1087,7 @@
       capturePhotoBtn.classList.remove("hidden");
       retakePhotoBtn.classList.add("hidden");
     } catch (err) {
-      ticketMsg.className = "msg-box msg-error show";
-      ticketMsg.textContent = "Camera permission denied. Please allow camera access.";
+      showTicketError("Camera permission denied. Please allow camera access.");
     }
   });
 
@@ -1169,16 +1132,14 @@
         () => {
           capturePhotoBtn.disabled = false;
           capturePhotoBtn.textContent = t("captureGpsBtn");
-          ticketMsg.className = "msg-box msg-error show";
-          ticketMsg.textContent = "Live GPS location is required to submit a complaint photo.";
+          showTicketError("Live GPS location is required to submit a complaint photo.");
         },
         { enableHighAccuracy: true, timeout: 8000 }
       );
     } else {
       capturePhotoBtn.disabled = false;
       capturePhotoBtn.textContent = t("captureGpsBtn");
-      ticketMsg.className = "msg-box msg-error show";
-      ticketMsg.textContent = "Geolocation is not supported in this browser.";
+      showTicketError("Geolocation is not supported in this browser.");
     }
   });
 
@@ -1191,113 +1152,14 @@
     startCameraBtn.classList.remove("hidden");
   });
 
-  // Compressed Live Video Capture (Max 6 seconds, 480p, 250 kbps)
-  if (startVideoBtn) {
-    startVideoBtn.addEventListener("click", async () => {
-      ticketMsg.classList.remove("show");
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-        ticketMsg.className = "msg-box msg-error show";
-        ticketMsg.textContent = "Compressed video recording requires a modern browser on HTTPS.";
-        return;
-      }
-      try {
-        stopCamera();
-        stopVideoRecorder(true);
-        videoStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 15, max: 20 } },
-          audio: false
-        });
-        videoRecPreview.srcObject = videoStream;
-        videoRecPreview.classList.remove("hidden");
-        capturedVideoPlayer.classList.add("hidden");
-        capturedVideoInfo.textContent = "";
-
-        const mimeOptions = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
-        let selectedMime = "";
-        for (const m of mimeOptions) {
-          if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) {
-            selectedMime = m;
-            break;
-          }
-        }
-        const recOptions = { videoBitsPerSecond: 250000 };
-        if (selectedMime) recOptions.mimeType = selectedMime;
-
-        videoChunks = [];
-        mediaRecorder = new MediaRecorder(videoStream, recOptions);
-        mediaRecorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) videoChunks.push(ev.data);
-        };
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(videoChunks, { type: selectedMime || "video/webm" });
-          if (blob.size > 1050000) {
-            capturedVideoData = null;
-            capturedVideoInfo.textContent = "";
-            ticketMsg.className = "msg-box msg-error show";
-            ticketMsg.textContent = "Video clip exceeded size limit. Please record a shorter clip.";
-            startVideoBtn.classList.remove("hidden");
-            clearVideoBtn.classList.add("hidden");
-            return;
-          }
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            capturedVideoData = reader.result;
-            capturedVideoPlayer.src = capturedVideoData;
-            capturedVideoPlayer.classList.remove("hidden");
-            const kb = Math.round(blob.size / 1024);
-            capturedVideoInfo.textContent = `Compressed Video Ready (${kb} KB)`;
-            clearVideoBtn.classList.remove("hidden");
-            startVideoBtn.classList.add("hidden");
-          };
-          reader.readAsDataURL(blob);
-        };
-
-        mediaRecorder.start();
-        startVideoBtn.classList.add("hidden");
-        stopVideoBtn.classList.remove("hidden");
-        clearVideoBtn.classList.add("hidden");
-
-        videoCountdown = 6;
-        videoRecStatus.innerHTML = `<span class="rec-dot"></span>Recording... ${videoCountdown}s left`;
-        videoRecStatus.classList.remove("hidden");
-
-        videoTimer = setInterval(() => {
-          videoCountdown--;
-          if (videoCountdown <= 0) {
-            stopVideoRecorder(false);
-          } else {
-            videoRecStatus.innerHTML = `<span class="rec-dot"></span>Recording... ${videoCountdown}s left`;
-          }
-        }, 1000);
-      } catch (err) {
-        ticketMsg.className = "msg-box msg-error show";
-        ticketMsg.textContent = "Camera permission denied for video recording.";
-      }
-    });
-  }
-
-  if (stopVideoBtn) {
-    stopVideoBtn.addEventListener("click", () => stopVideoRecorder(false));
-  }
-
-  if (clearVideoBtn) {
-    clearVideoBtn.addEventListener("click", () => {
-      stopVideoRecorder(true);
-      capturedVideoData = null;
-      capturedVideoPlayer.src = "";
-      capturedVideoPlayer.classList.add("hidden");
-      capturedVideoInfo.textContent = "";
-      clearVideoBtn.classList.add("hidden");
-      startVideoBtn.classList.remove("hidden");
-    });
-  }
+  recordVideoBtn.addEventListener("click", () => recordLiveVideo());
+  removeVideoBtn.addEventListener("click", () => resetVideo());
 
   document.getElementById("ticketForm").addEventListener("submit", (e) => {
     e.preventDefault();
     ticketMsg.classList.remove("show");
     if (!capturedPhotoData || !capturedCoords) {
-      ticketMsg.className = "msg-box msg-error show";
-      ticketMsg.textContent = "Please capture a live camera photo with GPS first.";
+      showTicketError("Please capture a live camera photo with GPS first.");
       return;
     }
 
@@ -1308,7 +1170,7 @@
         description: document.getElementById("ticketDescription").value,
         exactLocation: document.getElementById("ticketLocation").value,
         photoDataUrl: capturedPhotoData,
-        videoDataUrl: capturedVideoData,
+        videoDataUrl: capturedVideoData || "",
         lat: capturedCoords.lat,
         lng: capturedCoords.lng,
         capturedAt: capturedCoords.capturedAt
@@ -1321,21 +1183,14 @@
       capturedGpsInfo.textContent = "";
       retakePhotoBtn.classList.add("hidden");
       startCameraBtn.classList.remove("hidden");
-
-      capturedVideoData = null;
-      capturedVideoPlayer.src = "";
-      capturedVideoPlayer.classList.add("hidden");
-      capturedVideoInfo.textContent = "";
-      clearVideoBtn.classList.add("hidden");
-      startVideoBtn.classList.remove("hidden");
+      resetVideo();
 
       ticketMsg.className = "msg-box msg-success show";
       ticketMsg.textContent = `Complaint submitted. Tracking ID: ${ticket.trackingCode}`;
       DB.showToast(`Submitted. Tracking ID: ${ticket.trackingCode}`, "success");
       renderAll();
     } catch (err) {
-      ticketMsg.className = "msg-box msg-error show";
-      ticketMsg.textContent = err.message;
+      showTicketError(err.message);
     }
   });
 
@@ -1343,8 +1198,12 @@
     if (e.key === DB.DB_KEY) renderAll();
   });
   window.addEventListener("db:updated", renderAll);
-  setInterval(renderAll, 2500);
+  // Re-render only when the stored data changes, so playing videos are not reset every tick
+  setInterval(() => {
+    if (session && localStorage.getItem(DB.DB_KEY) !== lastRenderedDb) renderAll();
+  }, 2500);
 
+  // Set minimum 24-hour advance datetime on picker
   function refreshMinNeededBy() {
     const input = document.getElementById("qaNeededBy");
     if (!input) return;
@@ -1356,6 +1215,7 @@
   }
   refreshMinNeededBy();
 
+  // Toggle "I'm Affected" on live alerts
   document.getElementById("alertsList").addEventListener("click", (e) => {
     const btn = e.target.closest(".toggle-affected-btn");
     if (!btn || !session) return;
@@ -1368,62 +1228,80 @@
     }
   });
 
-  // Submit 24-Hr Advance Question + Call Vercel /api/ask for instant AI answer
+  // Quick AI answer: shown to the resident only, never saved as a ward desk question
+  function showAiAnswer(answerText) {
+    aiAnswerBox.textContent = "";
+    const label = document.createElement("div");
+    label.className = "qa-answer-label";
+    label.textContent = t("aiAnswerLabel");
+    const body = document.createElement("div");
+    body.className = "ai-answer-text";
+    body.textContent = answerText;
+    aiAnswerBox.append(label, body);
+    aiAnswerBox.classList.remove("hidden");
+  }
+
+  askAiBtn.addEventListener("click", async () => {
+    const qaMsg = document.getElementById("qaMsg");
+    const question = document.getElementById("qaQuestionInput").value.trim();
+    qaMsg.classList.remove("show");
+    if (!question) {
+      qaMsg.className = "msg-box msg-error show";
+      qaMsg.textContent = t("aiEmpty");
+      return;
+    }
+
+    askAiBtn.disabled = true;
+    askAiBtn.textContent = t("aiThinking");
+    try {
+      const res = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          lang: currentLang,
+          wardName: session ? DB.getAreaName(session.areaId) : ""
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.answer) throw new Error("AI unavailable");
+      showAiAnswer(String(data.answer));
+    } catch (err) {
+      aiAnswerBox.classList.add("hidden");
+      qaMsg.className = "msg-box msg-error show";
+      qaMsg.textContent = t("aiError");
+    } finally {
+      askAiBtn.disabled = false;
+      askAiBtn.textContent = t("askAiBtn");
+    }
+  });
+
+  // Submit 24-Hr Advance Question
   const askForm = document.getElementById("askQuestionForm");
   if (askForm) {
-    askForm.addEventListener("submit", async (e) => {
+    askForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const qaMsg = document.getElementById("qaMsg");
-      const qaSubmitBtn = document.getElementById("qaSubmitBtn");
-      const questionText = document.getElementById("qaQuestionInput").value.trim();
-      const neededByVal = document.getElementById("qaNeededBy").value;
       qaMsg.classList.remove("show");
-
-      let createdItem = null;
       try {
-        createdItem = DB.submitQuestion({
-          question: questionText,
-          neededBy: neededByVal
+        DB.submitQuestion({
+          question: document.getElementById("qaQuestionInput").value,
+          neededBy: document.getElementById("qaNeededBy").value
         });
         askForm.reset();
         refreshMinNeededBy();
         qaMsg.className = "msg-box msg-success show";
-        qaMsg.innerHTML = `<div><strong>Question sent to Ward Admin.</strong> Fetching quick AI answer...</div>`;
+        qaMsg.textContent = "Question sent to Ward Admin. You will be notified when answered.";
         DB.showToast("Question submitted to Ward Desk.", "success");
         renderAll();
       } catch (err) {
         qaMsg.className = "msg-box msg-error show";
         qaMsg.textContent = err.message;
-        return;
-      }
-
-      if (qaSubmitBtn) qaSubmitBtn.disabled = true;
-      try {
-        const resp = await fetch("/api/ask", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            question: questionText,
-            areaName: DB.getAreaName(session.areaId),
-            lang: currentLang
-          })
-        });
-        const payload = resp.ok ? await resp.json() : null;
-        if (payload && payload.answer) {
-          DB.saveAiAnswer(createdItem.id, payload.answer);
-          qaMsg.innerHTML = `<div><strong>Submitted to Ward Admin.</strong></div><div style="margin-top:6px;"><strong>${DB.escapeHTML(t("aiQuickReply"))}:</strong> ${DB.escapeHTML(payload.answer)}</div>`;
-          renderAll();
-        } else {
-          qaMsg.textContent = "Question sent to Ward Admin. You will be notified when answered.";
-        }
-      } catch (err) {
-        qaMsg.textContent = "Question sent to Ward Admin. You will be notified when answered.";
-      } finally {
-        if (qaSubmitBtn) qaSubmitBtn.disabled = false;
       }
     });
   }
 
+  // Delete Own Question
   const myQContainer = document.getElementById("myQuestionsList");
   if (myQContainer) {
     myQContainer.addEventListener("click", (e) => {

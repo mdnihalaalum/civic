@@ -473,14 +473,7 @@
               : ""
           }
         </div>
-        ${
-          t.videoDataUrl && DB.sanitizeVideoUrl(t.videoDataUrl)
-            ? `<div class="video-block">
-                <div class="photo-label"><span>Live Compressed Video</span></div>
-                <video src="${DB.sanitizeVideoUrl(t.videoDataUrl)}" controls playsinline class="ticket-video"></video>
-              </div>`
-            : ""
-        }
+        ${t.videoDataUrl ? `<video class="ticket-video" controls playsinline preload="metadata" src="${DB.sanitizeVideoUrl(t.videoDataUrl)}"></video>` : ""}
         <div class="feed-footer">
           <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" style="color:var(--ink); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} Open Live GPS Map</a>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -802,11 +795,7 @@
     if (e.key === DB.DB_KEY) renderDashboard();
   });
   window.addEventListener("db:updated", renderDashboard);
-  setInterval(() => {
-    const activeEl = document.activeElement;
-    if (activeEl && activeEl.closest && activeEl.closest(".admin-qa-form")) return;
-    renderDashboard();
-  }, 2500);
+  setInterval(renderDashboard, 2500);
 
   document.addEventListener("submit", (e) => {
     const qaForm = e.target.closest(".admin-qa-form");
