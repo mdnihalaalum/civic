@@ -7,10 +7,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
   position: sticky;
   top: 0;
   z-index: 40;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .desktop-nav {
@@ -43,7 +50,7 @@
   color: #ffffff;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 880px) {
   .desktop-nav {
     display: flex;
   }
@@ -59,7 +66,7 @@
   padding: 16px 14px 86px;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 880px) {
   .container {
     padding: 24px 20px 48px;
   }

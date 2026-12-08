@@ -1,4 +1,4 @@
-/* Namma Alert - Shared Firebase Realtime Database & Security Layer */
+/* Namma Alert - Shared Firebase Realtime Database & Security Layer (Single Master Admin) */
 (function (global) {
   "use strict";
 
@@ -10,6 +10,43 @@
   const SALT = "CP_SALT_2026_";
   const MAX_LOGIN_ATTEMPTS = 5;
   const LOCKOUT_DURATION_MS = 30 * 1000;
+
+  /* =========================================================================
+   * EDIT TEAM MEMBER NUMBERS HERE (3 Residents per Area = 15 Total)
+   * Slot 1 in each area is reserved for your team member's real phone/Gmail.
+   * Changes here take effect immediately on reload/deploy (even with Firebase).
+   * ========================================================================= */
+  const RESIDENT_DIRECTORY = [
+    // --- AREA 1: Vinoba Nagar ---
+    { id: "res_vn_1", name: "Team Member 1 (Vinoba Nagar)", email: "team1.vn@gmail.com", phone: "9845100101", areaId: "vinoba_nagar", role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
+    { id: "res_vn_2", name: "Aarav Sharma",                 email: "aarav.vn@gmail.com", phone: "9845011111", areaId: "vinoba_nagar", role: "resident" },
+    { id: "res_vn_3", name: "Meera Joshi",                  email: "meera.vn@gmail.com", phone: "9845011112", areaId: "vinoba_nagar", role: "resident" },
+
+    // --- AREA 2: P.H. Colony ---
+    { id: "res_ph_1", name: "Team Member 2 (P.H. Colony)",  email: "team2.ph@gmail.com", phone: "9845200201", areaId: "ph_colony",    role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
+    { id: "res_ph_2", name: "Priya Nair",                   email: "priya.ph@gmail.com", phone: "9845022222", areaId: "ph_colony",    role: "resident" },
+    { id: "res_ph_3", name: "Vikram Shetty",                email: "vikram.ph@gmail.com",phone: "9845022223", areaId: "ph_colony",    role: "resident" },
+
+    // --- AREA 3: SIT Extension ---
+    { id: "res_sit_1", name: "Team Member 3 (SIT Ext)",     email: "team3.sit@gmail.com",phone: "9845300301", areaId: "sit_extension",role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
+    { id: "res_sit_2", name: "Karthik Rao",                 email: "karthik.sit@gmail.com",phone: "9845033333",areaId: "sit_extension",role: "resident" },
+    { id: "res_sit_3", name: "Ananya Gowda",                email: "ananya.sit@gmail.com", phone: "9845033334",areaId: "sit_extension",role: "resident" },
+
+    // --- AREA 4: Batawadi ---
+    { id: "res_bt_1", name: "Team Member 4 (Batawadi)",     email: "team4.bt@gmail.com", phone: "9845400401", areaId: "batawadi",     role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
+    { id: "res_bt_2", name: "Sneha Kulkarni",               email: "sneha.bt@gmail.com", phone: "9845044444", areaId: "batawadi",     role: "resident" },
+    { id: "res_bt_3", name: "Darshan Hegde",                email: "darshan.bt@gmail.com",phone: "9845044445",areaId: "batawadi",     role: "resident" },
+
+    // --- AREA 5: Kyathsandra ---
+    { id: "res_ky_1", name: "Team Member 5 (Kyathsandra)",  email: "team5.ky@gmail.com", phone: "9845500501", areaId: "kyathsandra",  role: "resident" }, // <-- REPLACE WITH REAL NUMBER & GMAIL
+    { id: "res_ky_2", name: "Rohan Verma",                  email: "rohan.ky@gmail.com", phone: "9845055555", areaId: "kyathsandra",  role: "resident" },
+    { id: "res_ky_3", name: "Kavya Murthy",                 email: "kavya.ky@gmail.com", phone: "9845055556", areaId: "kyathsandra",  role: "resident" }
+  ];
+
+  function cloneResidents() {
+    return RESIDENT_DIRECTORY.map((r) => Object.assign({}, r));
+  }
+
 
   let isSavingToCloud = false;
   let lastLocalSaveAt = 0;
@@ -35,6 +72,19 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
+  }
+
+  // Strict Data-URI Validator to prevent Stored XSS on image render
+  function sanitizeImageUrl(url) {
+    const s = String(url || "");
+    if (s.length > 1650000) return "";
+    return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
+  }
+
+  // Strict GPS Coordinate Validator
+  function safeCoord(val) {
+    const n = Number(val);
+    return Number.isFinite(n) && n >= -180 && n <= 180 ? Number(n.toFixed(6)) : 0;
   }
 
   function normalizePhone(phone) {
@@ -66,6 +116,17 @@
     }
   }
 
+  function getMasterAdminRecord() {
+    return {
+      id: "adm_master",
+      username: "admin_main",
+      passwordHash: "00b90a27f67b01a1",
+      name: "City Municipal Admin",
+      areaId: "ALL",
+      role: "admin"
+    };
+  }
+
   function getSeedData() {
     const now = new Date();
     const tMinus = (mins) => new Date(now.getTime() - mins * 60000).toISOString();
@@ -78,20 +139,8 @@
         { id: "batawadi", name: "Batawadi", ward: "Ward 18", lat: 13.3176, lng: 77.1318 },
         { id: "kyathsandra", name: "Kyathsandra", ward: "Ward 22", lat: 13.3075, lng: 77.1456 }
       ],
-      residents: [
-        { id: "res_01", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9845011111", areaId: "vinoba_nagar", role: "resident" },
-        { id: "res_02", name: "Priya Nair", email: "priya.ph@gmail.com", phone: "9845022222", areaId: "ph_colony", role: "resident" },
-        { id: "res_03", name: "Karthik Rao", email: "karthik.sit@gmail.com", phone: "9845033333", areaId: "sit_extension", role: "resident" },
-        { id: "res_04", name: "Sneha Kulkarni", email: "sneha.bt@gmail.com", phone: "9845044444", areaId: "batawadi", role: "resident" },
-        { id: "res_05", name: "Rohan Verma", email: "rohan.ky@gmail.com", phone: "9845055555", areaId: "kyathsandra", role: "resident" }
-      ],
-      admins: [
-        { id: "adm_01", username: "admin_vn", passwordHash: "4e6e1deb402cbdee", name: "Vinoba Nagar Ward Officer", areaId: "vinoba_nagar", role: "admin" },
-        { id: "adm_02", username: "admin_ph", passwordHash: "f8c3b85563574182", name: "P.H. Colony Ward Officer", areaId: "ph_colony", role: "admin" },
-        { id: "adm_03", username: "admin_sit", passwordHash: "e06b8feca637f97b", name: "SIT Extension Ward Officer", areaId: "sit_extension", role: "admin" },
-        { id: "adm_04", username: "admin_bt", passwordHash: "905ccae02e6d8616", name: "Batawadi Ward Officer", areaId: "batawadi", role: "admin" },
-        { id: "adm_05", username: "admin_ky", passwordHash: "0430f9f7ef70e3a5", name: "Kyathsandra Ward Officer", areaId: "kyathsandra", role: "admin" }
-      ],
+      residents: cloneResidents(),
+      admins: [getMasterAdminRecord()],
       alerts: [
         {
           id: "alt_seed_1",
@@ -102,7 +151,7 @@
           description: "Main pipeline pressure check underway. Water supply will be restored by 1:30 PM.",
           eta: "1:30 PM",
           status: "active",
-          createdBy: "Vinoba Nagar Ward Officer",
+          createdBy: "City Municipal Admin",
           createdAt: tMinus(45),
           resolvedAt: null
         },
@@ -115,7 +164,7 @@
           description: "BESCOM transformer servicing on Main Road. Please plan lifts and home equipment accordingly.",
           eta: "1:00 PM",
           status: "active",
-          createdBy: "P.H. Colony Ward Officer",
+          createdBy: "City Municipal Admin",
           createdAt: tMinus(30),
           resolvedAt: null
         },
@@ -128,7 +177,7 @@
           description: "Due to drainage pipeline repair near SIT Main Gate, temporary stops are marked at the ward office.",
           eta: "2:15 PM",
           status: "active",
-          createdBy: "SIT Extension Ward Officer",
+          createdBy: "City Municipal Admin",
           createdAt: tMinus(20),
           resolvedAt: null
         }
@@ -156,11 +205,26 @@
         }
       ],
       tickets: [],
+      questions: [
+        {
+          id: "qa_seed_1",
+          areaId: "vinoba_nagar",
+          residentId: "res_vn_2",
+          residentName: "Aarav Sharma",
+          question: "Which city bus goes from Vinoba Nagar to Tumakuru KSRTC Bus Stand after 7:30 AM?",
+          neededBy: new Date(now.getTime() + 36 * 3600000).toISOString(),
+          status: "Answered",
+          answer: "Bus Route 4A and 4B depart every 15 minutes from Vinoba Nagar Main Road starting 6:45 AM.",
+          isPublicFaq: true,
+          createdAt: tMinus(140),
+          answeredAt: tMinus(90)
+        }
+      ],
       smsLogs: [
         {
           id: "sms_seed_1",
           areaId: "vinoba_nagar",
-          recipientId: "res_01",
+          recipientId: "res_vn_2",
           recipientName: "Aarav Sharma",
           recipientPhone: "+91 9845011111",
           message: "[Namma Alert] Welcome to Vinoba Nagar Ward Board. You will receive SMS notices here when alerts are resolved.",
@@ -176,11 +240,20 @@
     if (!data || typeof data !== "object") return seed;
     return {
       areas: Array.isArray(data.areas) && data.areas.length ? data.areas : seed.areas,
-      residents: Array.isArray(data.residents) && data.residents.length ? data.residents : seed.residents,
-      admins: Array.isArray(data.admins) && data.admins.length ? data.admins : seed.admins,
+      // Always keep RESIDENT_DIRECTORY authoritative so edited team numbers work immediately
+      residents: cloneResidents().map((base) => {
+        const cloudMatch = Array.isArray(data.residents) ? data.residents.find((r) => r && r.id === base.id) : null;
+        if (cloudMatch && cloudMatch.areaId && seed.areas.some((a) => a.id === cloudMatch.areaId)) {
+          base.areaId = cloudMatch.areaId;
+        }
+        return base;
+      }),
+      // Always enforce single Master Admin record even if old Firebase data had multiple admins
+      admins: [getMasterAdminRecord()],
       alerts: Array.isArray(data.alerts) ? data.alerts : [],
       schemes: Array.isArray(data.schemes) ? data.schemes : [],
       tickets: Array.isArray(data.tickets) ? data.tickets : [],
+      questions: Array.isArray(data.questions) ? data.questions : [],
       smsLogs: Array.isArray(data.smsLogs) ? data.smsLogs : []
     };
   }
@@ -245,9 +318,13 @@
   syncFromCloud();
   setInterval(syncFromCloud, 2000);
 
+  function isMasterAdmin(session) {
+    return Boolean(session && session.role === "admin" && session.id === "adm_master");
+  }
+
   function resetDB() {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
     const seed = getSeedData();
     saveDB(seed);
     return seed;
@@ -324,9 +401,8 @@
     const cleanPass = String(password || "");
     if (!cleanUser || !cleanPass) return { ok: false, error: "Admin ID and Password are required." };
 
-    const db = loadDB();
-    const admin = db.admins.find((a) => a.username === cleanUser);
-    if (!admin || admin.passwordHash !== hashPassword(cleanPass)) {
+    const master = getMasterAdminRecord();
+    if (cleanUser !== master.username || hashPassword(cleanPass) !== master.passwordHash) {
       const nextAttempts = (lock.attempts || 0) + 1;
       if (nextAttempts >= MAX_LOGIN_ATTEMPTS) {
         setLockoutState({ attempts: 0, lockedUntil: now + LOCKOUT_DURATION_MS });
@@ -338,10 +414,10 @@
 
     setLockoutState({ attempts: 0, lockedUntil: 0 });
     const session = {
-      id: admin.id,
-      username: admin.username,
-      name: admin.name,
-      areaId: admin.areaId,
+      id: master.id,
+      username: master.username,
+      name: master.name,
+      areaId: "ALL",
       role: "admin",
       loginAt: new Date().toISOString()
     };
@@ -368,6 +444,7 @@
   }
 
   function getAreaName(areaId) {
+    if (areaId === "ALL") return "All Areas";
     const db = loadDB();
     const found = db.areas.find((a) => a.id === areaId);
     return found ? found.name : areaId;
@@ -444,7 +521,12 @@
     const db = loadDB();
     let changed = false;
     db.smsLogs.forEach((sms) => {
-      if (sms.areaId === areaId && (!sms.recipientId || sms.recipientId === residentId) && !sms.read) {
+      if (
+        sms.areaId === areaId &&
+        (!sms.recipientId || sms.recipientId === residentId) &&
+        !sms.deletedByResident &&
+        !sms.read
+      ) {
         sms.read = true;
         changed = true;
       }
@@ -452,14 +534,53 @@
     if (changed) saveDB(db);
   }
 
-  function pushAlert({ category, priority, title, description, eta }) {
+  function deleteSmsAsResident(smsId) {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!session || session.role !== "resident") throw new Error("Unauthorized");
 
     const db = loadDB();
+    const idx = db.smsLogs.findIndex(
+      (m) => m.id === smsId && m.areaId === session.areaId && (!m.recipientId || m.recipientId === session.id)
+    );
+    if (idx === -1) throw new Error("SMS not found.");
+
+    if (db.smsLogs[idx].deletedByAdmin) {
+      db.smsLogs.splice(idx, 1);
+    } else {
+      db.smsLogs[idx].deletedByResident = true;
+      db.smsLogs[idx].read = true;
+    }
+    saveDB(db);
+    return true;
+  }
+
+  function deleteSmsAsAdmin(smsId) {
+    const session = getSession();
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+
+    const db = loadDB();
+    const idx = db.smsLogs.findIndex((m) => m.id === smsId);
+    if (idx === -1) throw new Error("SMS not found.");
+
+    if (db.smsLogs[idx].deletedByResident) {
+      db.smsLogs.splice(idx, 1);
+    } else {
+      db.smsLogs[idx].deletedByAdmin = true;
+    }
+    saveDB(db);
+    return true;
+  }
+
+  function pushAlert({ areaId, category, priority, title, description, eta }) {
+    const session = getSession();
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+
+    const db = loadDB();
+    if (!db.areas.some((a) => a.id === areaId)) throw new Error("Select a valid target area.");
+
     const alert = {
       id: generateId("alt"),
-      areaId: session.areaId,
+      areaId,
       category: String(category || "General Announcement").slice(0, 50),
       priority: String(priority || "HIGH").toUpperCase(),
       title: String(title || "").trim().slice(0, 120),
@@ -477,24 +598,24 @@
 
   function resolveAlertAndSendSMS(alertId) {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
 
     const db = loadDB();
-    const alert = db.alerts.find((a) => a.id === alertId && a.areaId === session.areaId);
-    if (!alert) throw new Error("Alert not found in your assigned area.");
+    const alert = db.alerts.find((a) => a.id === alertId);
+    if (!alert) throw new Error("Alert not found.");
     if (alert.status === "resolved") return { alert, sentCount: 0 };
 
     alert.status = "resolved";
     alert.resolvedAt = new Date().toISOString();
 
-    const areaName = getAreaName(session.areaId);
-    const areaResidents = db.residents.filter((r) => r.areaId === session.areaId);
+    const areaName = getAreaName(alert.areaId);
+    const areaResidents = db.residents.filter((r) => r.areaId === alert.areaId);
     let sentCount = 0;
 
     areaResidents.forEach((res) => {
       db.smsLogs.unshift({
         id: generateId("sms"),
-        areaId: session.areaId,
+        areaId: alert.areaId,
         recipientId: res.id,
         recipientName: res.name,
         recipientPhone: "+91 " + res.phone,
@@ -509,15 +630,17 @@
     return { alert, sentCount };
   }
 
-  function pushScheme({ postType, title, department, details, deadline }) {
+  function pushScheme({ areaId, postType, title, department, details, deadline }) {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+
+    const db = loadDB();
+    if (!db.areas.some((a) => a.id === areaId)) throw new Error("Select a valid target area.");
 
     const type = postType === "announcement" ? "announcement" : "scheme";
-    const db = loadDB();
     const scheme = {
       id: generateId("sch"),
-      areaId: session.areaId,
+      areaId,
       postType: type,
       title: String(title || "").trim().slice(0, 120),
       department: type === "scheme" ? String(department || "").trim().slice(0, 80) : "",
@@ -532,14 +655,14 @@
 
   function updateTicketStatus(ticketId, newStatus, resolvedPhotoDataUrl) {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
 
     const allowed = ["Submitted", "Under Review", "In Progress", "Resolved"];
     if (!allowed.includes(newStatus)) throw new Error("Invalid status");
 
     const db = loadDB();
-    const ticket = db.tickets.find((t) => t.id === ticketId && t.areaId === session.areaId);
-    if (!ticket) throw new Error("Ticket not found in your assigned area.");
+    const ticket = db.tickets.find((t) => t.id === ticketId);
+    if (!ticket) throw new Error("Ticket not found.");
 
     if (newStatus === "Resolved") {
       const validImageRegex = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -552,14 +675,14 @@
       ticket.resolvedPhotoDataUrl = resolvedPhotoDataUrl;
       ticket.resolvedAt = new Date().toISOString();
 
-      const areaName = getAreaName(session.areaId);
+      const areaName = getAreaName(ticket.areaId);
       db.smsLogs.unshift({
         id: generateId("sms"),
-        areaId: session.areaId,
+        areaId: ticket.areaId,
         recipientId: ticket.residentId,
         recipientName: ticket.residentName,
         recipientPhone: "+91 " + ticket.residentPhone,
-        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with proof photo. Open My Complaints to view.`,
+        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with before/after proof photo.`,
         sentAt: new Date().toISOString(),
         read: false
       });
@@ -572,16 +695,124 @@
 
   function deleteTicketAsAdmin(ticketId) {
     const session = getSession();
-    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
 
     const db = loadDB();
-    const idx = db.tickets.findIndex((t) => t.id === ticketId && t.areaId === session.areaId);
-    if (idx === -1) throw new Error("Complaint not found in your assigned area.");
+    const idx = db.tickets.findIndex((t) => t.id === ticketId);
+    if (idx === -1) throw new Error("Complaint not found.");
     if (db.tickets[idx].status !== "Resolved") {
       throw new Error("Only resolved complaints can be deleted by admin.");
     }
 
     db.tickets.splice(idx, 1);
+    saveDB(db);
+    return true;
+  }
+
+  function toggleAlertAffected(alertId) {
+    const session = getSession();
+    if (!session || session.role !== "resident") throw new Error("Unauthorized");
+
+    const db = loadDB();
+    const alert = db.alerts.find((a) => a.id === alertId);
+    if (!alert) throw new Error("Alert not found.");
+    if (alert.status !== "active") throw new Error("This alert is already resolved.");
+
+    if (!Array.isArray(alert.affectedBy)) alert.affectedBy = [];
+    const idx = alert.affectedBy.indexOf(session.id);
+    let marked = false;
+    if (idx === -1) {
+      alert.affectedBy.push(session.id);
+      marked = true;
+    } else {
+      alert.affectedBy.splice(idx, 1);
+      marked = false;
+    }
+    saveDB(db);
+    return { marked, count: alert.affectedBy.length };
+  }
+
+  function submitQuestion({ question, neededBy }) {
+    const session = getSession();
+    if (!session || session.role !== "resident") throw new Error("Unauthorized");
+
+    const cleanQ = String(question || "").trim();
+    if (!cleanQ) throw new Error("Please enter your question.");
+
+    const neededDate = new Date(neededBy);
+    if (Number.isNaN(neededDate.getTime())) {
+      throw new Error("Please select when you need this information.");
+    }
+
+    const minAllowedMs = Date.now() + 24 * 60 * 60 * 1000 - 60000;
+    if (neededDate.getTime() < minAllowedMs) {
+      throw new Error("Questions must be asked at least 24 hours before your required time. Use Report for urgent issues.");
+    }
+
+    const db = loadDB();
+    const item = {
+      id: generateId("qa"),
+      areaId: session.areaId,
+      residentId: session.id,
+      residentName: session.name,
+      residentPhone: session.phone,
+      question: cleanQ.slice(0, 400),
+      neededBy: neededDate.toISOString(),
+      status: "Pending",
+      answer: "",
+      isPublicFaq: false,
+      createdAt: new Date().toISOString(),
+      answeredAt: null
+    };
+    db.questions.unshift(item);
+    saveDB(db);
+    return item;
+  }
+
+  function answerQuestion(questionId, answerText, shareToFaq) {
+    const session = getSession();
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+
+    const cleanAns = String(answerText || "").trim();
+    if (!cleanAns) throw new Error("Please enter an answer before submitting.");
+
+    const db = loadDB();
+    const q = db.questions.find((item) => item.id === questionId);
+    if (!q) throw new Error("Question not found.");
+
+    q.answer = cleanAns.slice(0, 600);
+    q.status = "Answered";
+    q.isPublicFaq = Boolean(shareToFaq);
+    q.answeredAt = new Date().toISOString();
+
+    const areaName = getAreaName(q.areaId);
+    db.smsLogs.unshift({
+      id: generateId("sms"),
+      areaId: q.areaId,
+      recipientId: q.residentId,
+      recipientName: q.residentName,
+      recipientPhone: "+91 " + (q.residentPhone || ""),
+      message: `[Namma Alert - ${areaName}] Ward Desk answered your question: "${q.question.slice(0, 50)}..."`,
+      sentAt: new Date().toISOString(),
+      read: false
+    });
+
+    saveDB(db);
+    return q;
+  }
+
+  function deleteQuestion(questionId) {
+    const session = getSession();
+    if (!session) throw new Error("Unauthorized");
+
+    const db = loadDB();
+    const idx = db.questions.findIndex((q) => {
+      if (session.role === "admin") return q.id === questionId;
+      return q.id === questionId && q.residentId === session.id;
+    });
+    if (idx === -1) throw new Error("Question not found.");
+
+    db.questions.splice(idx, 1);
     saveDB(db);
     return true;
   }
@@ -604,6 +835,8 @@
   global.DB = {
     DB_KEY,
     escapeHTML,
+    sanitizeImageUrl,
+    safeCoord,
     formatTime,
     loadDB,
     resetDB,
@@ -617,11 +850,17 @@
     submitTicket,
     deleteTicketAsResident,
     markSmsAsRead,
+    deleteSmsAsResident,
+    deleteSmsAsAdmin,
     pushAlert,
     resolveAlertAndSendSMS,
     pushScheme,
     updateTicketStatus,
     deleteTicketAsAdmin,
+    toggleAlertAffected,
+    submitQuestion,
+    answerQuestion,
+    deleteQuestion,
     showToast
   };
 })(window);

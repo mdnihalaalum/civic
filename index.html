@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Namma Alert - Resident Portal</title>
   <link rel="stylesheet" href="css/theme.css" />
@@ -11,25 +12,32 @@
   <!-- Resident Login -->
   <section id="residentAuthScreen" class="auth-wrapper hidden">
     <div class="auth-card">
-      <div class="logo-lockup">
-        <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
-        <div>
-          <div class="logo-title">Namma Alert</div>
-          <div class="logo-sub">Smart community alerts</div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <div class="logo-lockup">
+          <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+          <div>
+            <div class="logo-title">Namma Alert</div>
+            <div class="logo-sub" data-i18n="brandSub">Smart community alerts</div>
+          </div>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button>
+          <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
         </div>
       </div>
 
-      <h1 class="auth-title">Resident Sign In</h1>
-      <p class="auth-sub">Sign in with your registered Gmail address or 10-digit mobile number to view live alerts for your ward.</p>
+      <h1 class="auth-title" data-i18n="loginTitle">Resident Sign In</h1>
+      <p class="auth-sub" data-i18n="loginSub">Sign in with your registered Gmail address or 10-digit mobile number to view live alerts for your ward.</p>
 
       <div id="residentLoginError" class="msg-box msg-error"></div>
 
       <form id="residentLoginForm" autocomplete="off">
         <div class="form-group">
-          <label for="residentIdentifier">Gmail Address or Mobile Number</label>
-          <input type="text" id="residentIdentifier" placeholder="Enter Gmail or 10-digit phone" required />
+          <label for="residentIdentifier" data-i18n="loginLabel">Gmail Address or Mobile Number</label>
+          <input type="text" id="residentIdentifier" placeholder="Enter Gmail or 10-digit phone" data-i18n-placeholder="loginPlaceholder" required />
         </div>
-        <button type="submit" class="btn btn-dark btn-full">Continue to Ward Board</button>
+        <button type="submit" class="btn btn-dark btn-full" data-i18n="loginBtn">Continue to Ward Board</button>
       </form>
     </div>
   </section>
@@ -46,64 +54,76 @@
       </div>
 
       <nav class="desktop-nav">
-        <button class="dnav-btn active" data-view="homeView">Home</button>
-        <button class="dnav-btn" data-view="reportView">Report</button>
-        <button class="dnav-btn" data-view="complaintsView">My Complaints</button>
-        <button class="dnav-btn" data-view="schemesView">Updates &amp; Schemes</button>
-        <button class="dnav-btn" data-view="smsView">Notifications <span id="deskSmsBadge" class="count-badge hidden">0</span></button>
+        <button class="dnav-btn active" data-view="homeView" data-i18n="navHome">Home</button>
+        <button class="dnav-btn" data-view="reportView" data-i18n="navReport">Report</button>
+        <button class="dnav-btn" data-view="complaintsView" data-i18n="navComplaints">My Complaints</button>
+        <button class="dnav-btn" data-view="deskView" data-i18n="navDesk">Ask Desk</button>
+        <button class="dnav-btn" data-view="schemesView" data-i18n="navUpdates">Updates &amp; Schemes</button>
+        <button class="dnav-btn" data-view="smsView"><span data-i18n="navSms">Notifications</span> <span id="deskSmsBadge" class="count-badge hidden">0</span></button>
       </nav>
 
-      <button id="residentLogoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
+      <div class="topbar-right">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="kn">ಕನ್ನಡ</button>
+          <button type="button" class="lang-btn" data-lang="hi">हिन्दी</button>
+        </div>
+        <button id="residentLogoutBtn" class="btn btn-outline btn-sm" type="button" data-i18n="logout">Logout</button>
+      </div>
     </header>
 
     <main class="container">
       <!-- Ward & GPS Bar -->
       <section class="ward-bar">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span style="font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:0.06em;">WARD</span>
+          <span style="font-size:11.5px; font-weight:700; color:var(--muted); letter-spacing:0.06em;" data-i18n="wardLabel">WARD</span>
           <select id="areaSelect"></select>
-          <button id="detectLocationBtn" class="btn btn-outline btn-sm" type="button"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Detect GPS</button>
+          <button id="detectLocationBtn" class="btn btn-outline btn-sm" type="button"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> <span data-i18n="detectGps">Detect GPS</span></button>
         </div>
         <span id="locationStatus" style="font-size:11.5px; color:var(--muted);">Select your ward or detect GPS</span>
       </section>
 
       <!-- View 1: Home & Live Alerts -->
       <section id="homeView" class="view-panel active">
-        <div class="kicker">Karnataka Community Alert Network</div>
-        <h1 class="hero-title">Every alert in your ward, the moment it matters.</h1>
-        <p class="section-sub">Water, power, transport, road, sanitation, weather and emergency notices from verified local authorities.</p>
+        <div class="kicker" data-i18n="networkKicker">Karnataka Community Alert Network</div>
+        <h1 class="hero-title" data-i18n="heroTitle">Every alert in your ward, the moment it matters.</h1>
+        <p class="section-sub" data-i18n="heroSub">Water, power, transport, road, sanitation, weather and emergency notices from verified local authorities.</p>
 
         <div id="featuredAlertBox"></div>
 
-        <div class="kicker">Coverage - Filter by Category</div>
+        <div class="kicker" data-i18n="coverageKicker">Coverage - Filter by Category</div>
         <div id="categoryGrid" class="cat-grid"></div>
 
-        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
-          <div>
-            <div class="kicker" style="margin-bottom:2px;">Alert Board</div>
-            <h2 class="section-title" style="margin:0;">Latest announcements</h2>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="kicker" style="margin-bottom:2px;" data-i18n="alertBoardKicker">Alert Board</div>
+              <h2 class="card-title" style="margin:0;" data-i18n="latestAnnouncements">Latest announcements</h2>
+            </div>
+            <span id="alertCountPill" class="pill pill-medium">0 Alerts</span>
           </div>
-          <span id="alertCountPill" class="pill pill-medium">0 Alerts</span>
+          <div class="cards-scroll-box">
+            <div id="alertsList" class="cards-grid two-col"></div>
+          </div>
         </div>
-        <div id="alertsList" class="cards-grid two-col"></div>
       </section>
 
       <!-- View 2: File a Complaint -->
       <section id="reportView" class="view-panel">
-        <div class="kicker">Resident Complaints</div>
-        <h2 class="section-title">File a complaint</h2>
-        <p class="section-sub">Report a local problem with a live geo-tagged camera photo and track its resolution.</p>
+        <div class="kicker" data-i18n="complaintsKicker">Resident Complaints</div>
+        <h2 class="section-title" data-i18n="fileComplaintTitle">File a complaint</h2>
+        <p class="section-sub" data-i18n="fileComplaintSub">Report a local problem with a live geo-tagged camera photo and track its resolution.</p>
 
         <div class="card">
           <div id="ticketMsg" class="msg-box"></div>
           <form id="ticketForm">
-            <div class="form-section-label" style="margin-top:0;">The Problem</div>
+            <div class="form-section-label" style="margin-top:0;" data-i18n="theProblem">The Problem</div>
             <div class="form-group">
-              <label for="ticketTitle">Complaint Title</label>
+              <label for="ticketTitle" data-i18n="complaintTitleLabel">Complaint Title</label>
               <input type="text" id="ticketTitle" placeholder="e.g., Large pothole on main road" required />
             </div>
             <div class="form-group">
-              <label for="ticketCategory">Complaint Category</label>
+              <label for="ticketCategory" data-i18n="complaintCatLabel">Complaint Category</label>
               <select id="ticketCategory" required>
                 <option value="Water Supply">Water Supply</option>
                 <option value="Electricity">Electricity</option>
@@ -114,79 +134,178 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="ticketDescription">Complaint Description</label>
+              <label for="ticketDescription" data-i18n="complaintDescLabel">Complaint Description</label>
               <textarea id="ticketDescription" placeholder="Describe the issue, since when it started, and nearby landmarks..." required></textarea>
             </div>
 
-            <div class="form-section-label">Where It Is</div>
+            <div class="form-section-label" data-i18n="whereItIs">Where It Is</div>
             <div class="form-group">
-              <label for="ticketLocation">Exact Problem Location (Optional)</label>
+              <label for="ticketLocation" data-i18n="exactLocLabel">Exact Problem Location (Optional)</label>
               <input type="text" id="ticketLocation" placeholder="e.g., 4th Cross, opposite the temple" />
             </div>
 
-            <div class="form-section-label">Live Photo Evidence - Required (Gallery Disabled)</div>
+            <div class="form-section-label" data-i18n="livePhotoLabel">Live Photo Evidence - Required (Gallery Disabled)</div>
             <div class="camera-box">
-              <p id="cameraHint" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+              <p id="cameraHint" style="font-size:12.5px; color:var(--muted); margin-bottom:10px;" data-i18n="cameraHint">
                 Capture a live photo on-site. Local file and gallery uploads are disabled for verification.
               </p>
               <video id="cameraPreview" autoplay playsinline class="hidden"></video>
               <canvas id="photoCanvas" class="hidden"></canvas>
               <img id="capturedPhotoImg" alt="Live evidence" class="hidden" />
               <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:8px;">
-                <button type="button" id="startCameraBtn" class="btn btn-outline btn-sm"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Take Live Photo</button>
-                <button type="button" id="capturePhotoBtn" class="btn btn-dark btn-sm hidden">Capture with Live GPS</button>
-                <button type="button" id="retakePhotoBtn" class="btn btn-outline btn-sm hidden">Retake Photo</button>
+                <button type="button" id="startCameraBtn" class="btn btn-outline btn-sm"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> <span data-i18n="takeLivePhoto">Take Live Photo</span></button>
+                <button type="button" id="capturePhotoBtn" class="btn btn-dark btn-sm hidden" data-i18n="captureGpsBtn">Capture with Live GPS</button>
+                <button type="button" id="retakePhotoBtn" class="btn btn-outline btn-sm hidden" data-i18n="retakePhoto">Retake Photo</button>
               </div>
               <div id="capturedGpsInfo" style="font-size:12px; color:var(--ok-text); font-weight:700; margin-top:8px;"></div>
             </div>
 
-            <button type="submit" class="btn btn-dark btn-full" style="margin-top:16px;">Submit Complaint</button>
+            <button type="submit" class="btn btn-dark btn-full" style="margin-top:16px;" data-i18n="submitComplaintBtn">Submit Complaint</button>
           </form>
         </div>
       </section>
 
       <!-- View 3: My Complaints -->
       <section id="complaintsView" class="view-panel">
-        <div class="kicker">Resident Complaints</div>
-        <h2 class="section-title">My complaints</h2>
-        <p class="section-sub">Track status, view resolved proof photos, or delete your submitted complaints.</p>
+        <div class="kicker" data-i18n="complaintsKicker">Resident Complaints</div>
+        <h2 class="section-title" data-i18n="myComplaintsTitle">My complaints</h2>
+        <p class="section-sub" data-i18n="myComplaintsSub">Track status, compare Before &amp; After photos when resolved, or delete your submitted complaints.</p>
 
         <div class="card">
-          <label for="trackInput">Track a complaint by ID</label>
+          <label for="trackInput" data-i18n="trackLabel">Track a complaint by ID</label>
           <div class="track-row">
             <input type="text" id="trackInput" placeholder="e.g., NA-482910-AB12" />
-            <button id="trackBtn" class="btn btn-dark btn-sm" type="button">Find</button>
+            <button id="trackBtn" class="btn btn-dark btn-sm" type="button" data-i18n="findBtn">Find</button>
           </div>
           <div id="trackResult"></div>
         </div>
 
-        <div id="myTicketsList" class="cards-grid two-col"></div>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="submittedComplaintsTitle">Submitted Complaints</span>
+          </div>
+          <div class="cards-scroll-box">
+            <div id="myTicketsList" class="cards-grid two-col"></div>
+          </div>
+        </div>
       </section>
 
       <!-- View 4: Area Schemes & Updates -->
       <section id="schemesView" class="view-panel">
-        <div class="kicker">Ward Updates and Schemes</div>
-        <h2 class="section-title">Schemes &amp; developments</h2>
-        <p class="section-sub">Official civic schemes, new road works, and ward announcements.</p>
-        <div id="schemesList" class="cards-grid two-col"></div>
+        <div class="kicker" data-i18n="schemesKicker">Ward Updates and Schemes</div>
+        <h2 class="section-title" data-i18n="schemesTitle">Schemes &amp; developments</h2>
+        <p class="section-sub" data-i18n="schemesSub">Official civic schemes, new road works, and ward announcements.</p>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="wardSchemesCardTitle">Ward Schemes &amp; Announcements</span>
+          </div>
+          <div class="cards-scroll-box">
+            <div id="schemesList" class="cards-grid two-col"></div>
+          </div>
+        </div>
       </section>
 
       <!-- View 5: SMS Notifications -->
       <section id="smsView" class="view-panel">
-        <div class="kicker">SMS and Resolution Alerts</div>
-        <h2 class="section-title">Notifications</h2>
-        <p class="section-sub">Automatic SMS confirmations sent to your ward when alerts or complaints are resolved.</p>
-        <div id="smsList" class="cards-grid two-col"></div>
+        <div class="kicker" data-i18n="smsKicker">SMS and Resolution Alerts</div>
+        <h2 class="section-title" data-i18n="smsTitle">Notifications</h2>
+        <p class="section-sub" data-i18n="smsSub">Automatic SMS confirmations sent to your ward when alerts or complaints are resolved.</p>
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="smsInboxTitle">SMS Inbox</span>
+          </div>
+          <div class="cards-scroll-box">
+            <div id="smsList" class="cards-grid two-col"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Ask Ward Desk (24-Hr Advance Q&A + Public FAQ + 1-Tap Helplines) -->
+      <section id="deskView" class="view-panel">
+        <div class="kicker" data-i18n="deskKicker">24-Hour Advance Ward Helpdesk</div>
+        <h2 class="section-title" data-i18n="deskTitle">Ask the Ward Desk</h2>
+        <p class="section-sub" data-i18n="deskSub">Ask route, bus timing, or local service questions at least 24 hours before you need the information. For urgent issues, use Report.</p>
+
+        <!-- 1-Tap Emergency & Civic Helplines -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" style="display:inline-flex; align-items:center; gap:6px;"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> <span data-i18n="helplinesTitle">1-Tap Ward Helplines</span></span>
+            <span class="pill pill-neutral">24x7 Direct Call</span>
+          </div>
+          <div class="helpline-grid">
+            <a href="tel:1912" class="helpline-btn">
+              <span class="helpline-num">1912</span>
+              <span class="helpline-name">BESCOM Power</span>
+            </a>
+            <a href="tel:1916" class="helpline-btn">
+              <span class="helpline-num">1916</span>
+              <span class="helpline-name">Water Supply</span>
+            </a>
+            <a href="tel:112" class="helpline-btn">
+              <span class="helpline-num">112</span>
+              <span class="helpline-name">Police / SOS</span>
+            </a>
+            <a href="tel:108" class="helpline-btn">
+              <span class="helpline-num">108</span>
+              <span class="helpline-name">Ambulance</span>
+            </a>
+            <a href="tel:101" class="helpline-btn">
+              <span class="helpline-num">101</span>
+              <span class="helpline-name">Fire Service</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Ask Question Form -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="askFormTitle">Submit a Question (24-Hr Rule)</span>
+          </div>
+          <div id="qaMsg" class="msg-box"></div>
+          <form id="askQuestionForm">
+            <div class="form-group">
+              <label for="qaQuestionInput" data-i18n="qaQuestionLabel">Your Question</label>
+              <textarea id="qaQuestionInput" placeholder="e.g., Which bus goes from Vinoba Nagar to KSRTC Bus Stand at 8 AM?" required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="qaNeededBy" data-i18n="qaNeededLabel">When do you need this info? (Must be at least 24 hours from now)</label>
+              <input type="datetime-local" id="qaNeededBy" required />
+            </div>
+            <button type="submit" class="btn btn-dark btn-full" data-i18n="qaSubmitBtn">Send Question to Ward Admin</button>
+          </form>
+        </div>
+
+        <!-- My Questions -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="myQuestionsTitle">My Questions</span>
+          </div>
+          <div class="cards-scroll-box compact">
+            <div id="myQuestionsList" class="cards-grid two-col"></div>
+          </div>
+        </div>
+
+        <!-- Public Ward FAQ -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" data-i18n="publicFaqTitle">Ward Public FAQ</span>
+            <span class="pill pill-resolved">Shared by Admin</span>
+          </div>
+          <div class="cards-scroll-box compact">
+            <div id="wardFaqList" class="cards-grid two-col"></div>
+          </div>
+        </div>
       </section>
     </main>
 
     <!-- Mobile Bottom Navigation -->
     <nav class="mobile-nav">
-      <button class="mnav-btn active" data-view="homeView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></button>
-      <button class="mnav-btn" data-view="reportView"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Report</span></button>
-      <button class="mnav-btn" data-view="complaintsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Track</span></button>
-      <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Updates</span></button>
-      <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS</span><span id="mobSmsBadge" class="count-badge hidden">0</span></button>
+      <button class="mnav-btn active" data-view="homeView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-i18n="mobHome">Home</span></button>
+      <button class="mnav-btn" data-view="reportView"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span data-i18n="mobReport">Report</span></button>
+      <button class="mnav-btn" data-view="complaintsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span data-i18n="mobTrack">Track</span></button>
+      <button class="mnav-btn" data-view="deskView"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span data-i18n="mobDesk">Ask Desk</span></button>
+      <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span data-i18n="mobUpdates">Updates</span></button>
+      <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span data-i18n="mobSms">SMS</span><span id="mobSmsBadge" class="count-badge hidden">0</span></button>
     </nav>
   </div>
 

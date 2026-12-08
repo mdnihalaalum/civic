@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Namma Alert - Area Admin Console</title>
+  <title>Namma Alert - City Admin Console</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/admin.css" />
 </head>
@@ -15,12 +16,12 @@
         <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
         <div>
           <div class="logo-title">Namma Alert Admin</div>
-          <div class="logo-sub">Authorized Ward Officers Only</div>
+          <div class="logo-sub">City Municipal Command Console</div>
         </div>
       </div>
 
       <h1 class="auth-title">Admin Sign In</h1>
-      <p class="auth-sub">Enter your assigned Ward Admin ID and password to manage local alerts and complaints.</p>
+      <p class="auth-sub">Sign in with your Master Admin ID and password to manage all wards, alerts, and complaints.</p>
 
       <div id="adminLoginError" class="msg-box msg-error"></div>
 
@@ -53,7 +54,7 @@
           <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <div>
             <div class="logo-title">Namma Alert</div>
-            <div class="logo-sub">Admin Console</div>
+            <div class="logo-sub">City Admin Console</div>
           </div>
         </div>
       </div>
@@ -68,9 +69,10 @@
 
       <div class="nav-group-label">Operations</div>
       <button class="side-nav-btn" data-view="ticketsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Complaints</span></button>
+      <button class="side-nav-btn" data-view="qaView"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Ward Q&amp;A</span></button>
 
       <div class="sidebar-footer">
-        <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Resident Portal <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Resident Portal <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
         <button id="sideResetBtn" class="btn btn-outline btn-sm" type="button">Reset Demo DB</button>
         <button id="sideLogoutBtn" class="btn btn-dark btn-sm" type="button">Logout</button>
       </div>
@@ -80,44 +82,114 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <h2 id="topbarTitle">Ward Overview</h2>
+          <h2 id="topbarTitle">City Overview</h2>
           <p id="adminHeaderSub">Loading...</p>
         </div>
         <div class="topbar-actions">
-          <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Resident <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+          <select id="adminAreaFilter" class="area-scope-select" aria-label="Select Area"></select>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Resident <svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
           <button id="topLogoutBtn" class="btn btn-outline btn-sm" type="button">Logout</button>
         </div>
       </header>
 
       <main class="content">
-        <!-- View 1: Dashboard Overview -->
+        <!-- View 1: Dashboard Overview (Stats + Insights + Charts + Summary Table + Recent Feeds) -->
         <section id="dashboardView" class="view-section active">
           <div class="stats-grid">
             <div class="stat-card">
-              <div class="stat-label">Assigned Ward</div>
-              <div class="stat-value ward-name" id="statAreaName">-</div>
+              <div class="stat-label">Total Complaints</div>
+              <div class="stat-value" id="statTotalTickets">0</div>
+              <div class="stat-sub" id="statScopeSub">Across all 5 areas</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Resolved Complaints</div>
+              <div class="stat-value" id="statResolvedTickets" style="color:var(--ok-text);">0</div>
+              <div class="stat-sub" id="statResolutionRate">0% resolution rate</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Complaints</div>
+              <div class="stat-value" id="statPendingTickets" style="color:var(--high-text);">0</div>
+              <div class="stat-sub">Submitted &amp; In Progress</div>
             </div>
             <div class="stat-card">
               <div class="stat-label">Active Alerts</div>
               <div class="stat-value" id="statActiveAlerts">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Open Complaints</div>
-              <div class="stat-value" id="statOpenTickets">0</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">SMS Dispatched</div>
-              <div class="stat-value" id="statSmsCount">0</div>
+              <div class="stat-sub" id="statSmsSub">0 SMS dispatched</div>
             </div>
           </div>
 
+          <!-- Area Comparison Highlights -->
+          <div class="insights-grid">
+            <div class="insight-card">
+              <div class="insight-label">Highest Complaints</div>
+              <div class="insight-value" id="insightMostArea">-</div>
+              <div class="insight-note" id="insightMostNote">No complaints yet</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-label">Lowest Complaints</div>
+              <div class="insight-value" id="insightLeastArea">-</div>
+              <div class="insight-note" id="insightLeastNote">No complaints yet</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-label">Leading Area (Resolution)</div>
+              <div class="insight-value" id="insightLeadArea" style="color:var(--ok-text);">-</div>
+              <div class="insight-note" id="insightLeadNote">Best resolution performance</div>
+            </div>
+          </div>
+
+          <!-- Graphs Row -->
+          <div class="analytics-grid">
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <span class="card-title">Complaint Status Breakdown</span>
+                <span class="pill pill-neutral" id="donutScopeBadge">All Areas</span>
+              </div>
+              <div id="statusDonutChart" class="donut-wrap"></div>
+            </div>
+
+            <div class="card" style="margin-bottom:0;">
+              <div class="card-header">
+                <span class="card-title">All-Area Complaint Comparison</span>
+                <div style="display:flex; gap:10px; font-size:11px; color:var(--muted); font-weight:600;">
+                  <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#047857;"></span>Resolved</span>
+                  <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#d97706;"></span>Pending</span>
+                </div>
+              </div>
+              <div id="areaComparisonChart" class="bar-chart"></div>
+            </div>
+          </div>
+
+          <!-- Summary Table -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Area-Wise Complaints Summary Table</span>
+              <span class="pill pill-neutral">Live Sync</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Area / Ward</th>
+                    <th class="num-col">Total Complaints</th>
+                    <th class="num-col">Resolved</th>
+                    <th class="num-col">Pending</th>
+                    <th class="num-col">Resolution Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="complaintsTableBody"></tbody>
+                <tfoot id="complaintsTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Recent Feeds -->
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
-                <span class="card-title">Recent Area Alerts</span>
+                <span class="card-title">Recent Alerts</span>
                 <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
               </div>
-              <div id="dashAlertsList" class="cards-grid"></div>
+              <div class="cards-scroll-box compact"><div id="dashAlertsList" class="cards-grid"></div></div>
             </div>
 
             <div class="card">
@@ -125,7 +197,7 @@
                 <span class="card-title">Latest Resident Complaints</span>
                 <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
               </div>
-              <div id="dashTicketsList" class="cards-grid"></div>
+              <div class="cards-scroll-box compact"><div id="dashTicketsList" class="cards-grid"></div></div>
             </div>
           </div>
         </section>
@@ -138,6 +210,10 @@
                 <span class="card-title">Publish Local Alert</span>
               </div>
               <form id="pushAlertForm">
+                <div class="form-group">
+                  <label for="alertTargetArea">Target Area</label>
+                  <select id="alertTargetArea" required></select>
+                </div>
                 <div class="form-row">
                   <div class="form-group">
                     <label for="alertCategory">Category</label>
@@ -181,7 +257,7 @@
               <div class="card-header">
                 <span class="card-title">Published Ward Alerts</span>
               </div>
-              <div id="adminAlertsList" class="cards-grid"></div>
+              <div class="cards-scroll-box"><div id="adminAlertsList" class="cards-grid"></div></div>
             </div>
           </div>
         </section>
@@ -191,8 +267,9 @@
           <div class="card">
             <div class="card-header">
               <span class="card-title">Verified Resident Complaints</span>
+              <span class="pill pill-neutral" id="ticketsScopeBadge">All Areas</span>
             </div>
-            <div id="adminTicketsList" class="cards-grid two-col"></div>
+            <div class="cards-scroll-box"><div id="adminTicketsList" class="cards-grid two-col"></div></div>
           </div>
         </section>
 
@@ -204,6 +281,10 @@
                 <span class="card-title">Push Area Scheme or Update</span>
               </div>
               <form id="pushSchemeForm">
+                <div class="form-group">
+                  <label for="schemeTargetArea">Target Area</label>
+                  <select id="schemeTargetArea" required></select>
+                </div>
                 <div class="form-group">
                   <label for="postType">Post Type</label>
                   <select id="postType" required>
@@ -235,7 +316,7 @@
               <div class="card-header">
                 <span class="card-title">Published Schemes &amp; Developments</span>
               </div>
-              <div id="adminSchemesList" class="cards-grid"></div>
+              <div class="cards-scroll-box"><div id="adminSchemesList" class="cards-grid"></div></div>
             </div>
           </div>
         </section>
@@ -247,7 +328,20 @@
               <span class="card-title">SMS Notification Audit Log</span>
               <button id="mobileResetBtn" class="btn btn-outline btn-sm" type="button">Reset Demo DB</button>
             </div>
-            <div id="adminSmsLogList" class="cards-grid two-col"></div>
+            <div class="cards-scroll-box"><div id="adminSmsLogList" class="cards-grid two-col"></div></div>
+          </div>
+        </section>
+
+        <!-- View 6: Ward Q&A (24-Hr Resident Questions + Public FAQ Publishing) -->
+        <section id="qaView" class="view-section">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Resident Questions (24-Hour Advance Desk)</span>
+              <span class="pill pill-neutral" id="qaScopeBadge">All Areas</span>
+            </div>
+            <div class="cards-scroll-box">
+              <div id="adminQaList" class="cards-grid two-col"></div>
+            </div>
           </div>
         </section>
       </main>
@@ -258,6 +352,7 @@
       <button class="mnav-btn active" data-view="dashboardView"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Home</span></button>
       <button class="mnav-btn" data-view="alertsView"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts</span></button>
       <button class="mnav-btn" data-view="ticketsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Tickets</span></button>
+      <button class="mnav-btn" data-view="qaView"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>Q&amp;A</span></button>
       <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Updates</span></button>
       <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS</span></button>
     </nav>
@@ -278,7 +373,7 @@
 
       <div class="camera-box">
         <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
-          Take a live photo or select a resolved work photo. This image will be shown to the resident.
+          Take a live photo or select a resolved work photo. This will be shown as the AFTER image to the resident.
         </p>
         <video id="adminCamPreview" autoplay playsinline class="hidden"></video>
         <canvas id="adminPhotoCanvas" class="hidden"></canvas>

@@ -83,7 +83,7 @@ body {
   color: var(--muted);
 }
 
-/* Auth Screens (Unified) */
+/* Auth Screens */
 .auth-wrapper {
   min-height: 100vh;
   display: flex;
@@ -292,6 +292,34 @@ textarea {
   border-radius: 8px;
 }
 
+/* Language Switcher */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.lang-btn.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
 /* Pills & Badges */
 .pill {
   display: inline-flex;
@@ -343,7 +371,35 @@ textarea {
   border: 1px solid var(--border);
 }
 
-/* Alert / Feed Cards (Unified across both portals) */
+/* Scrollable Card Container Box */
+.cards-scroll-box {
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface-soft);
+  padding: 12px;
+  max-height: 460px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cards-scroll-box.compact {
+  max-height: 360px;
+}
+
+.cards-scroll-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.cards-scroll-box::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cards-scroll-box::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Alert / Feed Cards */
 .cards-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -433,12 +489,18 @@ textarea {
   gap: 4px;
 }
 
-/* Ticket Photos & Before/After Proof */
-.photo-stack {
+/* Before / After Photo Comparison */
+.photo-compare {
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
   margin-top: 4px;
+}
+
+@media (min-width: 480px) {
+  .photo-compare.has-after {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .photo-block {
@@ -454,10 +516,13 @@ textarea {
 }
 
 .photo-label {
-  font-size: 11px;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -468,13 +533,14 @@ textarea {
 
 .ticket-photo {
   width: 100%;
-  max-width: 320px;
+  height: 180px;
+  object-fit: cover;
   border-radius: 8px;
   border: 1px solid var(--border);
   display: block;
 }
 
-/* Modal (Admin Resolved Photo Proof) */
+/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -561,7 +627,7 @@ textarea {
   font-size: 13.5px;
 }
 
-/* Mobile Bottom Navigation (Unified) */
+/* Mobile Bottom Navigation */
 .mobile-nav {
   position: fixed;
   bottom: 0;
@@ -571,7 +637,7 @@ textarea {
   backdrop-filter: blur(10px);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   z-index: 45;
 }
@@ -663,4 +729,107 @@ textarea {
 
 .toast.error {
   border-left-color: #ef4444;
+}
+/* 1-Tap Helplines Grid */
+.helpline-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .helpline-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+.helpline-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.helpline-btn:hover {
+  border-color: var(--ink);
+  background: var(--surface);
+}
+
+.helpline-num {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.helpline-name {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Affected Button on Live Alerts */
+.btn-affected {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-affected.active {
+  background: var(--crit-bg);
+  color: var(--crit-text);
+  border-color: var(--crit-border);
+}
+
+/* Q&A Answer Box */
+.qa-answer-box {
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.qa-answer-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ok-text);
+  margin-bottom: 3px;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin: 8px 0 10px;
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ink);
+}
+
+input[type="datetime-local"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+  background: #ffffff;
 }
