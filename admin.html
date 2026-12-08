@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse — Area Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body style="visibility: hidden;">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CP</div>
+      <div>
+        <div class="brand-title">Area Admin Dashboard</div>
+        <div class="brand-sub" id="adminHeaderSub">Loading...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="index.html" target="_blank" rel="noopener" class="btn btn-dark-outline">Open Resident Portal</a>
+      <button id="resetDbBtn" class="btn btn-dark-outline" type="button">Reset Demo DB</button>
+      <button id="adminLogoutBtn" class="btn btn-dark-outline" type="button">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Area Stats -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Assigned Area</div>
+        <div class="stat-value" id="statAreaName" style="font-size:18px; color:var(--primary);">-</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Active Alerts</div>
+        <div class="stat-value" id="statActiveAlerts">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Open Tickets</div>
+        <div class="stat-value" id="statOpenTickets">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">SMS Dispatched</div>
+        <div class="stat-value" id="statSmsCount">0</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="manageAlertsTab">Broadcast &amp; Manage Alerts</button>
+      <button class="tab-btn" data-tab="manageTicketsTab">Resident Tickets</button>
+      <button class="tab-btn" data-tab="manageSchemesTab">Push Area Schemes</button>
+      <button class="tab-btn" data-tab="smsAuditTab">SMS Dispatch Log</button>
+    </nav>
+
+    <!-- Tab 1: Alerts -->
+    <section id="manageAlertsTab" class="tab-panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Push New Local Alert</h2>
+          </div>
+          <form id="pushAlertForm">
+            <div class="form-group">
+              <label for="alertCategory">Alert Type</label>
+              <select id="alertCategory" required>
+                <option value="Power Cut">Power Cut</option>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Bus Delay">Bus Delay</option>
+                <option value="Road Block">Road Block / Maintenance</option>
+                <option value="Emergency">Emergency Notice</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="alertTitle">Headline</label>
+              <input type="text" id="alertTitle" placeholder="e.g., Feeder 3 Power Maintenance" required />
+            </div>
+            <div class="form-group">
+              <label for="alertDesc">Details</label>
+              <textarea id="alertDesc" placeholder="Affected streets, cause, and advisory..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="alertEta">Estimated Restoration Time</label>
+              <input type="text" id="alertEta" placeholder="e.g., 4:30 PM" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Publish Alert to Area Residents</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Area Alert History</h2>
+          </div>
+          <div id="adminAlertsList" class="feed-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Tickets -->
+    <section id="manageTicketsTab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Incoming Verified Resident Tickets</h2>
+        </div>
+        <div id="adminTicketsList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Schemes -->
+    <section id="manageSchemesTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Publish Area Scheme / Update</h2>
+          </div>
+          <form id="pushSchemeForm">
+            <div class="form-group">
+              <label for="schemeTitle">Scheme / Update Title</label>
+              <input type="text" id="schemeTitle" placeholder="e.g., Free Health Camp at Ward Office" required />
+            </div>
+            <div class="form-group">
+              <label for="schemeDept">Department</label>
+              <input type="text" id="schemeDept" placeholder="e.g., Municipal Health Dept" required />
+            </div>
+            <div class="form-group">
+              <label for="schemeDetails">Details &amp; Eligibility</label>
+              <textarea id="schemeDetails" placeholder="Who can apply, required documents, venue..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="schemeDeadline">Valid Until / Deadline</label>
+              <input type="text" id="schemeDeadline" placeholder="e.g., 30 Dec 2026" required />
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Push Update to Residents</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Published Area Schemes</h2>
+          </div>
+          <div id="adminSchemesList" class="feed-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: SMS Log -->
+    <section id="smsAuditTab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">SMS Dispatch Audit Log</h2>
+        </div>
+        <div id="adminSmsLogList" class="feed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse — Resident Dashboard</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body style="visibility: hidden;">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CP</div>
+      <div>
+        <div class="brand-title">CivicPulse Resident Portal</div>
+        <div class="brand-sub" id="residentHeaderSub">Loading...</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="logoutBtn" class="btn btn-dark-outline">Logout</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Location & Area Selector Bar -->
+    <section class="location-bar">
+      <div class="location-bar-left">
+        <label for="areaSelect" style="margin:0;">Active Area:</label>
+        <select id="areaSelect"></select>
+        <button id="detectLocationBtn" class="btn btn-outline btn-sm" type="button">Detect My Location</button>
+      </div>
+      <div id="locationStatus" style="font-size: 12px; color: var(--text-muted);">
+        GPS not verified yet
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="alertsTab">Live Alerts</button>
+      <button class="tab-btn" data-tab="ticketTab">Raise Complaint</button>
+      <button class="tab-btn" data-tab="schemesTab">Area Schemes</button>
+      <button class="tab-btn" data-tab="smsTab">
+        SMS Inbox <span id="smsUnreadBadge" class="count-pill hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Live Alerts -->
+    <section id="alertsTab" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Area Alerts &amp; Disruptions</h2>
+          <span id="alertCountLabel" class="badge badge-info">0 Alerts</span>
+        </div>
+        <div id="alertsList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Raise Complaint Ticket (Live Camera + Live GPS Only) -->
+    <section id="ticketTab" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Submit Verified Complaint</h2>
+            <span class="badge badge-warn">Live Camera + GPS Only</span>
+          </div>
+
+          <div id="ticketMsg" class="msg-box"></div>
+
+          <form id="ticketForm">
+            <div class="form-group">
+              <label for="ticketCategory">Issue Category</label>
+              <select id="ticketCategory" required>
+                <option value="Water Supply">Water Supply</option>
+                <option value="Power Cut">Power Cut</option>
+                <option value="Streetlight / Road">Streetlight / Road Damage</option>
+                <option value="Drainage / Garbage">Drainage / Garbage</option>
+                <option value="Bus / Transport">Bus / Transport Delay</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="ticketDescription">Problem Description</label>
+              <textarea id="ticketDescription" placeholder="Describe the issue clearly..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Live Photo Evidence (Gallery / Local File Upload Disabled)</label>
+              <div class="camera-box">
+                <p id="cameraHint" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+                  Click "Start Live Camera" to capture an on-site photo stamped with live GPS coordinates and time.
+                </p>
+                <video id="cameraPreview" autoplay playsinline class="hidden"></video>
+                <canvas id="photoCanvas" class="hidden"></canvas>
+                <img id="capturedPhotoImg" alt="Captured evidence" class="hidden" />
+                <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+                  <button type="button" id="startCameraBtn" class="btn btn-outline btn-sm">Start Live Camera</button>
+                  <button type="button" id="capturePhotoBtn" class="btn btn-primary btn-sm hidden">Capture with Live GPS</button>
+                  <button type="button" id="retakePhotoBtn" class="btn btn-outline btn-sm hidden">Retake Photo</button>
+                </div>
+                <div id="capturedGpsInfo" style="font-size:12px; color:var(--success); margin-top:8px; font-weight:600;"></div>
+              </div>
+            </div>
+
+            <button type="submit" id="submitTicketBtn" class="btn btn-primary btn-full">Submit Complaint Ticket</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">My Submitted Tickets</h2>
+          </div>
+          <div id="myTicketsList" class="feed-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Area Schemes -->
+    <section id="schemesTab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">New Updates &amp; Allotted Area Schemes</h2>
+        </div>
+        <div id="schemesList" class="feed-list"></div>
+      </div>
+    </section>
+
+    <!-- Tab 4: SMS Inbox -->
+    <section id="smsTab" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">SMS Notifications</h2>
+          <span class="badge badge-info">Auto-Delivered on Resolution</span>
+        </div>
+        <div id="smsList" class="feed-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/resident.js"></script>
+</body>
+</html>

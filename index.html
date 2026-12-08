@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicPulse — Resident Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CP</div>
+      <div>
+        <div class="brand-title">CivicPulse Local Alert Board</div>
+        <div class="brand-sub">Resident Civic Updates &amp; Grievance Portal</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <h1>Resident Login</h1>
+      <p class="subtitle">Sign in with your registered Gmail address or 10-digit mobile number to view alerts for your area.</p>
+
+      <div id="loginError" class="msg-box msg-error"></div>
+
+      <form id="residentLoginForm" autocomplete="off">
+        <div class="form-group">
+          <label for="residentIdentifier">Gmail Address or Phone Number</label>
+          <input
+            type="text"
+            id="residentIdentifier"
+            placeholder="Enter Gmail or 10-digit phone number"
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Login to Resident Portal</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/resident.js"></script>
+</body>
+</html>
