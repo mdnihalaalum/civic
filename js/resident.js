@@ -1,4 +1,4 @@
-/* Namma Alert — Resident Portal Controller */
+/* Namma Alert - Resident Portal Controller */
 (function () {
   "use strict";
 
@@ -13,7 +13,8 @@
     Emergency: '<svg class="icon icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
     DEFAULT: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     CHECK: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
-    PIN: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>'
+    PIN: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+    TRASH: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
   };
 
   const CATEGORIES = [
@@ -164,6 +165,7 @@
     const featuredBox = document.getElementById("featuredAlertBox");
     if (activeAlerts.length > 0) {
       const top = activeAlerts[0];
+      const etaText = top.eta ? ` | ETA ${DB.escapeHTML(top.eta)}` : "";
       featuredBox.innerHTML = `
         <div class="live-hero-card">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
@@ -174,7 +176,7 @@
           <div style="font-size:18px; font-weight:800; margin:4px 0;">${DB.escapeHTML(top.title)}</div>
           <p class="feed-desc">${DB.escapeHTML(top.description)}</p>
           <div class="feed-footer">
-            <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.escapeHTML(areaName)} | ETA ${DB.escapeHTML(top.eta)}</span>
+            <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.escapeHTML(areaName)}${etaText}</span>
             <span class="verified-tag">${ICONS.CHECK} Verified</span>
           </div>
         </div>
@@ -185,8 +187,9 @@
 
     document.getElementById("alertsList").innerHTML = filteredAlerts.length
       ? filteredAlerts
-          .map(
-            (a) => `
+          .map((a) => {
+            const etaBit = a.eta ? ` | ETA ${DB.escapeHTML(a.eta)}` : "";
+            return `
             <article class="feed-card">
               <div class="feed-card-top">
                 <div class="cat-icon-box">${catIcon(a.category)}</div>
@@ -196,36 +199,43 @@
               <div class="feed-title">${DB.escapeHTML(a.title)}</div>
               <p class="feed-desc">${DB.escapeHTML(a.description)}</p>
               <div class="feed-footer">
-                <span>${DB.escapeHTML(areaName)} | ${DB.escapeHTML(DB.formatTime(a.createdAt))}</span>
+                <span>${DB.escapeHTML(areaName)}${etaBit} | ${DB.escapeHTML(DB.formatTime(a.createdAt))}</span>
                 <span class="verified-tag">${ICONS.CHECK} Verified</span>
               </div>
             </article>
-          `
-          )
+          `;
+          })
           .join("")
       : `<div class="card empty-state">No alerts matching this filter in ${DB.escapeHTML(areaName)}.</div>`;
 
     const areaSchemes = db.schemes.filter((s) => s.areaId === session.areaId);
     document.getElementById("schemesList").innerHTML = areaSchemes.length
       ? areaSchemes
-          .map(
-            (s) => `
+          .map((s) => {
+            const isScheme = s.postType !== "announcement";
+            const badgeText = isScheme && s.department ? s.department : "Development / Update";
+            const badgeClass = isScheme ? "pill-medium" : "pill-neutral";
+            const leftFooter =
+              isScheme && s.deadline
+                ? `<span>Valid until: <strong>${DB.escapeHTML(s.deadline)}</strong></span>`
+                : `<span>Posted: ${DB.escapeHTML(DB.formatTime(s.createdAt))}</span>`;
+            return `
             <article class="feed-card">
               <div class="feed-card-top">
                 <div class="cat-icon-box">${ICONS.DEFAULT}</div>
-                <span class="pill pill-medium">${DB.escapeHTML(s.department)}</span>
+                <span class="pill ${badgeClass}">${DB.escapeHTML(badgeText)}</span>
               </div>
               <div class="feed-title">${DB.escapeHTML(s.title)}</div>
               <p class="feed-desc">${DB.escapeHTML(s.details)}</p>
               <div class="feed-footer">
-                <span>Valid until: <strong>${DB.escapeHTML(s.deadline)}</strong></span>
+                ${leftFooter}
                 <span class="verified-tag">${ICONS.CHECK} Official</span>
               </div>
             </article>
-          `
-          )
+          `;
+          })
           .join("")
-      : `<div class="card empty-state">No area schemes published yet.</div>`;
+      : `<div class="card empty-state">No area schemes or updates published yet.</div>`;
 
     const mine = db.tickets.filter((t) => t.residentId === session.id);
     document.getElementById("myTicketsList").innerHTML = mine.length
@@ -240,10 +250,24 @@
                 </div>
                 <div class="feed-title">${DB.escapeHTML(t.title || t.category)}</div>
                 <p class="feed-desc">${DB.escapeHTML(t.description)}</p>
-                <img src="${t.photoDataUrl}" alt="Verified complaint proof" class="ticket-photo" />
+                <div class="photo-stack">
+                  <div class="photo-block">
+                    <div class="photo-label">Reported Issue Photo</div>
+                    <img src="${t.photoDataUrl}" alt="Reported issue photo" class="ticket-photo" />
+                  </div>
+                  ${
+                    t.resolvedPhotoDataUrl
+                      ? `
+                  <div class="photo-block resolved-proof">
+                    <div class="photo-label">Resolved Proof Photo (From Ward Officer)</div>
+                    <img src="${t.resolvedPhotoDataUrl}" alt="Resolved proof photo" class="ticket-photo" />
+                  </div>`
+                      : ""
+                  }
+                </div>
                 <div class="feed-footer">
-                  <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${t.lat}, ${t.lng}</span>
-                  <span>${DB.escapeHTML(DB.formatTime(t.createdAt))}</span>
+                  <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${t.lat}, ${t.lng} | ${DB.escapeHTML(DB.formatTime(t.createdAt))}</span>
+                  <button type="button" class="btn btn-danger-outline btn-sm delete-my-ticket-btn" data-id="${DB.escapeHTML(t.id)}">${ICONS.TRASH} Delete</button>
                 </div>
               </article>
             `;
@@ -331,6 +355,20 @@
     selectedCategory = chip.dataset.cat;
     renderCategories();
     renderAll();
+  });
+
+  // Resident Delete Own Complaint
+  document.getElementById("myTicketsList").addEventListener("click", (e) => {
+    const btn = e.target.closest(".delete-my-ticket-btn");
+    if (!btn || !session) return;
+    if (!confirm("Delete this complaint permanently?")) return;
+    try {
+      DB.deleteTicketAsResident(btn.dataset.id);
+      DB.showToast("Complaint deleted.", "info");
+      renderAll();
+    } catch (err) {
+      DB.showToast(err.message, "error");
+    }
   });
 
   areaSelect.addEventListener("change", () => {

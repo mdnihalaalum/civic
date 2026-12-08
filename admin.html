@@ -63,7 +63,7 @@
 
       <div class="nav-group-label">Communication</div>
       <button class="side-nav-btn" data-view="alertsView"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Local Alerts</span></button>
-      <button class="side-nav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Area Schemes</span></button>
+      <button class="side-nav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Updates &amp; Schemes</span></button>
       <button class="side-nav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS Log</span></button>
 
       <div class="nav-group-label">Operations</div>
@@ -170,8 +170,8 @@
                   <textarea id="alertDesc" placeholder="Affected streets, cause, and advisory..." required></textarea>
                 </div>
                 <div class="form-group">
-                  <label for="alertEta">Estimated Restoration</label>
-                  <input type="text" id="alertEta" placeholder="e.g., 5:30 PM" required />
+                  <label for="alertEta">Estimated Restoration (Optional)</label>
+                  <input type="text" id="alertEta" placeholder="e.g., 5:30 PM (leave blank if not applicable)" />
                 </div>
                 <button type="submit" class="btn btn-dark btn-full">Publish Verified Alert</button>
               </form>
@@ -196,37 +196,44 @@
           </div>
         </section>
 
-        <!-- View 4: Area Schemes -->
+        <!-- View 4: Area Schemes & Developments -->
         <section id="schemesView" class="view-section">
           <div class="grid-2">
             <div class="card">
               <div class="card-header">
-                <span class="card-title">Push Area Scheme / Update</span>
+                <span class="card-title">Push Area Scheme or Update</span>
               </div>
               <form id="pushSchemeForm">
                 <div class="form-group">
-                  <label for="schemeTitle">Title</label>
-                  <input type="text" id="schemeTitle" placeholder="e.g., Free Health Camp at Ward Office" required />
+                  <label for="postType">Post Type</label>
+                  <select id="postType" required>
+                    <option value="scheme">Government / Ward Scheme</option>
+                    <option value="announcement">New Development / Announcement (e.g., Road Work)</option>
+                  </select>
                 </div>
                 <div class="form-group">
+                  <label for="schemeTitle">Title</label>
+                  <input type="text" id="schemeTitle" placeholder="e.g., New CC Road Construction or Solar Subsidy" required />
+                </div>
+                <div class="form-group" id="schemeDeptGroup">
                   <label for="schemeDept">Department</label>
                   <input type="text" id="schemeDept" placeholder="e.g., Municipal Health Wing" required />
                 </div>
                 <div class="form-group">
-                  <label for="schemeDetails">Details and Eligibility</label>
+                  <label for="schemeDetails" id="schemeDetailsLabel">Details and Eligibility</label>
                   <textarea id="schemeDetails" placeholder="Who can apply, venue, documents..." required></textarea>
                 </div>
-                <div class="form-group">
+                <div class="form-group" id="schemeDeadlineGroup">
                   <label for="schemeDeadline">Valid Until</label>
                   <input type="text" id="schemeDeadline" placeholder="e.g., 30 Dec 2026" required />
                 </div>
-                <button type="submit" class="btn btn-dark btn-full">Publish Scheme Update</button>
+                <button type="submit" class="btn btn-dark btn-full" id="schemeSubmitBtn">Publish Scheme</button>
               </form>
             </div>
 
             <div class="card">
               <div class="card-header">
-                <span class="card-title">Allotted Area Schemes</span>
+                <span class="card-title">Published Schemes &amp; Developments</span>
               </div>
               <div id="adminSchemesList" class="cards-grid"></div>
             </div>
@@ -251,9 +258,45 @@
       <button class="mnav-btn active" data-view="dashboardView"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>Home</span></button>
       <button class="mnav-btn" data-view="alertsView"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts</span></button>
       <button class="mnav-btn" data-view="ticketsView"><svg class="icon" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Tickets</span></button>
-      <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Schemes</span></button>
+      <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Updates</span></button>
       <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS</span></button>
     </nav>
+  </div>
+
+  <!-- Compulsory Resolved Proof Photo Modal -->
+  <div id="resolveModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Upload Resolved Proof Photo</div>
+          <div id="resolveModalSub" style="font-size:12px; color:var(--muted);">Compulsory before marking complaint resolved</div>
+        </div>
+        <button id="closeResolveModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+      </div>
+
+      <div id="resolveModalError" class="msg-box msg-error"></div>
+
+      <div class="camera-box">
+        <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+          Take a live photo or select a resolved work photo. This image will be shown to the resident.
+        </p>
+        <video id="adminCamPreview" autoplay playsinline class="hidden"></video>
+        <canvas id="adminPhotoCanvas" class="hidden"></canvas>
+        <img id="adminResolvedPreview" alt="Resolved proof preview" class="hidden" />
+        <input type="file" id="adminResolvedFile" accept="image/*" class="hidden" />
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+          <button type="button" id="adminStartCamBtn" class="btn btn-outline btn-sm"><svg class="icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Open Camera</button>
+          <button type="button" id="adminCaptureBtn" class="btn btn-dark btn-sm hidden">Capture Photo</button>
+          <button type="button" id="adminUploadFileBtn" class="btn btn-outline btn-sm"><svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg> Choose Photo</button>
+          <button type="button" id="adminClearPhotoBtn" class="btn btn-outline btn-sm hidden">Change Photo</button>
+        </div>
+      </div>
+
+      <button type="button" id="confirmResolveBtn" class="btn btn-success btn-full" style="margin-top:14px;" disabled>
+        Confirm Resolved &amp; Send SMS
+      </button>
+    </div>
   </div>
 
   <script src="js/db.js"></script>

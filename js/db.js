@@ -1,4 +1,4 @@
-/* Namma Alert — Shared Firebase Realtime Database & Security Layer */
+/* Namma Alert - Shared Firebase Realtime Database & Security Layer */
 (function (global) {
   "use strict";
 
@@ -137,6 +137,7 @@
         {
           id: "sch_seed_1",
           areaId: "vinoba_nagar",
+          postType: "scheme",
           title: "Rooftop Solar Subsidy Drive 2026",
           department: "Energy & Civic Welfare",
           details: "Residents can apply for up to 40% subsidy on 1kW to 3kW rooftop solar panels at the ward office.",
@@ -146,10 +147,11 @@
         {
           id: "sch_seed_2",
           areaId: "sit_extension",
+          postType: "announcement",
           title: "LED Streetlight Upgrade Phase II",
-          department: "Municipal Electrical Wing",
+          department: "",
           details: "Smart LED lights are being installed across all cross roads in SIT Extension this week.",
-          deadline: "20 Dec 2026",
+          deadline: "",
           createdAt: tMinus(120)
         }
       ],
@@ -412,6 +414,8 @@
       description: String(description || "").trim().slice(0, 500),
       exactLocation: String(exactLocation || "").trim().slice(0, 120),
       photoDataUrl,
+      resolvedPhotoDataUrl: null,
+      resolvedAt: null,
       lat: Number(lat.toFixed(6)),
       lng: Number(lng.toFixed(6)),
       capturedAt: capturedAt || new Date().toISOString(),
@@ -421,6 +425,19 @@
     db.tickets.unshift(ticket);
     saveDB(db);
     return ticket;
+  }
+
+  function deleteTicketAsResident(ticketId) {
+    const session = getSession();
+    if (!session || session.role !== "resident") throw new Error("Unauthorized");
+
+    const db = loadDB();
+    const idx = db.tickets.findIndex((t) => t.id === ticketId && t.residentId === session.id);
+    if (idx === -1) throw new Error("Complaint not found.");
+
+    db.tickets.splice(idx, 1);
+    saveDB(db);
+    return true;
   }
 
   function markSmsAsRead(areaId, residentId) {
@@ -447,7 +464,7 @@
       priority: String(priority || "HIGH").toUpperCase(),
       title: String(title || "").trim().slice(0, 120),
       description: String(description || "").trim().slice(0, 600),
-      eta: String(eta || "TBD").trim().slice(0, 60),
+      eta: String(eta || "").trim().slice(0, 60),
       status: "active",
       createdBy: session.name,
       createdAt: new Date().toISOString(),
@@ -492,18 +509,20 @@
     return { alert, sentCount };
   }
 
-  function pushScheme({ title, department, details, deadline }) {
+  function pushScheme({ postType, title, department, details, deadline }) {
     const session = getSession();
     if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
+    const type = postType === "announcement" ? "announcement" : "scheme";
     const db = loadDB();
     const scheme = {
       id: generateId("sch"),
       areaId: session.areaId,
+      postType: type,
       title: String(title || "").trim().slice(0, 120),
-      department: String(department || "Municipal Corporation").trim().slice(0, 80),
+      department: type === "scheme" ? String(department || "").trim().slice(0, 80) : "",
       details: String(details || "").trim().slice(0, 600),
-      deadline: String(deadline || "Open").trim().slice(0, 50),
+      deadline: type === "scheme" ? String(deadline || "").trim().slice(0, 50) : "",
       createdAt: new Date().toISOString()
     };
     db.schemes.unshift(scheme);
@@ -511,7 +530,7 @@
     return scheme;
   }
 
-  function updateTicketStatus(ticketId, newStatus) {
+  function updateTicketStatus(ticketId, newStatus, resolvedPhotoDataUrl) {
     const session = getSession();
     if (!session || session.role !== "admin") throw new Error("Unauthorized");
 
@@ -522,8 +541,17 @@
     const ticket = db.tickets.find((t) => t.id === ticketId && t.areaId === session.areaId);
     if (!ticket) throw new Error("Ticket not found in your assigned area.");
 
-    ticket.status = newStatus;
     if (newStatus === "Resolved") {
+      const validImageRegex = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+      if (!resolvedPhotoDataUrl || !validImageRegex.test(resolvedPhotoDataUrl)) {
+        throw new Error("A resolved proof photo is compulsory before marking a complaint as Resolved.");
+      }
+      if (resolvedPhotoDataUrl.length > 1600000) {
+        throw new Error("Resolved photo is too large.");
+      }
+      ticket.resolvedPhotoDataUrl = resolvedPhotoDataUrl;
+      ticket.resolvedAt = new Date().toISOString();
+
       const areaName = getAreaName(session.areaId);
       db.smsLogs.unshift({
         id: generateId("sms"),
@@ -531,13 +559,31 @@
         recipientId: ticket.residentId,
         recipientName: ticket.residentName,
         recipientPhone: "+91 " + ticket.residentPhone,
-        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been marked RESOLVED.`,
+        message: `[Namma Alert - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with proof photo. Open My Complaints to view.`,
         sentAt: new Date().toISOString(),
         read: false
       });
     }
+
+    ticket.status = newStatus;
     saveDB(db);
     return ticket;
+  }
+
+  function deleteTicketAsAdmin(ticketId) {
+    const session = getSession();
+    if (!session || session.role !== "admin") throw new Error("Unauthorized");
+
+    const db = loadDB();
+    const idx = db.tickets.findIndex((t) => t.id === ticketId && t.areaId === session.areaId);
+    if (idx === -1) throw new Error("Complaint not found in your assigned area.");
+    if (db.tickets[idx].status !== "Resolved") {
+      throw new Error("Only resolved complaints can be deleted by admin.");
+    }
+
+    db.tickets.splice(idx, 1);
+    saveDB(db);
+    return true;
   }
 
   function showToast(message, type = "info") {
@@ -569,11 +615,13 @@
     getAreaName,
     updateResidentArea,
     submitTicket,
+    deleteTicketAsResident,
     markSmsAsRead,
     pushAlert,
     resolveAlertAndSendSMS,
     pushScheme,
     updateTicketStatus,
+    deleteTicketAsAdmin,
     showToast
   };
 })(window);

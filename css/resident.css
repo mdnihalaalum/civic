@@ -1,4 +1,4 @@
-/* Namma Alert — Resident Layout */
+/* Namma Alert - Resident Layout */
 .topbar {
   background: rgba(246, 245, 242, 0.94);
   backdrop-filter: blur(10px);
@@ -165,24 +165,6 @@
   background: var(--ink);
   color: #ffffff;
   border-color: var(--ink);
-}
-
-.camera-box {
-  border: 1.5px dashed var(--border-strong);
-  border-radius: var(--radius);
-  padding: 16px;
-  background: var(--surface-soft);
-  text-align: center;
-}
-
-.camera-box video,
-.camera-box img {
-  width: 100%;
-  max-width: 380px;
-  border-radius: var(--radius-sm);
-  margin: 10px auto;
-  display: block;
-  background: var(--ink);
 }
 
 .track-row {

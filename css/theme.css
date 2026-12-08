@@ -1,4 +1,4 @@
-/* Namma Alert — Unified Design System (Admin + Resident) */
+/* Namma Alert - Unified Design System (Admin + Resident) */
 :root {
   --bg: #f6f5f2;
   --surface: #ffffff;
@@ -265,6 +265,16 @@ textarea {
   background: #065f46;
 }
 
+.btn-danger-outline {
+  background: var(--surface);
+  color: var(--crit-text);
+  border-color: var(--crit-border);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--crit-bg);
+}
+
 .btn-outline {
   background: var(--surface);
   color: var(--ink);
@@ -423,13 +433,100 @@ textarea {
   gap: 4px;
 }
 
+/* Ticket Photos & Before/After Proof */
+.photo-stack {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.photo-block {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+  background: var(--surface-soft);
+}
+
+.photo-block.resolved-proof {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+}
+
+.photo-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.photo-block.resolved-proof .photo-label {
+  color: var(--ok-text);
+}
+
 .ticket-photo {
   width: 100%;
   max-width: 320px;
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
   border: 1px solid var(--border);
-  margin-top: 4px;
   display: block;
+}
+
+/* Modal (Admin Resolved Photo Proof) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow-md);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.camera-box {
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--surface-soft);
+  text-align: center;
+}
+
+.camera-box video,
+.camera-box img {
+  width: 100%;
+  max-width: 380px;
+  border-radius: var(--radius-sm);
+  margin: 10px auto;
+  display: block;
+  background: var(--ink);
 }
 
 /* Inline Message Boxes */
@@ -533,11 +630,6 @@ textarea {
 .icon-sm {
   width: 14px;
   height: 14px;
-}
-
-.icon-lg {
-  width: 18px;
-  height: 18px;
 }
 
 /* Toast Notifications */
