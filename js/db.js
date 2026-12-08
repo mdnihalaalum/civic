@@ -1,7 +1,9 @@
-/* CivicPulse Shared Database & Security Layer (localStorage + sessionStorage RBAC) */
+/* CivicPulse Shared Database & Security Layer (Firebase Realtime DB + localStorage cache) */
 (function (global) {
   "use strict";
 
+  const FIREBASE_DB_URL =
+    "https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app/civicpulse_db_v2.json";
   const DB_KEY = "civicpulse_db_v2";
   const SESSION_KEY = "civicpulse_active_session_v2";
   const LOCKOUT_KEY = "civicpulse_admin_lockout_v2";
@@ -9,7 +11,10 @@
   const MAX_LOGIN_ATTEMPTS = 5;
   const LOCKOUT_DURATION_MS = 30 * 1000;
 
-  // Deterministic hash (works offline on file:// and http://localhost without crypto.subtle restrictions)
+  let isSavingToCloud = false;
+  let lastLocalSaveAt = 0;
+
+  // Deterministic hash (works offline and online)
   function hashPassword(plain) {
     const text = SALT + String(plain || "");
     let h1 = (0xdeadbeef ^ text.length) >>> 0;
@@ -69,88 +74,18 @@
         { id: "kyathsandra", name: "Kyathsandra", lat: 13.3075, lng: 77.1456 }
       ],
       residents: [
-        {
-          id: "res_01",
-          name: "Aarav Sharma",
-          email: "aarav.vn@gmail.com",
-          phone: "9845011111",
-          areaId: "vinoba_nagar",
-          role: "resident"
-        },
-        {
-          id: "res_02",
-          name: "Priya Nair",
-          email: "priya.ph@gmail.com",
-          phone: "9845022222",
-          areaId: "ph_colony",
-          role: "resident"
-        },
-        {
-          id: "res_03",
-          name: "Karthik Rao",
-          email: "karthik.sit@gmail.com",
-          phone: "9845033333",
-          areaId: "sit_extension",
-          role: "resident"
-        },
-        {
-          id: "res_04",
-          name: "Sneha Kulkarni",
-          email: "sneha.bt@gmail.com",
-          phone: "9845044444",
-          areaId: "batawadi",
-          role: "resident"
-        },
-        {
-          id: "res_05",
-          name: "Rohan Verma",
-          email: "rohan.ky@gmail.com",
-          phone: "9845055555",
-          areaId: "kyathsandra",
-          role: "resident"
-        }
+        { id: "res_01", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9845011111", areaId: "vinoba_nagar", role: "resident" },
+        { id: "res_02", name: "Priya Nair", email: "priya.ph@gmail.com", phone: "9845022222", areaId: "ph_colony", role: "resident" },
+        { id: "res_03", name: "Karthik Rao", email: "karthik.sit@gmail.com", phone: "9845033333", areaId: "sit_extension", role: "resident" },
+        { id: "res_04", name: "Sneha Kulkarni", email: "sneha.bt@gmail.com", phone: "9845044444", areaId: "batawadi", role: "resident" },
+        { id: "res_05", name: "Rohan Verma", email: "rohan.ky@gmail.com", phone: "9845055555", areaId: "kyathsandra", role: "resident" }
       ],
       admins: [
-        {
-          id: "adm_01",
-          username: "admin_vn",
-          passwordHash: "4e6e1deb402cbdee",
-          name: "Vinoba Nagar Ward Officer",
-          areaId: "vinoba_nagar",
-          role: "admin"
-        },
-        {
-          id: "adm_02",
-          username: "admin_ph",
-          passwordHash: "f8c3b85563574182",
-          name: "P.H. Colony Ward Officer",
-          areaId: "ph_colony",
-          role: "admin"
-        },
-        {
-          id: "adm_03",
-          username: "admin_sit",
-          passwordHash: "e06b8feca637f97b",
-          name: "SIT Extension Ward Officer",
-          areaId: "sit_extension",
-          role: "admin"
-        },
-        {
-          id: "adm_04",
-          username: "admin_bt",
-          passwordHash: "905ccae02e6d8616",
-          name: "Batawadi Ward Officer",
-          areaId: "batawadi",
-          role: "admin"
-        },
-        {
-          id: "adm_05",
-          username: "admin_ky",
-          passwordHash: "0430f9f7ef70e3a5",
-          name: "Kyathsandra Ward Officer",
-          areaId: "kyathsandra",
-          role: "admin"
-        }
+        { id: "adm_01", username: "admin_vn", passwordHash: "4e6e1deb402cbdee", name: "Vinoba Nagar Ward Officer", areaId: "vinoba_nagar", role: "admin" },
+        { id: "adm_02", username: "admin_ph", passwordHash: "f8c3b85563574182", name: "P.H. Colony Ward Officer", areaId: "ph_colony", role: "admin" },
+        { id: "adm_03", username: "admin_sit", passwordHash: "e06b8feca637f97b", name: "SIT Extension Ward Officer", areaId: "sit_extension", role: "admin" },
+        { id: "adm_04", username: "admin_bt", passwordHash: "905ccae02e6d8616", name: "Batawadi Ward Officer", areaId: "batawadi", role: "admin" },
+        { id: "adm_05", username: "admin_ky", passwordHash: "0430f9f7ef70e3a5", name: "Kyathsandra Ward Officer", areaId: "kyathsandra", role: "admin" }
       ],
       alerts: [
         {
@@ -226,6 +161,21 @@
     };
   }
 
+  // Firebase strips empty arrays, so normalize every loaded DB object
+  function normalizeDB(data) {
+    const seed = getSeedData();
+    if (!data || typeof data !== "object") return seed;
+    return {
+      areas: Array.isArray(data.areas) && data.areas.length ? data.areas : seed.areas,
+      residents: Array.isArray(data.residents) && data.residents.length ? data.residents : seed.residents,
+      admins: Array.isArray(data.admins) && data.admins.length ? data.admins : seed.admins,
+      alerts: Array.isArray(data.alerts) ? data.alerts : [],
+      schemes: Array.isArray(data.schemes) ? data.schemes : [],
+      tickets: Array.isArray(data.tickets) ? data.tickets : [],
+      smsLogs: Array.isArray(data.smsLogs) ? data.smsLogs : []
+    };
+  }
+
   function loadDB() {
     try {
       const raw = localStorage.getItem(DB_KEY);
@@ -234,13 +184,7 @@
         localStorage.setItem(DB_KEY, JSON.stringify(seed));
         return seed;
       }
-      const parsed = JSON.parse(raw);
-      if (!parsed || !Array.isArray(parsed.areas) || !Array.isArray(parsed.admins)) {
-        const seed = getSeedData();
-        localStorage.setItem(DB_KEY, JSON.stringify(seed));
-        return seed;
-      }
-      return parsed;
+      return normalizeDB(JSON.parse(raw));
     } catch (e) {
       const seed = getSeedData();
       localStorage.setItem(DB_KEY, JSON.stringify(seed));
@@ -248,9 +192,51 @@
     }
   }
 
-  function saveDB(db) {
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
+  function pushToCloud(db) {
+    isSavingToCloud = true;
+    lastLocalSaveAt = Date.now();
+    return fetch(FIREBASE_DB_URL, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(db)
+    })
+      .catch((err) => console.warn("Firebase sync push failed:", err))
+      .finally(() => {
+        isSavingToCloud = false;
+      });
   }
+
+  function saveDB(db) {
+    const clean = normalizeDB(db);
+    localStorage.setItem(DB_KEY, JSON.stringify(clean));
+    pushToCloud(clean);
+  }
+
+  // Pull latest state from Firebase every 2 seconds for real-time phone-to-phone sync
+  async function syncFromCloud() {
+    if (isSavingToCloud || Date.now() - lastLocalSaveAt < 1800) return;
+    try {
+      const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
+      if (!res.ok) return;
+      const cloudData = await res.json();
+      if (!cloudData) {
+        // First run on empty Firebase DB -> seed it
+        const seed = loadDB();
+        pushToCloud(seed);
+        return;
+      }
+      const normalized = normalizeDB(cloudData);
+      const nextStr = JSON.stringify(normalized);
+      if (localStorage.getItem(DB_KEY) !== nextStr) {
+        localStorage.setItem(DB_KEY, nextStr);
+      }
+    } catch (e) {
+      // Offline fallback: keep using localStorage silently
+    }
+  }
+
+  syncFromCloud();
+  setInterval(syncFromCloud, 2000);
 
   function resetDB() {
     const session = getSession();
@@ -262,7 +248,7 @@
     return seed;
   }
 
-  // Session Management (Tab-isolated via sessionStorage so Admin & Resident can run side-by-side)
+  // Session Management (Tab-isolated via sessionStorage)
   function getSession() {
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
@@ -298,14 +284,12 @@
     const session = getSession();
     if (!session || session.role !== "admin") {
       if (session && session.role === "resident") {
-        // Resident attempted direct URL access to admin.html -> block and redirect back to resident dashboard
         window.location.replace("resident.html?blocked=1");
       } else {
         window.location.replace("admin-login.html");
       }
       return null;
     }
-    // Re-verify admin exists in DB
     const db = loadDB();
     const admin = db.admins.find((a) => a.id === session.id && a.areaId === session.areaId);
     if (!admin) {
@@ -393,7 +377,6 @@
       };
     }
 
-    // Success -> reset lockout
     setLockoutState({ attempts: 0, lockedUntil: 0 });
     const session = {
       id: admin.id,
@@ -407,7 +390,6 @@
     return { ok: true, session };
   }
 
-  // Helper: Find nearest area by GPS coordinates (Haversine)
   function findNearestArea(lat, lng) {
     const db = loadDB();
     let best = db.areas[0];
@@ -453,7 +435,6 @@
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
 
-    // Security audit: strict validation of live camera Data URI & GPS
     const validImageRegex = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
     if (!photoDataUrl || !validImageRegex.test(photoDataUrl)) {
       throw new Error("Invalid photo format. Live camera capture is required.");
