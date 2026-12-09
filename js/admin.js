@@ -636,15 +636,15 @@
 
   function renderDashboard(force) {
     if (!session) return;
-    const rawDb = localStorage.getItem(DB.DB_KEY);
+    const ver = DB.getVersion();
     const now = Date.now();
     const activeEl = document.activeElement;
     const typingInQa = activeEl && activeEl.classList && activeEl.classList.contains("qa-reply-input");
 
-    if (!force && rawDb === lastRenderedDb && now - lastCountdownTick < 15000) return;
+    if (!force && ver === lastRenderedDb && now - lastCountdownTick < 15000) return;
     if (!force && typingInQa) return;
 
-    lastRenderedDb = rawDb;
+    lastRenderedDb = ver;
     lastCountdownTick = now;
 
     const db = DB.loadDB();
@@ -838,8 +838,10 @@
     const deleteRegBtn = e.target.closest(".delete-reg-user-btn");
     if (deleteRegBtn && session) {
       if (!confirm("Delete this registered resident account from the database?")) return;
-      try { DB.deleteRegisteredResident(deleteRegBtn.dataset.id); DB.showToast("Resident account deleted.", "info"); renderDashboard(true); }
-      catch (err) { DB.showToast(err.message, "error"); }
+      deleteRegBtn.disabled = true;
+      DB.deleteRegisteredResident(deleteRegBtn.dataset.id)
+        .then(() => { DB.showToast("Resident account deleted.", "info"); renderDashboard(true); })
+        .catch((err) => { DB.showToast(err.message, "error"); deleteRegBtn.disabled = false; });
     }
   });
 
@@ -897,7 +899,7 @@
   document.getElementById("sideResetBtn").addEventListener("click", doReset);
   document.getElementById("mobileResetBtn").addEventListener("click", doReset);
 
-  window.addEventListener("storage", (e) => { if (e.key === DB.DB_KEY) renderDashboard(true); });
+  window.addEventListener("storage", (e) => { if (e.key === DB.DB_KEY || e.key === DB.USERS_KEY) renderDashboard(true); });
   window.addEventListener("db:updated", () => renderDashboard(true));
   setInterval(() => renderDashboard(false), 2500);
 

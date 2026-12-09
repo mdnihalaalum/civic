@@ -1214,11 +1214,11 @@
 
   function renderAll(force) {
     if (!session) return;
-    const rawDb = localStorage.getItem(DB.DB_KEY);
+    const ver = DB.getVersion();
     const now = Date.now();
-    if (!force && rawDb === lastRenderedDb && now - lastCountdownTick < 15000) return;
+    if (!force && ver === lastRenderedDb && now - lastCountdownTick < 15000) return;
 
-    lastRenderedDb = rawDb;
+    lastRenderedDb = ver;
     lastCountdownTick = now;
 
     const db = DB.loadDB();
@@ -1437,7 +1437,7 @@
     const submitBtn = loginForm.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
     try {
-      await DB.syncFromCloud(true);
+      await DB.syncResidentsFromCloud();
       const res = DB.loginResident(identifierInput.value, passwordInput.value);
       if (!res.ok) {
         loginError.textContent = res.code === "empty" ? t("loginErrEmpty") : t("loginErrInvalid");
@@ -1447,6 +1447,7 @@
       session = res.session;
       loginForm.reset();
       showApp();
+      DB.syncFromCloud(true);
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
@@ -1467,8 +1468,7 @@
       const submitBtn = document.getElementById("signupSubmitBtn");
       submitBtn.disabled = true;
       try {
-        await DB.syncFromCloud(true);
-        const res = DB.registerResident({
+        const res = await DB.registerResident({
           name: document.getElementById("signupName").value,
           email: document.getElementById("signupEmail").value,
           phone: document.getElementById("signupPhone").value,
@@ -1683,7 +1683,7 @@
     }
   });
 
-  window.addEventListener("storage", (e) => { if (e.key === DB.DB_KEY) renderAll(true); });
+  window.addEventListener("storage", (e) => { if (e.key === DB.DB_KEY || e.key === DB.USERS_KEY) renderAll(true); });
   window.addEventListener("db:updated", () => renderAll(true));
   setInterval(() => renderAll(false), 2500);
   window.addEventListener("resize", () => { if (session) renderAll(true); });

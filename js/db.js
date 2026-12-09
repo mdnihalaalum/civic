@@ -2,9 +2,12 @@
 (function (global) {
   "use strict";
 
-  const FIREBASE_DB_URL =
-    "https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app/civicpulse_db_v2.json";
+  const FIREBASE_BASE_URL =
+    "https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app/civicpulse_db_v2";
+  const FIREBASE_DB_URL = FIREBASE_BASE_URL + ".json";
+  const FIREBASE_USERS_URL = FIREBASE_BASE_URL + "/registeredResidents";
   const DB_KEY = "civicpulse_db_v2";
+  const USERS_KEY = "civicpulse_users_v2";
   const SESSION_KEY = "civicpulse_active_session_v2";
   const LOCKOUT_KEY = "civicpulse_admin_lockout_v2";
   const SALT = "CP_SALT_2026_";
@@ -33,6 +36,9 @@
 
   let pendingCloudWrites = 0;
   let lastLocalSaveAt = 0;
+  let memoryDB = null;
+  let dbVersion = 0;
+  let lastCloudSig = "";
 
   function hashPassword(plain) {
     const text = SALT + String(plain || "");
@@ -168,13 +174,44 @@
     return [];
   }
 
+  function dedupeUsers(list) {
+    const map = new Map();
+    toArray(list).forEach((u) => {
+      if (!u || typeof u !== "object" || !u.id) return;
+      map.set(u.id, u);
+    });
+    return Array.from(map.values()).sort((a, b) =>
+      String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+    );
+  }
+
+  function usersToMap(list) {
+    const obj = {};
+    dedupeUsers(list).forEach((u) => { obj[u.id] = u; });
+    return obj;
+  }
+
+  function loadUsersCache() {
+    try {
+      const raw = localStorage.getItem(USERS_KEY);
+      if (!raw) return [];
+      return dedupeUsers(JSON.parse(raw));
+    } catch (e) { return []; }
+  }
+
+  function saveUsersCache(users) {
+    try {
+      localStorage.setItem(USERS_KEY, JSON.stringify(dedupeUsers(users)));
+    } catch (e) {}
+  }
+
   function normalizeDB(data) {
     const seed = getSeedData();
     if (!data || typeof data !== "object") return seed;
     return {
       areas: cloneAreas(),
       residents: cloneResidents(),
-      registeredResidents: toArray(data.registeredResidents),
+      registeredResidents: dedupeUsers(data.registeredResidents),
       admins: [getMasterAdminRecord()],
       alerts: toArray(data.alerts),
       schemes: toArray(data.schemes),
@@ -184,33 +221,63 @@
     };
   }
 
+  function writeLocalCache(clean) {
+    memoryDB = clean;
+    saveUsersCache(clean.registeredResidents);
+    dbVersion++;
+    const str = JSON.stringify(clean);
+    lastCloudSig = str;
+    try {
+      localStorage.setItem(DB_KEY, str);
+    } catch (e) {
+      // Mobile localStorage quota exceeded (e.g. large ticket photos/videos); memoryDB & USERS_KEY stay intact.
+    }
+  }
+
   function loadDB() {
+    if (memoryDB) return memoryDB;
+    const cachedUsers = loadUsersCache();
     try {
       const raw = localStorage.getItem(DB_KEY);
       if (!raw) {
         const seed = getSeedData();
-        localStorage.setItem(DB_KEY, JSON.stringify(seed));
-        return seed;
+        if (cachedUsers.length) seed.registeredResidents = cachedUsers;
+        memoryDB = seed;
+        try { localStorage.setItem(DB_KEY, JSON.stringify(seed)); } catch (e) {}
+        return memoryDB;
       }
-      return normalizeDB(JSON.parse(raw));
+      const parsed = normalizeDB(JSON.parse(raw));
+      if (!parsed.registeredResidents.length && cachedUsers.length) {
+        parsed.registeredResidents = cachedUsers;
+      }
+      memoryDB = parsed;
+      return memoryDB;
     } catch (e) {
       const seed = getSeedData();
-      localStorage.setItem(DB_KEY, JSON.stringify(seed));
-      return seed;
+      if (cachedUsers.length) seed.registeredResidents = cachedUsers;
+      memoryDB = seed;
+      return memoryDB;
     }
   }
+
+  function getVersion() { return dbVersion; }
 
   function pushToCloud(db, changedKeys) {
     pendingCloudWrites++;
     lastLocalSaveAt = Date.now();
     const isPartial = Array.isArray(changedKeys) && changedKeys.length > 0;
     const method = isPartial ? "PATCH" : "PUT";
-    let payload = db;
+    let payload = Object.assign({}, db, { registeredResidents: usersToMap(db.registeredResidents) });
     if (isPartial) {
       payload = {};
       changedKeys.forEach((key) => {
+        if (key === "registeredResidents") return; // Users are always written atomically per-ID
         if (Object.prototype.hasOwnProperty.call(db, key)) payload[key] = db[key];
       });
+      if (!Object.keys(payload).length) {
+        pendingCloudWrites = Math.max(0, pendingCloudWrites - 1);
+        return Promise.resolve();
+      }
     }
     return fetch(FIREBASE_DB_URL, {
       method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
@@ -221,8 +288,29 @@
 
   function saveDB(db, changedKeys) {
     const clean = normalizeDB(db);
-    localStorage.setItem(DB_KEY, JSON.stringify(clean));
-    pushToCloud(clean, changedKeys);
+    writeLocalCache(clean);
+    return pushToCloud(clean, changedKeys);
+  }
+
+  async function syncResidentsFromCloud() {
+    try {
+      const res = await fetch(FIREBASE_USERS_URL + ".json", { cache: "no-store" });
+      if (!res.ok) return { ok: false, users: loadDB().registeredResidents };
+      const rawUsers = await res.json();
+      const cloudUsers = dedupeUsers(rawUsers);
+      const db = loadDB();
+      const prevSig = JSON.stringify(db.registeredResidents);
+      const nextSig = JSON.stringify(cloudUsers);
+      db.registeredResidents = cloudUsers;
+      saveUsersCache(cloudUsers);
+      if (prevSig !== nextSig) {
+        writeLocalCache(db);
+        window.dispatchEvent(new CustomEvent("db:updated"));
+      }
+      return { ok: true, users: cloudUsers };
+    } catch (e) {
+      return { ok: false, users: loadDB().registeredResidents };
+    }
   }
 
   async function syncFromCloud(force) {
@@ -234,22 +322,32 @@
       if (!cloudData) { pushToCloud(loadDB(), null); return; }
       const normalized = normalizeDB(cloudData);
       const nextStr = JSON.stringify(normalized);
-      if (localStorage.getItem(DB_KEY) !== nextStr) {
-        localStorage.setItem(DB_KEY, nextStr);
+      if (nextStr !== lastCloudSig || !memoryDB) {
+        writeLocalCache(normalized);
         window.dispatchEvent(new CustomEvent("db:updated"));
       }
     } catch (e) {}
   }
 
+  syncResidentsFromCloud();
   syncFromCloud();
   setInterval(() => syncFromCloud(false), 2000);
+  window.addEventListener("storage", (e) => {
+    if (e.key === DB_KEY || e.key === USERS_KEY) {
+      memoryDB = null;
+      dbVersion++;
+      window.dispatchEvent(new CustomEvent("db:updated"));
+    }
+  });
 
   function isMasterAdmin(session) { return Boolean(session && session.role === "admin" && session.id === "adm_master"); }
 
   function resetDB() {
     const session = getSession();
     if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+    const existingUsers = loadDB().registeredResidents || [];
     const seed = getSeedData();
+    seed.registeredResidents = dedupeUsers(existingUsers);
     saveDB(seed, null);
     return seed;
   }
@@ -324,7 +422,27 @@
     return best;
   }
 
-  function registerResident({ name, email, phone, password, areaId, wardCode, address, gpsVerified }) {
+  async function putUserToCloud(userObj) {
+    const url = `${FIREBASE_USERS_URL}/${encodeURIComponent(userObj.id)}.json`;
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(userObj)
+        });
+        if (res.ok) return true;
+        lastErr = new Error("HTTP " + res.status);
+      } catch (err) {
+        lastErr = err;
+      }
+      await new Promise((r) => setTimeout(r, 400));
+    }
+    throw lastErr || new Error("Cloud save failed");
+  }
+
+  async function registerResident({ name, email, phone, password, areaId, wardCode, address, gpsVerified }) {
     const cleanName = String(name || "").trim().slice(0, 60);
     const cleanEmail = normalizeEmail(email);
     const cleanPhone = normalizePhone(phone);
@@ -346,6 +464,7 @@
       };
     }
 
+    await syncResidentsFromCloud();
     const db = loadDB();
     const existingAccounts = [...RESIDENT_DIRECTORY, ...WARD_LOGINS, ...(db.registeredResidents || [])];
 
@@ -369,7 +488,21 @@
       createdAt: new Date().toISOString()
     };
 
-    db.registeredResidents.unshift(newResident);
+    pendingCloudWrites++;
+    lastLocalSaveAt = Date.now();
+    try {
+      await putUserToCloud(newResident);
+    } catch (err) {
+      return {
+        ok: false,
+        code: "network",
+        error: "Could not save your account to the server. Please check your internet connection and try again."
+      };
+    } finally {
+      pendingCloudWrites = Math.max(0, pendingCloudWrites - 1);
+    }
+
+    db.registeredResidents = dedupeUsers([newResident, ...(db.registeredResidents || [])]);
     db.smsLogs.unshift({
       id: generateId("sms"),
       areaId: area.id,
@@ -380,7 +513,7 @@
       sentAt: new Date().toISOString(),
       read: false
     });
-    saveDB(db, ["registeredResidents", "smsLogs"]);
+    saveDB(db, ["smsLogs"]);
 
     const session = {
       id: newResident.id, name: newResident.name, email: newResident.email, phone: newResident.phone,
@@ -390,14 +523,36 @@
     return { ok: true, session };
   }
 
-  function deleteRegisteredResident(residentId) {
+  async function deleteRegisteredResident(residentId) {
     const session = getSession();
     if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+    await syncResidentsFromCloud();
     const db = loadDB();
-    const idx = (db.registeredResidents || []).findIndex((u) => u.id === residentId);
-    if (idx === -1) throw new Error("Registered user not found.");
-    db.registeredResidents.splice(idx, 1);
-    saveDB(db, ["registeredResidents"]);
+    const exists = (db.registeredResidents || []).some((u) => u.id === residentId);
+    if (!exists) throw new Error("Registered user not found.");
+
+    const remaining = (db.registeredResidents || []).filter((u) => u.id !== residentId);
+    pendingCloudWrites++;
+    lastLocalSaveAt = Date.now();
+    try {
+      if (remaining.length === 0) {
+        const res = await fetch(FIREBASE_USERS_URL + ".json", { method: "DELETE" });
+        if (!res.ok) throw new Error("Failed to delete resident from server.");
+      } else {
+        const res = await fetch(FIREBASE_USERS_URL + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(usersToMap(remaining))
+        });
+        if (!res.ok) throw new Error("Failed to update residents on server.");
+      }
+    } finally {
+      pendingCloudWrites = Math.max(0, pendingCloudWrites - 1);
+    }
+
+    db.registeredResidents = remaining;
+    writeLocalCache(db);
+    window.dispatchEvent(new CustomEvent("db:updated"));
     return true;
   }
 
@@ -811,8 +966,8 @@
   }
 
   global.DB = {
-    DB_KEY, escapeHTML, sanitizeImageUrl, sanitizeVideoUrl, safeCoord, formatTime,
-    loadDB, syncFromCloud, resetDB, getSession, clearSession,
+    DB_KEY, USERS_KEY, getVersion, escapeHTML, sanitizeImageUrl, sanitizeVideoUrl, safeCoord, formatTime,
+    loadDB, syncFromCloud, syncResidentsFromCloud, resetDB, getSession, clearSession,
     loginResident, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
     getAreaName, getArea, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
     deleteTicketAsResident, markSmsAsRead, deleteSmsAsResident, deleteSmsAsAdmin,
