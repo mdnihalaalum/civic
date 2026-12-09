@@ -34,12 +34,13 @@
         <button type="button" class="seg-tab-btn" data-auth-tab="signup" data-i18n="authTabSignUp">Create Account</button>
       </div>
 
-      <!-- Panel A: Sign In -->
+      <!-- Panel A: Sign In & Direct Reset Password -->
       <div id="authSignInPanel" class="seg-panel active">
-        <h1 class="auth-title" data-i18n="loginTitle">Resident Sign In</h1>
-        <p class="auth-sub" data-i18n="loginSub">Sign in with your registered Gmail or 10-digit mobile number and password to view live alerts for your ward.</p>
+        <h1 id="authSignInHeading" class="auth-title" data-i18n="loginTitle">Resident Sign In</h1>
+        <p id="authSignInSub" class="auth-sub" data-i18n="loginSub">Sign in with your registered Gmail or 10-digit mobile number and password to view live alerts for your ward.</p>
 
         <div id="residentLoginError" class="msg-box msg-error"></div>
+        <div id="residentLoginSuccess" class="msg-box msg-success"></div>
 
         <form id="residentLoginForm" autocomplete="off">
           <div class="form-group">
@@ -47,10 +48,31 @@
             <input type="text" id="residentIdentifier" placeholder="Enter Gmail or 10-digit number" data-i18n-placeholder="loginPlaceholder" required />
           </div>
           <div class="form-group">
-            <label for="residentPassword" data-i18n="passwordLabel">Password</label>
+            <div class="label-action-row">
+              <label for="residentPassword" data-i18n="passwordLabel">Password</label>
+              <button type="button" id="openResetPassBtn" class="text-link-btn" data-i18n="forgotPasswordLink">Reset Password?</button>
+            </div>
             <input type="password" id="residentPassword" placeholder="Enter your password" data-i18n-placeholder="passwordPlaceholder" required />
           </div>
           <button type="submit" class="btn btn-dark btn-full" data-i18n="loginBtn">Continue to Ward Board</button>
+        </form>
+
+        <!-- Direct Password Reset (No OTP / Email / SMS API required) -->
+        <form id="residentResetForm" class="hidden" autocomplete="off">
+          <div class="form-group">
+            <label for="resetIdentifier" data-i18n="loginLabel">Gmail or Mobile Number</label>
+            <input type="text" id="resetIdentifier" placeholder="Enter Gmail or 10-digit number" data-i18n-placeholder="loginPlaceholder" required />
+          </div>
+          <div class="form-group">
+            <label for="resetNewPassword" data-i18n="resetNewPassLabel">New Password</label>
+            <input type="password" id="resetNewPassword" minlength="6" placeholder="Min 6 chars" data-i18n-placeholder="signupPassPh" required />
+          </div>
+          <div class="form-group">
+            <label for="resetConfirmPassword" data-i18n="resetConfirmPassLabel">Confirm New Password</label>
+            <input type="password" id="resetConfirmPassword" minlength="6" placeholder="Repeat password" data-i18n-placeholder="signupConfirmPh" required />
+          </div>
+          <button type="submit" id="resetPasswordSubmitBtn" class="btn btn-dark btn-full" data-i18n="resetBtn">Update Password</button>
+          <button type="button" id="backToSignInBtn" class="btn btn-outline btn-full" style="margin-top:8px;" data-i18n="backToSignInBtn">&larr; Back to Sign In</button>
         </form>
       </div>
 

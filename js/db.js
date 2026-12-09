@@ -408,6 +408,47 @@
     return { ok: true, session };
   }
 
+  async function resetResidentPassword(identifier, newPassword) {
+    const clean = String(identifier || "").trim();
+    const pass = String(newPassword || "");
+    if (!clean) return { ok: false, code: "empty", error: "Enter your registered Gmail or 10-digit mobile number." };
+    if (pass.length < 6) return { ok: false, code: "password", error: "New password must be at least 6 characters." };
+
+    await syncResidentsFromCloud();
+    const found = findAccount(clean);
+    if (!found) {
+      return { ok: false, code: "not_found", error: "No account found with that Gmail or 10-digit mobile number." };
+    }
+
+    const updatedUser = Object.assign({}, found.account, {
+      passwordHash: hashPassword(pass),
+      updatedAt: new Date().toISOString()
+    });
+
+    pendingCloudWrites++;
+    lastLocalSaveAt = Date.now();
+    try {
+      await putUserToCloud(updatedUser);
+    } catch (err) {
+      return {
+        ok: false,
+        code: "network",
+        error: "Could not update password on the server. Please check your internet connection and try again."
+      };
+    } finally {
+      pendingCloudWrites = Math.max(0, pendingCloudWrites - 1);
+    }
+
+    const db = loadDB();
+    db.registeredResidents = dedupeUsers([
+      updatedUser,
+      ...(db.registeredResidents || []).filter((u) => u.id !== updatedUser.id)
+    ]);
+    writeLocalCache(db);
+    window.dispatchEvent(new CustomEvent("db:updated"));
+    return { ok: true, account: updatedUser };
+  }
+
   function detectNearestWard(lat, lng) {
     const toRad = (d) => (d * Math.PI) / 180;
     let best = null;
@@ -1045,7 +1086,7 @@
   global.DB = {
     DB_KEY, USERS_KEY, getVersion, escapeHTML, sanitizeImageUrl, sanitizeVideoUrl, safeCoord, formatTime,
     loadDB, syncFromCloud, syncResidentsFromCloud, resetDB, getSession, clearSession,
-    loginResident, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
+    loginResident, resetResidentPassword, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
     getAreaName, getArea, isSameLocalDate, getSameDayCategoryTickets, toggleTicketAffected, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
     deleteTicketAsResident, markSmsAsRead, deleteSmsAsResident, deleteSmsAsAdmin,
     pushAlert, resolveAlertAndSendSMS, deleteAlertAsAdmin, pushScheme, updateTicketStatus, deleteTicketAsAdmin,

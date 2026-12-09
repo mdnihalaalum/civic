@@ -25,6 +25,17 @@
       loginErrEmpty: "Enter your Gmail or 10-digit number, and your password.",
       loginErrInvalid: "Invalid ID or password. Please try again.",
       loginBtn: "Continue to Ward Board",
+      forgotPasswordLink: "Reset Password?",
+      resetTitle: "Reset Password",
+      resetSub: "Enter your registered Gmail or 10-digit mobile number and set a new password directly.",
+      resetNewPassLabel: "New Password",
+      resetConfirmPassLabel: "Confirm New Password",
+      resetBtn: "Update Password",
+      backToSignInBtn: "← Back to Sign In",
+      resetErrEmpty: "Enter your registered Gmail or 10-digit mobile number.",
+      resetErrShort: "New password must be at least 6 characters.",
+      resetErrNotFound: "No account found with that Gmail or 10-digit mobile number.",
+      resetSuccess: "Password updated! Sign in with your new password.",
       signupTitle: "Create Resident Account",
       signupSub: "Register once with your 10-digit mobile number and official Ward Verification Code. Gmail is optional.",
       signupNameLabel: "Full Name",
@@ -269,6 +280,17 @@
       loginErrEmpty: "ನಿಮ್ಮ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.",
       loginErrInvalid: "ತಪ್ಪಾದ ID ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       loginBtn: "ವಾರ್ಡ್ ಬೋರ್ಡ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ",
+      forgotPasswordLink: "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ?",
+      resetTitle: "ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ",
+      resetSub: "ನಿಮ್ಮ ನೋಂದಾಯಿತ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ ಮತ್ತು ನೇರವಾಗಿ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಹೊಂದಿಸಿ.",
+      resetNewPassLabel: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್",
+      resetConfirmPassLabel: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ",
+      resetBtn: "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಿ",
+      backToSignInBtn: "← ಸೈನ್ ಇನ್‌ಗೆ ಹಿಂತಿರುಗಿ",
+      resetErrEmpty: "ನಿಮ್ಮ ನೋಂದಾಯಿತ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.",
+      resetErrShort: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು.",
+      resetErrNotFound: "ಆ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಯಾವುದೇ ಖಾತೆ ಕಂಡುಬಂದಿಲ್ಲ.",
+      resetSuccess: "ಪಾಸ್‌ವರ್ಡ್ ನವೀಕರಿಸಲಾಗಿದೆ! ನಿಮ್ಮ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       signupTitle: "ಹೊಸ ನಿವಾಸಿ ಖಾತೆ ರಚಿಸಿ",
       signupSub: "ನಿಮ್ಮ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಅಧಿಕೃತ ವಾರ್ಡ್ ಪರಿಶೀಲನಾ ಕೋಡ್‌ನೊಂದಿಗೆ ಒಮ್ಮೆ ನೋಂದಾಯಿಸಿ. Gmail ಐಚ್ಛಿಕ.",
       signupNameLabel: "ಪೂರ್ಣ ಹೆಸರು",
@@ -513,6 +535,17 @@
       loginErrEmpty: "अपना Gmail या 10-अंकीय नंबर और पासवर्ड दर्ज करें।",
       loginErrInvalid: "गलत ID या पासवर्ड। कृपया फिर से कोशिश करें।",
       loginBtn: "वार्ड बोर्ड पर जाएं",
+      forgotPasswordLink: "पासवर्ड रीसेट करें?",
+      resetTitle: "पासवर्ड रीसेट करें",
+      resetSub: "अपना पंजीकृत Gmail या 10-अंकीय मोबाइल नंबर दर्ज करें और सीधे नया पासवर्ड सेट करें।",
+      resetNewPassLabel: "नया पासवर्ड",
+      resetConfirmPassLabel: "नया पासवर्ड पुष्टि करें",
+      resetBtn: "पासवर्ड अपडेट करें",
+      backToSignInBtn: "← साइन इन पर वापस जाएं",
+      resetErrEmpty: "अपना पंजीकृत Gmail या 10-अंकीय मोबाइल नंबर दर्ज करें।",
+      resetErrShort: "नया पासवर्ड कम से कम 6 अक्षर का होना चाहिए।",
+      resetErrNotFound: "इस Gmail या 10-अंकीय मोबाइल नंबर से कोई खाता नहीं मिला।",
+      resetSuccess: "पासवर्ड अपडेट हो गया! अपने नए पासवर्ड से साइन इन करें।",
       signupTitle: "नया निवासी खाता बनाएं",
       signupSub: "अपने 10-अंकीय मोबाइल नंबर और आधिकारिक वार्ड सत्यापन कोड के साथ एक बार पंजीकरण करें। Gmail वैकल्पिक है।",
       signupNameLabel: "पूरा नाम",
@@ -1603,9 +1636,116 @@
       `<div class="empty-state">${DB.escapeHTML(t("noPublicFaq"))}</div>`);
   }
 
+  const loginSuccess = document.getElementById("residentLoginSuccess");
+  const resetForm = document.getElementById("residentResetForm");
+  const openResetPassBtn = document.getElementById("openResetPassBtn");
+  const backToSignInBtn = document.getElementById("backToSignInBtn");
+  const resetIdentifierInput = document.getElementById("resetIdentifier");
+  const resetNewPassInput = document.getElementById("resetNewPassword");
+  const resetConfirmPassInput = document.getElementById("resetConfirmPassword");
+  const authSignInHeading = document.getElementById("authSignInHeading");
+  const authSignInSub = document.getElementById("authSignInSub");
+
+  function setSignInMode(mode) {
+    const isReset = mode === "reset";
+    loginError.classList.remove("show");
+    if (loginSuccess) loginSuccess.classList.remove("show");
+    if (loginForm) loginForm.classList.toggle("hidden", isReset);
+    if (resetForm) resetForm.classList.toggle("hidden", !isReset);
+    if (authSignInHeading) {
+      authSignInHeading.dataset.i18n = isReset ? "resetTitle" : "loginTitle";
+      authSignInHeading.textContent = t(isReset ? "resetTitle" : "loginTitle");
+    }
+    if (authSignInSub) {
+      authSignInSub.dataset.i18n = isReset ? "resetSub" : "loginSub";
+      authSignInSub.textContent = t(isReset ? "resetSub" : "loginSub");
+    }
+  }
+
+  if (openResetPassBtn) {
+    openResetPassBtn.addEventListener("click", () => {
+      if (resetIdentifierInput && identifierInput.value.trim()) {
+        resetIdentifierInput.value = identifierInput.value.trim();
+      }
+      if (resetNewPassInput) resetNewPassInput.value = "";
+      if (resetConfirmPassInput) resetConfirmPassInput.value = "";
+      setSignInMode("reset");
+      if (resetIdentifierInput && resetIdentifierInput.value.trim() && resetNewPassInput) {
+        resetNewPassInput.focus();
+      } else if (resetIdentifierInput) {
+        resetIdentifierInput.focus();
+      }
+    });
+  }
+
+  if (backToSignInBtn) {
+    backToSignInBtn.addEventListener("click", () => {
+      setSignInMode("login");
+    });
+  }
+
+  document.querySelectorAll('[data-auth-tab="signin"]').forEach((btn) => {
+    btn.addEventListener("click", () => setSignInMode("login"));
+  });
+
+  if (resetForm) {
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.remove("show");
+      if (loginSuccess) loginSuccess.classList.remove("show");
+
+      const idVal = resetIdentifierInput ? resetIdentifierInput.value.trim() : "";
+      const newPass = resetNewPassInput ? resetNewPassInput.value : "";
+      const confirmPass = resetConfirmPassInput ? resetConfirmPassInput.value : "";
+
+      if (!idVal) {
+        loginError.textContent = t("resetErrEmpty");
+        loginError.classList.add("show");
+        return;
+      }
+      if (newPass.length < 6) {
+        loginError.textContent = t("resetErrShort");
+        loginError.classList.add("show");
+        return;
+      }
+      if (newPass !== confirmPass) {
+        loginError.textContent = t("signupErrPassMismatch");
+        loginError.classList.add("show");
+        return;
+      }
+
+      const submitBtn = document.getElementById("resetPasswordSubmitBtn");
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const res = await DB.resetResidentPassword(idVal, newPass);
+        if (!res.ok) {
+          loginError.textContent =
+            res.code === "not_found" ? t("resetErrNotFound") :
+            res.code === "password" ? t("resetErrShort") :
+            res.code === "empty" ? t("resetErrEmpty") : res.error;
+          loginError.classList.add("show");
+          return;
+        }
+        resetForm.reset();
+        setSignInMode("login");
+        identifierInput.value = idVal;
+        passwordInput.value = "";
+        if (loginSuccess) {
+          loginSuccess.textContent = t("resetSuccess");
+          loginSuccess.classList.add("show");
+        }
+        DB.showToast(t("resetSuccess"), "success");
+        passwordInput.focus();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  }
+
   loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginError.classList.remove("show");
+    if (loginSuccess) loginSuccess.classList.remove("show");
     const submitBtn = loginForm.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
     try {
