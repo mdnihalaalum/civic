@@ -607,6 +607,7 @@
           </div>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <span class="pill pill-neutral">${DB.escapeHTML(DB.getAreaName(t.areaId))}</span>
+            ${Array.isArray(t.affectedBy) && t.affectedBy.length > 0 ? `<span class="pill pill-high">✋ +${t.affectedBy.length} Raised Hand (${1 + t.affectedBy.length} Affected)</span>` : ""}
             <span class="pill ${cls}"><span class="pill-dot"></span>${DB.escapeHTML(t.status)}</span>
             ${isNear ? `<span class="pill pill-critical">${deadlineInfo.isOverdue ? "OVERDUE" : "DEADLINE NEAR"}</span>` : ""}
           </div>

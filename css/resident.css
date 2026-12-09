@@ -107,3 +107,50 @@
 .chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border); }
 .chat-input-bar input { flex: 1; min-width: 0; padding: 9px 11px; font-size: 13.5px; }
 .chat-send-btn { padding: 9px 14px; font-size: 13px; flex-shrink: 0; }
+
+/* Same-Day Existing Complaint Gate & Raise Hand */
+.same-day-gate {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.same-day-banner {
+  background: var(--high-bg);
+  border: 1.5px solid var(--high-border);
+  border-radius: var(--radius-sm);
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.same-day-banner-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--high-text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.same-day-banner-sub {
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+.btn-raise-hand {
+  background: var(--ink);
+  color: #ffffff;
+  border: 1px solid var(--ink);
+  font-weight: 700;
+}
+.btn-raise-hand:hover:not(:disabled) {
+  background: #27272a;
+}
+.btn-raise-hand.raised {
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border-color: var(--ok-border);
+}
+.btn-raise-hand.raised:hover:not(:disabled) {
+  background: #d1fae5;
+}

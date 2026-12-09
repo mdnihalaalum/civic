@@ -128,6 +128,22 @@
       trackNotFound: "No complaint found with ID",
       statusWord: "Status",
       submittedComplaintsTitle: "Submitted Complaints",
+      wardTodayTabBtn: "Ward Today",
+      wardTodayCardTitle: "Today's Complaints in Your Ward",
+      todayWord: "Today",
+      noWardTodayComplaints: "No complaints filed in your ward yet today.",
+      sameDayExistsTitle: "Already Reported Today in Your Ward",
+      sameDayExistsSub: "A complaint in this category has already been logged today. Instead of creating a duplicate ticket, raise your hand below to confirm you are also facing this issue.",
+      raiseHandBtn: "Raise Hand — I'm Facing This Issue",
+      handRaisedBtn: "Hand Raised — Facing Same Issue",
+      youReportedToday: "You already reported this issue today",
+      viewMyComplaintsBtn: "View My Complaints",
+      facingThisCount: "residents facing this",
+      oneResidentFacing: "1 resident reported",
+      othersAlsoFacing: "others also facing this",
+      handRaisedToast: "Hand raised! Added you to the affected residents count.",
+      handLoweredToast: "Removed your raised hand.",
+      reportedByWord: "Reported by",
       etaPopupTitle: "Resolution Time Update",
       etaPopupViewBtn: "View My Complaints",
       etaTargetWindow: "Target Resolution Window",
@@ -356,6 +372,22 @@
       trackNotFound: "ಈ ID ಯಿಂದ ಯಾವುದೇ ದೂರು ಸಿಗಲಿಲ್ಲ:",
       statusWord: "ಸ್ಥಿತಿ",
       submittedComplaintsTitle: "ಸಲ್ಲಿಸಿದ ದೂರುಗಳು",
+      wardTodayTabBtn: "ಇಂದಿನ ವಾರ್ಡ್ ದೂರುಗಳು",
+      wardTodayCardTitle: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನಲ್ಲಿ ಇಂದಿನ ದೂರುಗಳು",
+      todayWord: "ಇಂದು",
+      noWardTodayComplaints: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನಲ್ಲಿ ಇಂದು ಇನ್ನೂ ಯಾವುದೇ ದೂರು ದಾಖಲಾಗಿಲ್ಲ.",
+      sameDayExistsTitle: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನಲ್ಲಿ ಇಂದು ಈಗಾಗಲೇ ವರದಿಯಾಗಿದೆ",
+      sameDayExistsSub: "ಈ ವರ್ಗದ ದೂರು ಇಂದು ಈಗಾಗಲೇ ದಾಖಲಾಗಿದೆ. ಮತ್ತೊಂದು ದೂರು ನೀಡುವ ಬದಲು, ನಿಮಗೂ ಇದೇ ಸಮಸ್ಯೆ ಇದೆ ಎಂದು ತಿಳಿಸಲು ಕೆಳಗೆ ಕೈ ಎತ್ತಿ.",
+      raiseHandBtn: "ಕೈ ಎತ್ತಿ — ನನಗೂ ಇದೇ ಸಮಸ್ಯೆ ಇದೆ",
+      handRaisedBtn: "ಕೈ ಎತ್ತಲಾಗಿದೆ — ಇದೇ ಸಮಸ್ಯೆ ಇದೆ",
+      youReportedToday: "ನೀವು ಇಂದು ಈಗಾಗಲೇ ಈ ಸಮಸ್ಯೆಯನ್ನು ವರದಿ ಮಾಡಿದ್ದೀರಿ",
+      viewMyComplaintsBtn: "ನನ್ನ ದೂರುಗಳನ್ನು ನೋಡಿ",
+      facingThisCount: "ನಿವಾಸಿಗಳಿಗೆ ಈ ಸಮಸ್ಯೆ ಇದೆ",
+      oneResidentFacing: "1 ನಿವಾಸಿ ವರದಿ ಮಾಡಿದ್ದಾರೆ",
+      othersAlsoFacing: "ಇತರರಿಗೂ ಈ ಸಮಸ್ಯೆ ಇದೆ",
+      handRaisedToast: "ನಿಮ್ಮ ಬೆಂಬಲ ದಾಖಲಾಗಿದೆ!",
+      handLoweredToast: "ಕೈ ಎತ್ತಿರುವುದನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ.",
+      reportedByWord: "ವರದಿ ಮಾಡಿದವರು",
       etaPopupTitle: "ಪರಿಹಾರ ಸಮಯದ ಮಾಹಿತಿ",
       etaPopupViewBtn: "ನನ್ನ ದೂರುಗಳನ್ನು ನೋಡಿ",
       etaTargetWindow: "ಪರಿಹಾರದ ಗುರಿ ಅವಧಿ",
@@ -584,6 +616,22 @@
       trackNotFound: "इस ID से कोई शिकायत नहीं मिली:",
       statusWord: "स्थिति",
       submittedComplaintsTitle: "दर्ज शिकायतें",
+      wardTodayTabBtn: "वार्ड आज",
+      wardTodayCardTitle: "आपके वार्ड में आज की शिकायतें",
+      todayWord: "आज",
+      noWardTodayComplaints: "आपके वार्ड में आज अभी तक कोई शिकायत दर्ज नहीं हुई है।",
+      sameDayExistsTitle: "आपके वार्ड में आज पहले से दर्ज है",
+      sameDayExistsSub: "इस श्रेणी की शिकायत आज पहले ही दर्ज हो चुकी है। डुप्लीकेट शिकायत करने के बजाय, नीचे हाथ उठाकर बताएं कि आप भी इस समस्या का सामना कर रहे हैं।",
+      raiseHandBtn: "हाथ उठाएं — मुझे भी यही समस्या है",
+      handRaisedBtn: "हाथ उठाया गया — यही समस्या है",
+      youReportedToday: "आपने आज पहले ही इस समस्या की शिकायत की है",
+      viewMyComplaintsBtn: "मेरी शिकायतें देखें",
+      facingThisCount: "निवासी इस समस्या से प्रभावित",
+      oneResidentFacing: "1 निवासी ने रिपोर्ट किया",
+      othersAlsoFacing: "अन्य लोग भी प्रभावित हैं",
+      handRaisedToast: "हाथ उठाया गया! प्रभावित निवासियों में आपका नाम जुड़ गया है।",
+      handLoweredToast: "हाथ हटाया गया।",
+      reportedByWord: "शिकायतकर्ता",
       etaPopupTitle: "समाधान समय अपडेट",
       etaPopupViewBtn: "मेरी शिकायतें देखें",
       etaTargetWindow: "लक्ष्य समाधान अवधि",
@@ -877,7 +925,7 @@
   }
 
   wireSegTabs("data-auth-tab", { signin: "authSignInPanel", signup: "authSignUpPanel" });
-  wireSegTabs("data-comp-tab", { list: "compListPanel", track: "compTrackPanel" });
+  wireSegTabs("data-comp-tab", { list: "compListPanel", wardToday: "compWardTodayPanel", track: "compTrackPanel" });
   wireSegTabs("data-desk-tab", { ask: "deskAskPanel", helplines: "deskHelpPanel", mine: "deskMinePanel", faq: "deskFaqPanel" });
 
   function setReportStep(step) {
@@ -886,7 +934,84 @@
     document.getElementById("reportStep2").classList.toggle("active", String(step) === "2");
   }
   document.querySelectorAll("[data-report-step]").forEach((b) => b.addEventListener("click", () => setReportStep(b.getAttribute("data-report-step"))));
+  const ticketCategoryEl = document.getElementById("ticketCategory");
+  const sameDayComplaintBox = document.getElementById("sameDayComplaintBox");
+  const newComplaintStep1Fields = document.getElementById("newComplaintStep1Fields");
+  const reportStepTabs = document.getElementById("reportStepTabs");
+
+  function renderSameDayComplaintGate() {
+    if (!session || !ticketCategoryEl || !sameDayComplaintBox || !newComplaintStep1Fields) return;
+    const cat = ticketCategoryEl.value;
+    const matches = DB.getSameDayCategoryTickets(session.areaId, cat);
+
+    if (!matches.length) {
+      sameDayComplaintBox.classList.add("hidden");
+      sameDayComplaintBox.innerHTML = "";
+      newComplaintStep1Fields.classList.remove("hidden");
+      if (reportStepTabs) reportStepTabs.classList.remove("hidden");
+      return;
+    }
+
+    stopCamera();
+    setReportStep(1);
+    if (reportStepTabs) reportStepTabs.classList.add("hidden");
+    newComplaintStep1Fields.classList.add("hidden");
+    sameDayComplaintBox.classList.remove("hidden");
+
+    const cardsHtml = matches.map((tk) => {
+      const cls = tk.status === "In Progress" || tk.status === "Under Review" ? "pill-high" : "pill-medium";
+      const raisedList = Array.isArray(tk.affectedBy) ? tk.affectedBy : [];
+      const totalCount = 1 + raisedList.length;
+      const isMine = tk.residentId === session.id;
+      const hasRaised = raisedList.includes(session.id);
+      const countText = totalCount === 1 ? t("oneResidentFacing") : `${totalCount} ${t("facingThisCount")}`;
+
+      const actionHtml = isMine
+        ? `<button type="button" class="btn btn-outline btn-sm go-my-complaints-btn">${DB.escapeHTML(t("viewMyComplaintsBtn"))}</button>`
+        : `<button type="button" class="btn btn-sm btn-raise-hand ${hasRaised ? "raised" : ""} toggle-ticket-hand-btn" data-id="${DB.escapeHTML(tk.id)}">${DB.escapeHTML(hasRaised ? "✋ " + t("handRaisedBtn") : "✋ " + t("raiseHandBtn"))}</button>`;
+
+      return `
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)} · ${DB.escapeHTML(t("todayWord"))}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="pill pill-high">${DB.escapeHTML(countText)}</span>
+              <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
+            </div>
+          </div>
+          <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
+          <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
+          ${tk.exactLocation ? `<div style="font-size:12px; color:var(--muted);">${ICONS.PIN} ${DB.escapeHTML(tk.exactLocation)}</div>` : ""}
+          ${tk.photoDataUrl ? `<img src="${DB.sanitizeImageUrl(tk.photoDataUrl)}" alt="Reported evidence" class="ticket-photo" />` : ""}
+          <div class="feed-footer">
+            <span>${DB.escapeHTML(t("reportedByWord"))}: <strong>${DB.escapeHTML(tk.residentName || "Resident")}</strong> · ${DB.escapeHTML(fmtTime(tk.createdAt))}</span>
+            ${actionHtml}
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    sameDayComplaintBox.innerHTML = `
+      <div class="same-day-banner">
+        <div class="same-day-banner-title">✋ ${DB.escapeHTML(t("sameDayExistsTitle"))} (${DB.escapeHTML(catLabel(cat))})</div>
+        <div class="same-day-banner-sub">${DB.escapeHTML(t("sameDayExistsSub"))}</div>
+      </div>
+      <div class="cards-grid">${cardsHtml}</div>
+    `;
+  }
+
+  if (ticketCategoryEl) {
+    ticketCategoryEl.addEventListener("change", () => {
+      ticketMsg.classList.remove("show");
+      renderSameDayComplaintGate();
+    });
+  }
+
   document.getElementById("reportNextStepBtn").addEventListener("click", () => {
+    if (session && ticketCategoryEl && DB.getSameDayCategoryTickets(session.areaId, ticketCategoryEl.value).length > 0) {
+      renderSameDayComplaintGate();
+      return;
+    }
     const titleEl = document.getElementById("ticketTitle");
     const descEl = document.getElementById("ticketDescription");
     if (!titleEl.value.trim()) { titleEl.focus(); return; }
@@ -940,7 +1065,7 @@
   let lastCountdownTick = 0;
 
   // Mobile card deck page state
-  const deckPages = { alerts: 0, tickets: 0, schemes: 0, sms: 0, myQ: 0, faq: 0 };
+  const deckPages = { alerts: 0, tickets: 0, wardToday: 0, schemes: 0, sms: 0, myQ: 0, faq: 0 };
 
   const wardNameLabel = document.getElementById("wardNameLabel");
   const cameraPreview = document.getElementById("cameraPreview");
@@ -1324,10 +1449,54 @@
     renderPagedDeck("schemes", schemeCards, document.getElementById("schemesList"), document.getElementById("schemesPager"),
       `<div class="empty-state">${DB.escapeHTML(t("noSchemes"))}</div>`);
 
+    renderSameDayComplaintGate();
+
+    const wardTodayTickets = db.tickets.filter(
+      (tk) => tk.areaId === session.areaId && DB.isSameLocalDate(tk.createdAt, new Date())
+    );
+    const wardTodayPill = document.getElementById("wardTodayCountPill");
+    if (wardTodayPill) wardTodayPill.textContent = `${wardTodayTickets.length} ${t("todayWord")}`;
+
+    const wardTodayCards = wardTodayTickets.map((tk) => {
+      const cls = tk.status === "Resolved" ? "pill-resolved" : tk.status === "In Progress" ? "pill-high" : "pill-medium";
+      const raisedList = Array.isArray(tk.affectedBy) ? tk.affectedBy : [];
+      const totalCount = 1 + raisedList.length;
+      const isMine = tk.residentId === session.id;
+      const hasRaised = raisedList.includes(session.id);
+      const countText = totalCount === 1 ? t("oneResidentFacing") : `${totalCount} ${t("facingThisCount")}`;
+      const actionHtml = tk.status === "Resolved"
+        ? `<span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("resolved"))}</span>`
+        : isMine
+        ? `<span class="pill pill-neutral">${DB.escapeHTML(t("youReportedToday"))}</span>`
+        : `<button type="button" class="btn btn-sm btn-raise-hand ${hasRaised ? "raised" : ""} toggle-ticket-hand-btn" data-id="${DB.escapeHTML(tk.id)}">${DB.escapeHTML(hasRaised ? "✋ " + t("handRaisedBtn") : "✋ " + t("raiseHandBtn"))}</button>`;
+
+      return `
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)} · ${DB.escapeHTML(catLabel(tk.category))}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="pill pill-high">${DB.escapeHTML(countText)}</span>
+              <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
+            </div>
+          </div>
+          <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
+          <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
+          ${tk.photoDataUrl ? `<img src="${DB.sanitizeImageUrl(tk.photoDataUrl)}" alt="Reported photo" class="ticket-photo" />` : ""}
+          <div class="feed-footer">
+            <span>${DB.escapeHTML(t("reportedByWord"))}: <strong>${DB.escapeHTML(tk.residentName || "Resident")}</strong> · ${DB.escapeHTML(fmtTime(tk.createdAt))}</span>
+            ${actionHtml}
+          </div>
+        </article>
+      `;
+    });
+    renderPagedDeck("wardToday", wardTodayCards, document.getElementById("wardTodayTicketsList"), document.getElementById("wardTodayPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noWardTodayComplaints"))}</div>`);
+
     const ticketCards = mine.map((tk) => {
       const cls = tk.status === "Resolved" ? "pill-resolved" : tk.status === "In Progress" ? "pill-high" : "pill-medium";
       const hasAfter = Boolean(tk.resolvedPhotoDataUrl);
       const deadlineInfo = DB.getTicketDeadlineInfo(tk);
+      const raisedCount = Array.isArray(tk.affectedBy) ? tk.affectedBy.length : 0;
       const etaBannerHtml = deadlineInfo
         ? `
           <div class="eta-banner ${deadlineInfo.isNearDeadline ? "near-deadline" : ""}">
@@ -1343,7 +1512,10 @@
         <article class="feed-card">
           <div class="feed-card-top">
             <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)}</span>
-            <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${raisedCount > 0 ? `<span class="pill pill-high">✋ +${raisedCount} ${DB.escapeHTML(t("othersAlsoFacing"))}</span>` : ""}
+              <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
+            </div>
           </div>
           <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
           <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
@@ -1505,6 +1677,10 @@
     if (viewId === "smsView" && session) {
       DB.markSmsAsRead(session.areaId, session.id);
       renderAll(true);
+    }
+    if (viewId === "reportView" && session) {
+      DB.syncFromCloud(true);
+      renderSameDayComplaintGate();
     }
     if (viewId !== "reportView") stopCamera();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1696,6 +1872,23 @@
       DB.showToast(res.marked ? "Marked as affected on this alert." : "Removed affected mark.", "info");
       renderAll(true);
     } catch (err) { DB.showToast(err.message, "error"); }
+  });
+
+  document.addEventListener("click", (e) => {
+    const handBtn = e.target.closest(".toggle-ticket-hand-btn");
+    if (handBtn && session) {
+      try {
+        const res = DB.toggleTicketAffected(handBtn.dataset.id);
+        DB.showToast(res.marked ? t("handRaisedToast") : t("handLoweredToast"), res.marked ? "success" : "info");
+        renderAll(true);
+      } catch (err) {
+        DB.showToast(err.message, "error");
+      }
+      return;
+    }
+    if (e.target.closest(".go-my-complaints-btn")) {
+      switchView("complaintsView");
+    }
   });
 
   // Quick AI answer

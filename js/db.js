@@ -592,6 +592,60 @@
 
   function getArea(areaId) { return loadDB().areas.find((a) => a.id === areaId) || null; }
 
+  function isSameLocalDate(isoA, refDate) {
+    if (!isoA) return false;
+    const d1 = new Date(isoA);
+    const d2 = refDate instanceof Date ? refDate : new Date();
+    if (Number.isNaN(d1.getTime()) || Number.isNaN(d2.getTime())) return false;
+    return (
+      d1.getFullYear() === d2.getFullYear() &&
+      d1.getMonth() === d2.getMonth() &&
+      d1.getDate() === d2.getDate()
+    );
+  }
+
+  function getSameDayCategoryTickets(areaId, category, dbArg) {
+    const db = dbArg || loadDB();
+    const catKey = String(category || "").trim().toLowerCase();
+    const today = new Date();
+    return (db.tickets || []).filter(
+      (t) =>
+        t &&
+        t.areaId === areaId &&
+        t.status !== "Resolved" &&
+        String(t.category || "").trim().toLowerCase() === catKey &&
+        isSameLocalDate(t.createdAt, today)
+    );
+  }
+
+  function toggleTicketAffected(ticketId) {
+    const session = getSession();
+    if (!session || session.role !== "resident") throw new Error("Unauthorized");
+    const db = loadDB();
+    const ticket = (db.tickets || []).find((t) => t.id === ticketId);
+    if (!ticket) throw new Error("Complaint not found.");
+    if (ticket.areaId !== session.areaId) throw new Error("Unauthorized");
+    if (ticket.status === "Resolved") throw new Error("This complaint is already resolved.");
+    if (ticket.residentId === session.id) throw new Error("You are the primary reporter of this complaint.");
+
+    if (!Array.isArray(ticket.affectedBy)) ticket.affectedBy = [];
+    if (!ticket.affectedNames || typeof ticket.affectedNames !== "object") ticket.affectedNames = {};
+
+    const idx = ticket.affectedBy.indexOf(session.id);
+    let marked = false;
+    if (idx === -1) {
+      ticket.affectedBy.push(session.id);
+      ticket.affectedNames[session.id] = session.name || "Resident";
+      marked = true;
+    } else {
+      ticket.affectedBy.splice(idx, 1);
+      delete ticket.affectedNames[session.id];
+      marked = false;
+    }
+    saveDB(db, ["tickets"]);
+    return { marked, count: ticket.affectedBy.length, totalAffected: 1 + ticket.affectedBy.length };
+  }
+
   function submitTicket({ title, category, description, exactLocation, photoDataUrl, videoDataUrl, lat, lng, capturedAt }) {
     const session = getSession();
     if (!session || session.role !== "resident") throw new Error("Unauthorized");
@@ -603,6 +657,11 @@
     if (videoDataUrl && !cleanVideo) throw new Error("Live video is invalid or too large. Please record it again.");
 
     const db = loadDB();
+    const sameDayExisting = getSameDayCategoryTickets(session.areaId, category, db);
+    if (sameDayExisting.length > 0) {
+      throw new Error("A complaint in this category was already logged today in your ward. Please raise your hand on that complaint instead.");
+    }
+
     const ticket = {
       id: generateId("tkt"),
       trackingCode: generateTrackingCode(),
@@ -628,6 +687,8 @@
       lat: Number(lat.toFixed(6)),
       lng: Number(lng.toFixed(6)),
       capturedAt: capturedAt || new Date().toISOString(),
+      affectedBy: [],
+      affectedNames: {},
       status: "Submitted",
       createdAt: new Date().toISOString()
     };
@@ -854,12 +915,28 @@
       ticket.resolvedAt = new Date().toISOString();
 
       const areaName = getAreaName(ticket.areaId);
+      const sentAtIso = new Date().toISOString();
       db.smsLogs.unshift({
         id: generateId("sms"), areaId: ticket.areaId, recipientId: ticket.residentId,
         recipientName: ticket.residentName, recipientPhone: "+91 " + ticket.residentPhone,
         message: `[CityPlus - ${areaName}] Your complaint ${ticket.trackingCode || ""} (${ticket.category}) has been RESOLVED with before/after proof photo.`,
-        sentAt: new Date().toISOString(), read: false
+        sentAt: sentAtIso, read: false
       });
+      const raisedIds = Array.isArray(ticket.affectedBy) ? ticket.affectedBy : [];
+      if (raisedIds.length > 0) {
+        const allRes = getAllResidents(db);
+        raisedIds.forEach((uid) => {
+          if (!uid || uid === ticket.residentId) return;
+          const supporter = allRes.find((r) => r.id === uid);
+          if (!supporter) return;
+          db.smsLogs.unshift({
+            id: generateId("sms"), areaId: ticket.areaId, recipientId: supporter.id,
+            recipientName: supporter.name, recipientPhone: "+91 " + (supporter.phone || ""),
+            message: `[CityPlus - ${areaName}] Issue resolved! Complaint ${ticket.trackingCode || ""} (${ticket.category}) that you raised your hand on is now RESOLVED.`,
+            sentAt: sentAtIso, read: false
+          });
+        });
+      }
       changedKeys.push("smsLogs");
     }
 
@@ -969,7 +1046,7 @@
     DB_KEY, USERS_KEY, getVersion, escapeHTML, sanitizeImageUrl, sanitizeVideoUrl, safeCoord, formatTime,
     loadDB, syncFromCloud, syncResidentsFromCloud, resetDB, getSession, clearSession,
     loginResident, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
-    getAreaName, getArea, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
+    getAreaName, getArea, isSameLocalDate, getSameDayCategoryTickets, toggleTicketAffected, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
     deleteTicketAsResident, markSmsAsRead, deleteSmsAsResident, deleteSmsAsAdmin,
     pushAlert, resolveAlertAndSendSMS, deleteAlertAsAdmin, pushScheme, updateTicketStatus, deleteTicketAsAdmin,
     toggleAlertAffected, submitQuestion, answerQuestion, deleteQuestion, showToast
