@@ -34,7 +34,7 @@
    * Kept to 3 accounts: 1 team member slot (replace with real details) + 2 samples.
    * ========================================================================= */
   const RESIDENT_DIRECTORY = [
-    { id: "res_team_1", name: "Team Member 1", email: "team1.vn@gmail.com", phone: "9845100101", password: "resident1", areaId: "mandipete", role: "resident" }, // <-- REPLACE name, Gmail, number and password
+    { id: "res_team_1", name: "Team Member 1", email: "team1.vn@gmail.com", phone: "9845100101", password: "resident1", areaId: "mandipete", role: "resident" },
     { id: "res_sample_1", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9845011111", password: "resident2", areaId: "mandipete", role: "resident" },
     { id: "res_sample_2", name: "Meera Joshi", email: "meera.vn@gmail.com", phone: "9845011112", password: "resident3", areaId: "batawadi", role: "resident" }
   ];
@@ -53,7 +53,6 @@
     role: "resident"
   }));
 
-  // Passwords never leave this file: stored and synced data carry no passwords
   function stripPassword(account) {
     const copy = Object.assign({}, account);
     delete copy.password;
@@ -68,7 +67,7 @@
     return WARD_AREAS.map((a) => Object.assign({}, a));
   }
 
-  let isSavingToCloud = false;
+  let pendingCloudWrites = 0;
   let lastLocalSaveAt = 0;
 
   function hashPassword(plain) {
@@ -94,21 +93,18 @@
       .replace(/'/g, "&#39;");
   }
 
-  // Strict Data-URI Validator to prevent Stored XSS on image render
   function sanitizeImageUrl(url) {
     const s = String(url || "");
     if (s.length > 1650000) return "";
     return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s) ? s : "";
   }
 
-  // Strict data-URI validator for the optional live clip (WebM or MP4, size-capped)
   function sanitizeVideoUrl(url) {
     const s = String(url || "");
     if (s.length > MAX_VIDEO_DATA_URL_CHARS) return "";
     return VIDEO_DATA_URL_RE.test(s) ? s : "";
   }
 
-  // Strict GPS Coordinate Validator
   function safeCoord(val) {
     const n = Number(val);
     return Number.isFinite(n) && n >= -180 && n <= 180 ? Number(n.toFixed(6)) : 0;
@@ -130,7 +126,6 @@
     return `NA-${num}-${suffix}`;
   }
 
-  // lang is "en" | "kn" | "hi"; defaults to English (used by the admin console)
   function formatTime(iso, lang) {
     try {
       return new Date(iso).toLocaleString(LOCALE_BY_LANG[lang] || "en-IN", {
@@ -261,10 +256,8 @@
     const seed = getSeedData();
     if (!data || typeof data !== "object") return seed;
     return {
-      // Wards and resident accounts come from code, so the ward list and locks always apply
       areas: cloneAreas(),
       residents: cloneResidents(),
-      // Always enforce single Master Admin record even if old Firebase data had multiple admins
       admins: [getMasterAdminRecord()],
       alerts: Array.isArray(data.alerts) ? data.alerts : [],
       schemes: Array.isArray(data.schemes) ? data.schemes : [],
@@ -290,34 +283,50 @@
     }
   }
 
-  function pushToCloud(db) {
-    isSavingToCloud = true;
+  // Uses granular PATCH for modified collections to prevent cross-collection overwrites.
+  // Only uses full PUT when changedKeys is null (initial seed or admin reset).
+  function pushToCloud(db, changedKeys) {
+    pendingCloudWrites++;
     lastLocalSaveAt = Date.now();
+
+    const isPartial = Array.isArray(changedKeys) && changedKeys.length > 0;
+    const method = isPartial ? "PATCH" : "PUT";
+    let payload = db;
+
+    if (isPartial) {
+      payload = {};
+      changedKeys.forEach((key) => {
+        if (Object.prototype.hasOwnProperty.call(db, key)) {
+          payload[key] = db[key];
+        }
+      });
+    }
+
     return fetch(FIREBASE_DB_URL, {
-      method: "PUT",
+      method,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(db)
+      body: JSON.stringify(payload)
     })
       .catch((err) => console.warn("Cloud sync push failed:", err))
       .finally(() => {
-        isSavingToCloud = false;
+        pendingCloudWrites = Math.max(0, pendingCloudWrites - 1);
       });
   }
 
-  function saveDB(db) {
+  function saveDB(db, changedKeys) {
     const clean = normalizeDB(db);
     localStorage.setItem(DB_KEY, JSON.stringify(clean));
-    pushToCloud(clean);
+    pushToCloud(clean, changedKeys);
   }
 
   async function syncFromCloud() {
-    if (isSavingToCloud || Date.now() - lastLocalSaveAt < 1800) return;
+    if (pendingCloudWrites > 0 || Date.now() - lastLocalSaveAt < 1800) return;
     try {
       const res = await fetch(FIREBASE_DB_URL, { cache: "no-store" });
       if (!res.ok) return;
       const cloudData = await res.json();
       if (!cloudData) {
-        pushToCloud(loadDB());
+        pushToCloud(loadDB(), null);
         return;
       }
       const normalized = normalizeDB(cloudData);
@@ -342,7 +351,7 @@
     const session = getSession();
     if (!isMasterAdmin(session)) throw new Error("Unauthorized");
     const seed = getSeedData();
-    saveDB(seed);
+    saveDB(seed, null);
     return seed;
   }
 
@@ -378,7 +387,6 @@
     localStorage.setItem(LOCKOUT_KEY, JSON.stringify(state));
   }
 
-  // Matches a Gmail address or a 10-digit number against resident and ward desk accounts
   function findAccount(identifier) {
     const clean = String(identifier || "").trim();
     const lowerEmail = clean.toLowerCase();
@@ -475,7 +483,6 @@
       throw new Error("Live GPS coordinates are required.");
     }
 
-    // Live video is optional, but if it is sent it must pass the same strict checks
     const cleanVideo = videoDataUrl ? sanitizeVideoUrl(videoDataUrl) : "";
     if (videoDataUrl && !cleanVideo) {
       throw new Error("Live video is invalid or too large. Please record it again.");
@@ -504,7 +511,7 @@
       createdAt: new Date().toISOString()
     };
     db.tickets.unshift(ticket);
-    saveDB(db);
+    saveDB(db, ["tickets"]);
     return ticket;
   }
 
@@ -517,7 +524,7 @@
     if (idx === -1) throw new Error("Complaint not found.");
 
     db.tickets.splice(idx, 1);
-    saveDB(db);
+    saveDB(db, ["tickets"]);
     return true;
   }
 
@@ -535,7 +542,7 @@
         changed = true;
       }
     });
-    if (changed) saveDB(db);
+    if (changed) saveDB(db, ["smsLogs"]);
   }
 
   function deleteSmsAsResident(smsId) {
@@ -554,7 +561,7 @@
       db.smsLogs[idx].deletedByResident = true;
       db.smsLogs[idx].read = true;
     }
-    saveDB(db);
+    saveDB(db, ["smsLogs"]);
     return true;
   }
 
@@ -571,7 +578,7 @@
     } else {
       db.smsLogs[idx].deletedByAdmin = true;
     }
-    saveDB(db);
+    saveDB(db, ["smsLogs"]);
     return true;
   }
 
@@ -596,7 +603,7 @@
       resolvedAt: null
     };
     db.alerts.unshift(alert);
-    saveDB(db);
+    saveDB(db, ["alerts"]);
     return alert;
   }
 
@@ -630,7 +637,7 @@
       sentCount++;
     });
 
-    saveDB(db);
+    saveDB(db, ["alerts", "smsLogs"]);
     return { alert, sentCount };
   }
 
@@ -653,7 +660,7 @@
       createdAt: new Date().toISOString()
     };
     db.schemes.unshift(scheme);
-    saveDB(db);
+    saveDB(db, ["schemes"]);
     return scheme;
   }
 
@@ -667,6 +674,8 @@
     const db = loadDB();
     const ticket = db.tickets.find((t) => t.id === ticketId);
     if (!ticket) throw new Error("Ticket not found.");
+
+    const changedKeys = ["tickets"];
 
     if (newStatus === "Resolved") {
       const validImageRegex = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -690,10 +699,11 @@
         sentAt: new Date().toISOString(),
         read: false
       });
+      changedKeys.push("smsLogs");
     }
 
     ticket.status = newStatus;
-    saveDB(db);
+    saveDB(db, changedKeys);
     return ticket;
   }
 
@@ -709,7 +719,7 @@
     }
 
     db.tickets.splice(idx, 1);
-    saveDB(db);
+    saveDB(db, ["tickets"]);
     return true;
   }
 
@@ -732,7 +742,7 @@
       alert.affectedBy.splice(idx, 1);
       marked = false;
     }
-    saveDB(db);
+    saveDB(db, ["alerts"]);
     return { marked, count: alert.affectedBy.length };
   }
 
@@ -759,7 +769,7 @@
       answeredAt: null
     };
     db.questions.unshift(item);
-    saveDB(db);
+    saveDB(db, ["questions"]);
     return item;
   }
 
@@ -791,7 +801,7 @@
       read: false
     });
 
-    saveDB(db);
+    saveDB(db, ["questions", "smsLogs"]);
     return q;
   }
 
@@ -807,7 +817,7 @@
     if (idx === -1) throw new Error("Question not found.");
 
     db.questions.splice(idx, 1);
-    saveDB(db);
+    saveDB(db, ["questions"]);
     return true;
   }
 
