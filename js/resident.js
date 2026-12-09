@@ -1,15 +1,21 @@
-/* TumkurNow - Resident Portal Controller (EN / KN / HI, locked ward, live photo + 6-sec video, AI quick answers) */
+/* CityPlus - Resident Portal Controller (Mobile-First, EN/KN/HI + Dynamic AI Translation, Signup, ETA Countdown) */
 (function () {
   "use strict";
 
-  const LANG_KEY = "namma_alert_lang_v1";
+  const LANG_KEY = "cityplus_lang_v1";
+  const DYN_CACHE_KEY = "cityplus_dyn_tr_v1";
+  const SEEN_ETA_KEY = "cityplus_seen_eta_v1";
+  const FAB_POS_KEY = "cityplus_fab_pos_v1";
   const VIDEO_MAX_MS = 6000;
   const VIDEO_BITRATE = 250000;
   const MAX_VIDEO_BYTES = 360 * 1024;
+  const MOBILE_PAGE_SIZE = 3;
 
   const TRANSLATIONS = {
     en: {
       brandSub: "Smart community alerts",
+      authTabSignIn: "Sign In",
+      authTabSignUp: "Create Account",
       loginTitle: "Resident Sign In",
       loginSub: "Sign in with your registered Gmail or 10-digit mobile number and password to view live alerts for your ward.",
       loginLabel: "Gmail or Mobile Number",
@@ -19,6 +25,45 @@
       loginErrEmpty: "Enter your Gmail or 10-digit number, and your password.",
       loginErrInvalid: "Invalid ID or password. Please try again.",
       loginBtn: "Continue to Ward Board",
+      signupTitle: "Create Resident Account",
+      signupSub: "Register once with your unique Gmail, mobile number, and official Ward Verification Code.",
+      signupNameLabel: "Full Name",
+      signupNamePh: "Enter your full name",
+      signupEmailLabel: "Gmail Address",
+      signupEmailPh: "name@gmail.com",
+      signupPhoneLabel: "10-Digit Mobile",
+      signupPhonePh: "9876543210",
+      signupWardLabel: "Select Your Ward",
+      signupGpsBtn: "Verify Ward via GPS",
+      signupGpsChecking: "Checking GPS...",
+      signupGpsMatched: "GPS matched",
+      signupGpsOtherWard: "Nearest ward by GPS:",
+      signupGpsFailed: "GPS unavailable; Ward Code will verify your ward.",
+      signupWardCodeLabel: "Official Ward Verification Code",
+      signupWardCodePh: "e.g., CP-W1-MP",
+      signupWardCodeHint: "Get your ward's code from the Ward Office / Admin Console to confirm ward residency.",
+      signupAddrLabel: "Door No. / Street / Landmark (Optional)",
+      signupAddrPh: "e.g., #14, 2nd Cross, near Water Tank",
+      signupConfirmLabel: "Confirm",
+      signupConfirmPh: "Repeat password",
+      signupPassPh: "Min 6 chars",
+      signupErrPassMismatch: "Passwords do not match.",
+      signupBtn: "Create Verified Account",
+      wardOpt_mandipete: "Ward 1 - Mandipete",
+      wardOpt_sit_main_road: "Ward 2 - SIT Main Road & Extension",
+      wardOpt_batawadi: "Ward 3 - Batawadi",
+      wardOpt_kyathsandra: "Ward 4 - Kyathsandra / NH-48 Corridor",
+      wardOpt_ss_puram: "Ward 5 - S.S. Puram",
+      ward_mandipete: "Mandipete",
+      ward_sit_main_road: "SIT Main Road & Extension",
+      ward_batawadi: "Batawadi",
+      ward_kyathsandra: "Kyathsandra / NH-48 Corridor",
+      ward_ss_puram: "S.S. Puram",
+      wardNum_1: "Ward 1",
+      wardNum_2: "Ward 2",
+      wardNum_3: "Ward 3",
+      wardNum_4: "Ward 4",
+      wardNum_5: "Ward 5",
       navHome: "Home",
       navReport: "Report",
       navComplaints: "My Complaints",
@@ -27,7 +72,6 @@
       navDesk: "Ask a Query",
       logout: "Logout",
       wardLabel: "WARD",
-      wardDesk: "Ward desk",
       networkKicker: "Karnataka Community Alert Network",
       heroTitle: "Every alert in your ward, the moment it matters.",
       heroSub: "Water, power, transport, road, sanitation, weather and emergency notices from verified local authorities.",
@@ -44,12 +88,22 @@
       complaintsKicker: "Resident Complaints",
       fileComplaintTitle: "File a complaint",
       fileComplaintSub: "Report a local problem with a live geo-tagged camera photo and track its resolution.",
+      reportStep1Tab: "1. Problem Details",
+      reportStep2Tab: "2. Live Photo & Submit",
+      nextLivePhotoBtn: "Next: Live Photo →",
+      backStepBtn: "← Back",
       theProblem: "The Problem",
       complaintTitleLabel: "Complaint Title",
+      ticketTitlePh: "e.g., Large pothole on main road",
       complaintCatLabel: "Complaint Category",
+      catOpt_Road: "Road / Pothole",
+      catOpt_Garbage: "Garbage / Sanitation",
+      catOpt_Transport: "Bus / Transport",
       complaintDescLabel: "Complaint Description",
+      ticketDescPh: "Describe the issue, since when it started, and nearby landmarks...",
       whereItIs: "Where It Is",
       exactLocLabel: "Exact Problem Location (Optional)",
+      ticketLocPh: "e.g., 4th Cross, opposite the temple",
       livePhotoLabel: "Live Photo Evidence - Required (Gallery Disabled)",
       cameraHint: "Capture a live photo on-site. Local file and gallery uploads are disabled for verification.",
       takeLivePhoto: "Take Live Photo",
@@ -66,12 +120,26 @@
       videoDenied: "Camera permission denied. Please allow camera access.",
       submitComplaintBtn: "Submit Complaint",
       myComplaintsTitle: "My complaints",
-      myComplaintsSub: "Track status, compare Before & After photos when resolved, or delete your submitted complaints.",
+      myComplaintsSub: "Track status, live resolution countdown, and compare Before & After photos when resolved.",
+      trackTabBtn: "Track by ID",
       trackLabel: "Track a complaint by ID",
+      trackPh: "e.g., CP-482910-AB12",
       findBtn: "Find",
       trackNotFound: "No complaint found with ID",
       statusWord: "Status",
       submittedComplaintsTitle: "Submitted Complaints",
+      etaPopupTitle: "Resolution Time Update",
+      etaPopupViewBtn: "View My Complaints",
+      etaTargetWindow: "Target Resolution Window",
+      etaPromisedWindow: "Promised Period",
+      etaLeftWord: "left",
+      etaOverdueBy: "Overdue by",
+      dayWord: "day",
+      daysWord: "days",
+      hourWord: "hr",
+      hoursWord: "hrs",
+      minWord: "min",
+      minsWord: "mins",
       schemesKicker: "Ward Updates and Schemes",
       schemesTitle: "Schemes & developments",
       schemesSub: "Official civic schemes, new road works, and ward announcements.",
@@ -120,9 +188,19 @@
       deskKicker: "Ward Query Desk",
       deskTitle: "Ask a Query",
       deskSub: "Ask route, bus timing, or local service queries anytime. Official replies may take a minimum of 24 hours, or try Quick AI Answer for instant guidance.",
+      deskTabAsk: "Ask & AI",
+      deskTabHelplines: "Helplines",
+      deskTabFaq: "Ward FAQ",
       helplinesTitle: "1-Tap Ward Helplines",
+      helpline247: "24x7 Direct Call",
+      helpBescom: "BESCOM Power",
+      helpWater: "Water Supply",
+      helpPolice: "Police / SOS",
+      helpAmbulance: "Ambulance",
+      helpFire: "Fire Service",
       askFormTitle: "Ask a Query",
       qaQuestionLabel: "Your Query",
+      qaPh: "e.g., Which bus goes from Mandipete to KSRTC Bus Stand at 8 AM?",
       askAiBtn: "Get Quick AI Answer",
       aiAnswerLabel: "Quick AI Answer (verify with ward desk)",
       aiThinking: "Getting answer...",
@@ -142,6 +220,7 @@
       adminReply: "Admin Reply",
       waitingReply: "Waiting for Ward Admin response...",
       publicFaqTitle: "Ward Public FAQ",
+      sharedByAdmin: "Shared by Admin",
       wardFaqTag: "Ward FAQ",
       officialAnswer: "Official Answer",
       imAffected: "I'm Affected",
@@ -156,10 +235,15 @@
       chatWelcome: "Hi! Ask any question about your ward for a quick AI answer, or forward it directly to your Ward Admin.",
       chatSendToAdmin: "Send to Ward Admin",
       chatSentToAdmin: "Sent to Ward Admin",
-      chatAdminQueued: "Query submitted to Ward Admin. Official answer may take a minimum of 24 hours."
+      chatAdminQueued: "Query submitted to Ward Admin. Official answer may take a minimum of 24 hours.",
+      prevBtn: "← Prev",
+      nextBtn: "Next →",
+      pageOf: "Page"
     },
     kn: {
       brandSub: "ಸ್ಮಾರ್ಟ್ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳು",
+      authTabSignIn: "ಸೈನ್ ಇನ್",
+      authTabSignUp: "ಖಾತೆ ರಚಿಸಿ",
       loginTitle: "ನಿವಾಸಿ ಲಾಗಿನ್",
       loginSub: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ನೇರ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನೋಡಲು ನಿಮ್ಮ ನೋಂದಾಯಿತ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್‌ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ.",
       loginLabel: "Gmail ಅಥವಾ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
@@ -169,6 +253,45 @@
       loginErrEmpty: "ನಿಮ್ಮ Gmail ಅಥವಾ 10-ಅಂಕಿಯ ಸಂಖ್ಯೆ ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ನಮೂದಿಸಿ.",
       loginErrInvalid: "ತಪ್ಪಾದ ID ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       loginBtn: "ವಾರ್ಡ್ ಬೋರ್ಡ್‌ಗೆ ಮುಂದುವರಿಯಿರಿ",
+      signupTitle: "ಹೊಸ ನಿವಾಸಿ ಖಾತೆ ರಚಿಸಿ",
+      signupSub: "ನಿಮ್ಮ ವಿಶಿಷ್ಟ Gmail, ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಮತ್ತು ಅಧಿಕೃತ ವಾರ್ಡ್ ಪರಿಶೀಲನಾ ಕೋಡ್‌ನೊಂದಿಗೆ ಒಮ್ಮೆ ನೋಂದಾಯಿಸಿ.",
+      signupNameLabel: "ಪೂರ್ಣ ಹೆಸರು",
+      signupNamePh: "ನಿಮ್ಮ ಪೂರ್ಣ ಹೆಸರನ್ನು ನಮೂದಿಸಿ",
+      signupEmailLabel: "Gmail ವಿಳಾಸ",
+      signupEmailPh: "name@gmail.com",
+      signupPhoneLabel: "10-ಅಂಕಿಯ ಮೊಬೈಲ್",
+      signupPhonePh: "9876543210",
+      signupWardLabel: "ನಿಮ್ಮ ವಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ",
+      signupGpsBtn: "GPS ಮೂಲಕ ವಾರ್ಡ್ ದೃಢೀಕರಿಸಿ",
+      signupGpsChecking: "GPS ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...",
+      signupGpsMatched: "GPS ಹೊಂದಿಕೆಯಾಗಿದೆ",
+      signupGpsOtherWard: "GPS ಪ್ರಕಾರ ಹತ್ತಿರದ ವಾರ್ಡ್:",
+      signupGpsFailed: "GPS ಲಭ್ಯವಿಲ್ಲ; ವಾರ್ಡ್ ಕೋಡ್ ನಿಮ್ಮ ವಾರ್ಡ್ ದೃಢೀಕರಿಸುತ್ತದೆ.",
+      signupWardCodeLabel: "ಅಧಿಕೃತ ವಾರ್ಡ್ ಪರಿಶೀಲನಾ ಕೋಡ್",
+      signupWardCodePh: "ಉದಾ., CP-W1-MP",
+      signupWardCodeHint: "ವಾರ್ಡ್ ನಿವಾಸಿ ದೃಢೀಕರಣಕ್ಕಾಗಿ ವಾರ್ಡ್ ಕಚೇರಿ / ಅಡ್ಮಿನ್‌ನಿಂದ ಕೋಡ್ ಪಡೆಯಿರಿ.",
+      signupAddrLabel: "ಮನೆ ಸಂಖ್ಯೆ / ಬೀದಿ / ಗುರುತು (ಐಚ್ಛಿಕ)",
+      signupAddrPh: "ಉದಾ., #14, 2ನೇ ಕ್ರಾಸ್, ವಾಟರ್ ಟ್ಯಾಂಕ್ ಹತ್ತಿರ",
+      signupConfirmLabel: "ದೃಢೀಕರಿಸಿ",
+      signupConfirmPh: "ಪಾಸ್‌ವರ್ಡ್ ಮತ್ತೆ ನಮೂದಿಸಿ",
+      signupPassPh: "ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳು",
+      signupErrPassMismatch: "ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.",
+      signupBtn: "ಪರಿಶೀಲಿಸಿದ ಖಾತೆ ರಚಿಸಿ",
+      wardOpt_mandipete: "ವಾರ್ಡ್ 1 - ಮಂಡಿಪೇಟೆ",
+      wardOpt_sit_main_road: "ವಾರ್ಡ್ 2 - ಎಸ್‌ಐಟಿ ಮುಖ್ಯ ರಸ್ತೆ ಮತ್ತು ಬಡಾವಣೆ",
+      wardOpt_batawadi: "ವಾರ್ಡ್ 3 - ಬಟವಾಡಿ",
+      wardOpt_kyathsandra: "ವಾರ್ಡ್ 4 - ಕ್ಯಾತ್ಸಂದ್ರ / NH-48 ಕಾರಿಡಾರ್",
+      wardOpt_ss_puram: "ವಾರ್ಡ್ 5 - ಎಸ್.ಎಸ್. ಪುರಂ",
+      ward_mandipete: "ಮಂಡಿಪೇಟೆ",
+      ward_sit_main_road: "ಎಸ್‌ಐಟಿ ಮುಖ್ಯ ರಸ್ತೆ ಮತ್ತು ಬಡಾವಣೆ",
+      ward_batawadi: "ಬಟವಾಡಿ",
+      ward_kyathsandra: "ಕ್ಯಾತ್ಸಂದ್ರ / NH-48 ಕಾರಿಡಾರ್",
+      ward_ss_puram: "ಎಸ್.ಎಸ್. ಪುರಂ",
+      wardNum_1: "ವಾರ್ಡ್ 1",
+      wardNum_2: "ವಾರ್ಡ್ 2",
+      wardNum_3: "ವಾರ್ಡ್ 3",
+      wardNum_4: "ವಾರ್ಡ್ 4",
+      wardNum_5: "ವಾರ್ಡ್ 5",
       navHome: "ಮುಖಪುಟ",
       navReport: "ದೂರು ನೀಡಿ",
       navComplaints: "ನನ್ನ ದೂರುಗಳು",
@@ -177,7 +300,6 @@
       navDesk: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
       logout: "ಲಾಗ್ ಔಟ್",
       wardLabel: "ವಾರ್ಡ್",
-      wardDesk: "ವಾರ್ಡ್ ಡೆಸ್ಕ್",
       networkKicker: "ಕರ್ನಾಟಕ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆ ಜಾಲ",
       heroTitle: "ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ಪ್ರತಿ ಎಚ್ಚರಿಕೆ, ತಕ್ಷಣವೇ ನಿಮಗೆ.",
       heroSub: "ನೀರು, ವಿದ್ಯುತ್, ಸಾರಿಗೆ, ರಸ್ತೆ, ನೈರ್ಮಲ್ಯ, ಹವಾಮಾನ ಮತ್ತು ತುರ್ತು ಸೂಚನೆಗಳು ಅಧಿಕೃತ ಸ್ಥಳೀಯ ಅಧಿಕಾರಿಗಳಿಂದ.",
@@ -194,12 +316,22 @@
       complaintsKicker: "ನಿವಾಸಿ ದೂರುಗಳು",
       fileComplaintTitle: "ದೂರು ದಾಖಲಿಸಿ",
       fileComplaintSub: "ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ಲೈವ್ GPS ಫೋಟೋದೊಂದಿಗೆ ವರದಿ ಮಾಡಿ ಮತ್ತು ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
+      reportStep1Tab: "1. ಸಮಸ್ಯೆಯ ವಿವರ",
+      reportStep2Tab: "2. ಲೈವ್ ಫೋಟೋ ಮತ್ತು ಸಲ್ಲಿಕೆ",
+      nextLivePhotoBtn: "ಮುಂದೆ: ಲೈವ್ ಫೋಟೋ →",
+      backStepBtn: "← ಹಿಂದೆ",
       theProblem: "ಸಮಸ್ಯೆಯ ವಿವರ",
       complaintTitleLabel: "ದೂರಿನ ಶೀರ್ಷಿಕೆ",
+      ticketTitlePh: "ಉದಾ., ಮುಖ್ಯ ರಸ್ತೆಯಲ್ಲಿ ದೊಡ್ಡ ಗುಂಡಿ",
       complaintCatLabel: "ದೂರಿನ ವರ್ಗ",
+      catOpt_Road: "ರಸ್ತೆ / ಗುಂಡಿ",
+      catOpt_Garbage: "ಕಸ / ನೈರ್ಮಲ್ಯ",
+      catOpt_Transport: "ಬಸ್ / ಸಾರಿಗೆ",
       complaintDescLabel: "ದೂರಿನ ವಿವರಣೆ",
+      ticketDescPh: "ಸಮಸ್ಯೆ, ಯಾವಾಗ ಪ್ರಾರಂಭವಾಯಿತು ಮತ್ತು ಹತ್ತಿರದ ಗುರುತುಗಳನ್ನು ವಿವರಿಸಿ...",
       whereItIs: "ಸಮಸ್ಯೆಯ ಸ್ಥಳ",
       exactLocLabel: "ನಿಖರ ಸ್ಥಳ (ಐಚ್ಛಿಕ)",
+      ticketLocPh: "ಉದಾ., 4ನೇ ಕ್ರಾಸ್, ದೇವಸ್ಥಾನದ ಎದುರು",
       livePhotoLabel: "ಲೈವ್ ಫೋಟೋ ಪುರಾವೆ - ಕಡ್ಡಾಯ (ಗ್ಯಾಲರಿ ನಿಷ್ಕ್ರಿಯ)",
       cameraHint: "ಸ್ಥಳದಲ್ಲೇ ಲೈವ್ ಫೋಟೋ ತೆಗೆಯಿರಿ. ಗ್ಯಾಲರಿ ಅಪ್‌ಲೋಡ್ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.",
       takeLivePhoto: "ಲೈವ್ ಫೋಟೋ ತೆಗೆಯಿರಿ",
@@ -216,12 +348,26 @@
       videoDenied: "ಕ್ಯಾಮೆರಾ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ. ಕ್ಯಾಮೆರಾ ಪ್ರವೇಶಕ್ಕೆ ಅನುಮತಿ ನೀಡಿ.",
       submitComplaintBtn: "ದೂರು ಸಲ್ಲಿಸಿ",
       myComplaintsTitle: "ನನ್ನ ದೂರುಗಳು",
-      myComplaintsSub: "ಸ್ಥಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ, ಪರಿಹಾರವಾದಾಗ ಮೊದಲು ಮತ್ತು ನಂತರದ ಫೋಟೋಗಳನ್ನು ನೋಡಿ.",
+      myComplaintsSub: "ಸ್ಥಿತಿ, ಲೈವ್ ಪರಿಹಾರ ಕೌಂಟ್‌ಡೌನ್ ಮತ್ತು ಪರಿಹಾರವಾದಾಗ ಮೊದಲು ಮತ್ತು ನಂತರದ ಫೋಟೋಗಳನ್ನು ನೋಡಿ.",
+      trackTabBtn: "ID ಮೂಲಕ ಹುಡುಕಿ",
       trackLabel: "ದೂರು ID ಮೂಲಕ ಹುಡುಕಿ",
+      trackPh: "ಉದಾ., CP-482910-AB12",
       findBtn: "ಹುಡುಕಿ",
       trackNotFound: "ಈ ID ಯಿಂದ ಯಾವುದೇ ದೂರು ಸಿಗಲಿಲ್ಲ:",
       statusWord: "ಸ್ಥಿತಿ",
       submittedComplaintsTitle: "ಸಲ್ಲಿಸಿದ ದೂರುಗಳು",
+      etaPopupTitle: "ಪರಿಹಾರ ಸಮಯದ ಮಾಹಿತಿ",
+      etaPopupViewBtn: "ನನ್ನ ದೂರುಗಳನ್ನು ನೋಡಿ",
+      etaTargetWindow: "ಪರಿಹಾರದ ಗುರಿ ಅವಧಿ",
+      etaPromisedWindow: "ನಿಗದಿತ ಅವಧಿ",
+      etaLeftWord: "ಬಾಕಿ ಇದೆ",
+      etaOverdueBy: "ಅವಧಿ ಮೀರಿದೆ:",
+      dayWord: "ದಿನ",
+      daysWord: "ದಿನಗಳು",
+      hourWord: "ಗಂಟೆ",
+      hoursWord: "ಗಂಟೆಗಳು",
+      minWord: "ನಿಮಿಷ",
+      minsWord: "ನಿಮಿಷಗಳು",
       schemesKicker: "ವಾರ್ಡ್ ನವೀಕರಣಗಳು ಮತ್ತು ಯೋಜನೆಗಳು",
       schemesTitle: "ಯೋಜನೆಗಳು ಮತ್ತು ಅಭಿವೃದ್ಧಿ",
       schemesSub: "ನಿಮ್ಮ ವಾರ್ಡ್‌ಗಾಗಿ ಅಧಿಕೃತ ಯೋಜನೆಗಳು, ಹೊಸ ರಸ್ತೆ ಕಾಮಗಾರಿಗಳು ಮತ್ತು ಪ್ರಕಟಣೆಗಳು.",
@@ -270,9 +416,19 @@
       deskKicker: "ವಾರ್ಡ್ ಪ್ರಶ್ನೆ ಕೇಂದ್ರ",
       deskTitle: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
       deskSub: "ಬಸ್ ಮಾರ್ಗ, ಸಮಯ ಅಥವಾ ಸ್ಥಳೀಯ ಸೇವೆಗಳ ಬಗ್ಗೆ ಯಾವಾಗ ಬೇಕಾದರೂ ಕೇಳಿ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು, ಅಥವಾ ತ್ವರಿತ AI ಉತ್ತರ ಬಳಸಿ.",
+      deskTabAsk: "ಪ್ರಶ್ನೆ ಮತ್ತು AI",
+      deskTabHelplines: "ಸಹಾಯವಾಣಿಗಳು",
+      deskTabFaq: "ವಾರ್ಡ್ FAQ",
       helplinesTitle: "1-ಟ್ಯಾಪ್ ಸಹಾಯವಾಣಿಗಳು",
+      helpline247: "24x7 ನೇರ ಕರೆ",
+      helpBescom: "ಬೆಸ್ಕಾಂ ವಿದ್ಯುತ್",
+      helpWater: "ನೀರು ಸರಬರಾಜು",
+      helpPolice: "ಪೊಲೀಸ್ / SOS",
+      helpAmbulance: "ಆಂಬ್ಯುಲೆನ್ಸ್",
+      helpFire: "ಅಗ್ನಿಶಾಮಕ ಸೇವೆ",
       askFormTitle: "ಪ್ರಶ್ನೆ ಕೇಳಿ",
       qaQuestionLabel: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ",
+      qaPh: "ಉದಾ., ಬೆಳಿಗ್ಗೆ 8 ಗಂಟೆಗೆ ಮಂಡಿಪೇಟೆಯಿಂದ KSRTC ಬಸ್ ನಿಲ್ದಾಣಕ್ಕೆ ಯಾವ ಬಸ್ ಹೋಗುತ್ತದೆ?",
       askAiBtn: "ತ್ವರಿತ AI ಉತ್ತರ ಪಡೆಯಿರಿ",
       aiAnswerLabel: "ತ್ವರಿತ AI ಉತ್ತರ (ವಾರ್ಡ್ ಡೆಸ್ಕ್ ಮೂಲಕ ದೃಢೀಕರಿಸಿ)",
       aiThinking: "ಉತ್ತರ ಪಡೆಯಲಾಗುತ್ತಿದೆ...",
@@ -292,6 +448,7 @@
       adminReply: "ವಾರ್ಡ್ ಉತ್ತರ",
       waitingReply: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಯ ಉತ್ತರಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ...",
       publicFaqTitle: "ವಾರ್ಡ್ ಸಾರ್ವಜನಿಕ FAQ",
+      sharedByAdmin: "ಅಡ್ಮಿನ್ ಹಂಚಿಕೊಂಡಿದ್ದಾರೆ",
       wardFaqTag: "ವಾರ್ಡ್ FAQ",
       officialAnswer: "ಅಧಿಕೃತ ಉತ್ತರ",
       imAffected: "ನನಗೂ ಸಮಸ್ಯೆ ಇದೆ",
@@ -306,10 +463,15 @@
       chatWelcome: "ನಮಸ್ಕಾರ! ತ್ವರಿತ AI ಉತ್ತರಕ್ಕಾಗಿ ನಿಮ್ಮ ವಾರ್ಡ್ ಬಗ್ಗೆ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಅಥವಾ ನೇರವಾಗಿ ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ.",
       chatSendToAdmin: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಿ",
       chatSentToAdmin: "ವಾರ್ಡ್ ಅಧಿಕಾರಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ",
-      chatAdminQueued: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು."
+      chatAdminQueued: "ಪ್ರಶ್ನೆ ಸಲ್ಲಿಸಲಾಗಿದೆ. ಅಧಿಕೃತ ಉತ್ತರಕ್ಕೆ ಕನಿಷ್ಠ 24 ಗಂಟೆ ಬೇಕಾಗಬಹುದು.",
+      prevBtn: "← ಹಿಂದಿನ",
+      nextBtn: "ಮುಂದಿನ →",
+      pageOf: "ಪುಟ"
     },
     hi: {
       brandSub: "स्मार्ट कम्युनिटी अलर्ट",
+      authTabSignIn: "साइन इन",
+      authTabSignUp: "नया खाता बनाएं",
       loginTitle: "निवासी लॉगिन",
       loginSub: "अपने वार्ड के लाइव अलर्ट देखने के लिए पंजीकृत Gmail या 10-अंकीय मोबाइल नंबर और पासवर्ड से साइन इन करें।",
       loginLabel: "Gmail या मोबाइल नंबर",
@@ -319,6 +481,45 @@
       loginErrEmpty: "अपना Gmail या 10-अंकीय नंबर और पासवर्ड दर्ज करें।",
       loginErrInvalid: "गलत ID या पासवर्ड। कृपया फिर से कोशिश करें।",
       loginBtn: "वार्ड बोर्ड पर जाएं",
+      signupTitle: "नया निवासी खाता बनाएं",
+      signupSub: "अपने यूनिक Gmail, मोबाइल नंबर और आधिकारिक वार्ड सत्यापन कोड के साथ एक बार पंजीकरण करें।",
+      signupNameLabel: "पूरा नाम",
+      signupNamePh: "अपना पूरा नाम दर्ज करें",
+      signupEmailLabel: "Gmail पता",
+      signupEmailPh: "name@gmail.com",
+      signupPhoneLabel: "10-अंकीय मोबाइल",
+      signupPhonePh: "9876543210",
+      signupWardLabel: "अपना वार्ड चुनें",
+      signupGpsBtn: "GPS से वार्ड सत्यापित करें",
+      signupGpsChecking: "GPS जांचा जा रहा है...",
+      signupGpsMatched: "GPS सत्यापित",
+      signupGpsOtherWard: "GPS के अनुसार नज़दीकी वार्ड:",
+      signupGpsFailed: "GPS उपलब्ध नहीं; वार्ड कोड आपके वार्ड की पुष्टि करेगा।",
+      signupWardCodeLabel: "आधिकारिक वार्ड सत्यापन कोड",
+      signupWardCodePh: "उदा., CP-W1-MP",
+      signupWardCodeHint: "वार्ड निवासी पुष्टि के लिए अपने वार्ड कार्यालय / एडमिन से कोड प्राप्त करें।",
+      signupAddrLabel: "मकान नंबर / गली / लैंडमार्क (वैकल्पिक)",
+      signupAddrPh: "उदा., #14, दूसरा क्रॉस, पानी की टंकी के पास",
+      signupConfirmLabel: "पुष्टि करें",
+      signupConfirmPh: "पासवर्ड दोबारा लिखें",
+      signupPassPh: "कम से कम 6 अक्षर",
+      signupErrPassMismatch: "पासवर्ड मेल नहीं खा रहे हैं।",
+      signupBtn: "सत्यापित खाता बनाएं",
+      wardOpt_mandipete: "वार्ड 1 - मंडीपेटे",
+      wardOpt_sit_main_road: "वार्ड 2 - एसआईटी मेन रोड और एक्सटेंशन",
+      wardOpt_batawadi: "वार्ड 3 - बटावाड़ी",
+      wardOpt_kyathsandra: "वार्ड 4 - क्याथसांद्रा / NH-48 कॉरिडोर",
+      wardOpt_ss_puram: "वार्ड 5 - एस.एस. पुरम",
+      ward_mandipete: "मंडीपेटे",
+      ward_sit_main_road: "एसआईटी मेन रोड और एक्सटेंशन",
+      ward_batawadi: "बटावाड़ी",
+      ward_kyathsandra: "क्याथसांद्रा / NH-48 कॉरिडोर",
+      ward_ss_puram: "एस.एस. पुरम",
+      wardNum_1: "वार्ड 1",
+      wardNum_2: "वार्ड 2",
+      wardNum_3: "वार्ड 3",
+      wardNum_4: "वार्ड 4",
+      wardNum_5: "वार्ड 5",
       navHome: "होम",
       navReport: "शिकायत",
       navComplaints: "मेरी शिकायतें",
@@ -327,7 +528,6 @@
       navDesk: "पूछताछ",
       logout: "लॉग आउट",
       wardLabel: "वार्ड",
-      wardDesk: "वार्ड डेस्क",
       networkKicker: "कर्नाटक कम्युनिटी अलर्ट नेटवर्क",
       heroTitle: "आपके वार्ड का हर अलर्ट, सही समय पर।",
       heroSub: "पानी, बिजली, बस, सड़क, सफाई, मौसम और आपातकालीन सूचनाएं सीधे स्थानीय अधिकारियों से।",
@@ -344,12 +544,22 @@
       complaintsKicker: "निवासी शिकायतें",
       fileComplaintTitle: "शिकायत दर्ज करें",
       fileComplaintSub: "लाइव GPS फोटो के साथ स्थानीय समस्या की रिपोर्ट करें और स्थिति ट्रैक करें।",
+      reportStep1Tab: "1. समस्या का विवरण",
+      reportStep2Tab: "2. लाइव फोटो और सबमिट",
+      nextLivePhotoBtn: "आगे: लाइव फोटो →",
+      backStepBtn: "← पीछे",
       theProblem: "समस्या का विवरण",
       complaintTitleLabel: "शिकायत का शीर्षक",
+      ticketTitlePh: "उदा., मुख्य सड़क पर बड़ा गड्ढा",
       complaintCatLabel: "शिकायत की श्रेणी",
+      catOpt_Road: "सड़क / गड्ढा",
+      catOpt_Garbage: "कचरा / स्वच्छता",
+      catOpt_Transport: "बस / परिवहन",
       complaintDescLabel: "शिकायत का विवरण",
+      ticketDescPh: "समस्या, कब से शुरू हुई और नज़दीकी लैंडमार्क बताएं...",
       whereItIs: "स्थान",
       exactLocLabel: "सटीक स्थान (वैकल्पिक)",
+      ticketLocPh: "उदा., चौथा क्रॉस, मंदिर के सामने",
       livePhotoLabel: "लाइव फोटो प्रमाण - अनिवार्य (गैलरी बंद)",
       cameraHint: "मौके पर लाइव फोटो लें। सत्यापन के लिए गैलरी अपलोड बंद है।",
       takeLivePhoto: "लाइव फोटो लें",
@@ -366,12 +576,26 @@
       videoDenied: "कैमरा अनुमति अस्वीकार। कैमरा एक्सेस की अनुमति दें।",
       submitComplaintBtn: "शिकायत सबमिट करें",
       myComplaintsTitle: "मेरी शिकायतें",
-      myComplaintsSub: "स्थिति ट्रैक करें, समाधान के बाद पहले और बाद की फोटो देखें, या शिकायत हटाएं।",
+      myComplaintsSub: "स्थिति, लाइव समाधान काउंटडाउन और समाधान के बाद पहले और बाद की फोटो देखें।",
+      trackTabBtn: "ID से खोजें",
       trackLabel: "ID से शिकायत ट्रैक करें",
+      trackPh: "उदा., CP-482910-AB12",
       findBtn: "खोजें",
       trackNotFound: "इस ID से कोई शिकायत नहीं मिली:",
       statusWord: "स्थिति",
       submittedComplaintsTitle: "दर्ज शिकायतें",
+      etaPopupTitle: "समाधान समय अपडेट",
+      etaPopupViewBtn: "मेरी शिकायतें देखें",
+      etaTargetWindow: "लक्ष्य समाधान अवधि",
+      etaPromisedWindow: "निर्धारित अवधि",
+      etaLeftWord: "बाकी",
+      etaOverdueBy: "समय सीमा समाप्त:",
+      dayWord: "दिन",
+      daysWord: "दिन",
+      hourWord: "घंटा",
+      hoursWord: "घंटे",
+      minWord: "मिनट",
+      minsWord: "मिनट",
       schemesKicker: "वार्ड अपडेट और योजनाएं",
       schemesTitle: "योजनाएं और विकास कार्य",
       schemesSub: "आपके वार्ड के लिए आधिकारिक योजनाएं, नई सड़क और स्थानीय घोषणाएं।",
@@ -420,9 +644,19 @@
       deskKicker: "वार्ड क्वेरी डेस्क",
       deskTitle: "प्रश्न पूछें",
       deskSub: "बस रूट, समय या स्थानीय सेवाओं के बारे में कभी भी पूछें। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं, या तुरंत सहायता के लिए त्वरित AI उत्तर आज़माएं।",
+      deskTabAsk: "पूछें और AI",
+      deskTabHelplines: "हेल्पलाइन",
+      deskTabFaq: "वार्ड FAQ",
       helplinesTitle: "1-टैप वार्ड हेल्पलाइन",
+      helpline247: "24x7 सीधी कॉल",
+      helpBescom: "बेस्कॉम बिजली",
+      helpWater: "पानी की आपूर्ति",
+      helpPolice: "पुलिस / SOS",
+      helpAmbulance: "एम्बुलेंस",
+      helpFire: "अग्निशमन सेवा",
       askFormTitle: "प्रश्न पूछें",
       qaQuestionLabel: "आपका प्रश्न",
+      qaPh: "उदा., सुबह 8 बजे मंडीपेटे से KSRTC बस स्टैंड के लिए कौन सी बस जाती है?",
       askAiBtn: "त्वरित AI उत्तर पाएं",
       aiAnswerLabel: "त्वरित AI उत्तर (वार्ड डेस्क से पुष्टि करें)",
       aiThinking: "उत्तर लाया जा रहा है...",
@@ -442,6 +676,7 @@
       adminReply: "वार्ड का उत्तर",
       waitingReply: "वार्ड एडमिन के उत्तर की प्रतीक्षा...",
       publicFaqTitle: "वार्ड पब्लिक FAQ",
+      sharedByAdmin: "एडमिन द्वारा साझा",
       wardFaqTag: "वार्ड FAQ",
       officialAnswer: "आधिकारिक उत्तर",
       imAffected: "मैं भी प्रभावित हूँ",
@@ -456,7 +691,10 @@
       chatWelcome: "नमस्ते! तुरंत AI उत्तर के लिए अपने वार्ड के बारे में कोई भी प्रश्न पूछें, या सीधे वार्ड एडमिन को भेजें।",
       chatSendToAdmin: "वार्ड एडमिन को भेजें",
       chatSentToAdmin: "वार्ड एडमिन को भेजा गया",
-      chatAdminQueued: "प्रश्न सबमिट हो गया। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं।"
+      chatAdminQueued: "प्रश्न सबमिट हो गया। आधिकारिक उत्तर में कम से कम 24 घंटे लग सकते हैं।",
+      prevBtn: "← पिछला",
+      nextBtn: "अगला →",
+      pageOf: "पृष्ठ"
     }
   };
 
@@ -467,7 +705,22 @@
     return (TRANSLATIONS[currentLang] && TRANSLATIONS[currentLang][key]) || TRANSLATIONS.en[key] || key;
   }
 
-  // Dynamic labels fall back to the stored value when no translation exists
+  function wardDisplayName(areaOrId) {
+    const id = typeof areaOrId === "string" ? areaOrId : areaOrId && areaOrId.id;
+    if (!id) return "";
+    const key = "ward_" + id;
+    const tr = t(key);
+    if (tr !== key) return tr;
+    return typeof areaOrId === "object" && areaOrId.name ? areaOrId.name : DB.getAreaName(id);
+  }
+
+  function wardFullDisplay(area) {
+    if (!area) return "";
+    const m = /^Ward\s*(\d+)/i.exec(String(area.ward || ""));
+    const wNum = m ? t("wardNum_" + m[1]) : String(area.ward || "");
+    return `${wNum} - ${wardDisplayName(area)}`;
+  }
+
   function catLabel(cat) {
     const key = "cat_" + cat;
     const label = t(key);
@@ -486,8 +739,97 @@
     return label === key ? String(status || "") : label;
   }
 
-  function fmtTime(iso) {
-    return DB.formatTime(iso, currentLang);
+  function fmtTime(iso) { return DB.formatTime(iso, currentLang); }
+
+  function formatCountdownText(info) {
+    if (!info) return "";
+    const parts = [];
+    if (info.days > 0) parts.push(`${info.days} ${info.days === 1 ? t("dayWord") : t("daysWord")}`);
+    if (info.hours > 0) parts.push(`${info.hours} ${info.hours === 1 ? t("hourWord") : t("hoursWord")}`);
+    if (info.days === 0 && info.minutes > 0) parts.push(`${info.minutes} ${info.minutes === 1 ? t("minWord") : t("minsWord")}`);
+    const span = parts.join(" ") || `1 ${t("minWord")}`;
+    return info.isOverdue ? `${t("etaOverdueBy")} ${span}` : `${span} ${t("etaLeftWord")}`;
+  }
+
+  // ---- Dynamic Content Translation Cache (/api/translate) ----
+  let dynCache = { kn: {}, hi: {} };
+  try {
+    const saved = JSON.parse(localStorage.getItem(DYN_CACHE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      dynCache.kn = saved.kn && typeof saved.kn === "object" ? saved.kn : {};
+      dynCache.hi = saved.hi && typeof saved.hi === "object" ? saved.hi : {};
+    }
+  } catch (e) {}
+
+  const pendingDynTexts = { kn: new Set(), hi: new Set() };
+  let dynBatchTimer = null;
+
+  function saveDynCache() {
+    try {
+      ["kn", "hi"].forEach((lang) => {
+        const keys = Object.keys(dynCache[lang]);
+        if (keys.length > 250) {
+          keys.slice(0, keys.length - 250).forEach((k) => delete dynCache[lang][k]);
+        }
+      });
+      localStorage.setItem(DYN_CACHE_KEY, JSON.stringify(dynCache));
+    } catch (e) {}
+  }
+
+  function trDyn(text) {
+    const raw = String(text || "").trim();
+    if (!raw || currentLang === "en") return raw;
+    const bucket = dynCache[currentLang];
+    return (bucket && bucket[raw]) || raw;
+  }
+
+  function queueDynamicTexts(texts) {
+    if (currentLang === "en" || !Array.isArray(texts)) return;
+    const lang = currentLang;
+    let added = false;
+    texts.forEach((item) => {
+      const s = String(item || "").trim();
+      if (!s || s.length < 2) return;
+      if (dynCache[lang] && dynCache[lang][s]) return;
+      if (!pendingDynTexts[lang].has(s)) {
+        pendingDynTexts[lang].add(s);
+        added = true;
+      }
+    });
+    if (added && !dynBatchTimer) {
+      dynBatchTimer = setTimeout(flushDynamicTranslations, 250);
+    }
+  }
+
+  async function flushDynamicTranslations() {
+    dynBatchTimer = null;
+    for (const lang of ["kn", "hi"]) {
+      const batch = Array.from(pendingDynTexts[lang]).slice(0, 20);
+      if (!batch.length) continue;
+      batch.forEach((s) => pendingDynTexts[lang].delete(s));
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ targetLang: lang, texts: batch })
+        });
+        const data = await res.json().catch(() => null);
+        if (res.ok && data && Array.isArray(data.translations)) {
+          let changed = false;
+          batch.forEach((orig, idx) => {
+            const tr = typeof data.translations[idx] === "string" ? data.translations[idx].trim() : "";
+            if (tr && tr !== orig) {
+              dynCache[lang][orig] = tr;
+              changed = true;
+            }
+          });
+          if (changed) {
+            saveDynCache();
+            if (currentLang === lang && session) renderAll(true);
+          }
+        }
+      } catch (e) {}
+    }
   }
 
   const ICONS = {
@@ -502,20 +844,10 @@
     DEFAULT: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     CHECK: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
     PIN: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
-    PHONE: '<svg class="icon icon-sm" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     TRASH: '<svg class="icon icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'
   };
 
-  const CATEGORIES = [
-    "ALL",
-    "Water Supply",
-    "Electricity",
-    "Transportation",
-    "Road Closure",
-    "Garbage Collection",
-    "Weather",
-    "Emergency"
-  ];
+  const CATEGORIES = ["ALL", "Water Supply", "Electricity", "Transportation", "Road Closure", "Garbage Collection", "Weather", "Emergency"];
 
   const authScreen = document.getElementById("residentAuthScreen");
   const appEl = document.getElementById("residentApp");
@@ -524,7 +856,73 @@
   const identifierInput = document.getElementById("residentIdentifier");
   const passwordInput = document.getElementById("residentPassword");
 
-  // Drop a session left over from before the ward list changed
+  const signupForm = document.getElementById("residentSignupForm");
+  const signupError = document.getElementById("residentSignupError");
+  const signupGpsBtn = document.getElementById("signupGpsBtn");
+  const signupGpsStatus = document.getElementById("signupGpsStatus");
+  let signupGpsVerified = false;
+
+  // Segmented Tabs Wiring
+  function wireSegTabs(attrName, panelMap) {
+    document.querySelectorAll(`[${attrName}]`).forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute(attrName);
+        document.querySelectorAll(`[${attrName}]`).forEach((b) => b.classList.toggle("active", b === btn));
+        Object.keys(panelMap).forEach((key) => {
+          const panel = document.getElementById(panelMap[key]);
+          if (panel) panel.classList.toggle("active", key === val);
+        });
+      });
+    });
+  }
+
+  wireSegTabs("data-auth-tab", { signin: "authSignInPanel", signup: "authSignUpPanel" });
+  wireSegTabs("data-comp-tab", { list: "compListPanel", track: "compTrackPanel" });
+  wireSegTabs("data-desk-tab", { ask: "deskAskPanel", helplines: "deskHelpPanel", mine: "deskMinePanel", faq: "deskFaqPanel" });
+
+  function setReportStep(step) {
+    document.querySelectorAll("[data-report-step]").forEach((b) => b.classList.toggle("active", b.getAttribute("data-report-step") === String(step)));
+    document.getElementById("reportStep1").classList.toggle("active", String(step) === "1");
+    document.getElementById("reportStep2").classList.toggle("active", String(step) === "2");
+  }
+  document.querySelectorAll("[data-report-step]").forEach((b) => b.addEventListener("click", () => setReportStep(b.getAttribute("data-report-step"))));
+  document.getElementById("reportNextStepBtn").addEventListener("click", () => {
+    const titleEl = document.getElementById("ticketTitle");
+    const descEl = document.getElementById("ticketDescription");
+    if (!titleEl.value.trim()) { titleEl.focus(); return; }
+    if (!descEl.value.trim()) { descEl.focus(); return; }
+    setReportStep(2);
+  });
+  document.getElementById("reportPrevStepBtn").addEventListener("click", () => setReportStep(1));
+
+  // GPS Verification on Signup
+  if (signupGpsBtn) {
+    signupGpsBtn.addEventListener("click", () => {
+      signupGpsStatus.textContent = t("signupGpsChecking");
+      if (!navigator.geolocation) {
+        signupGpsStatus.textContent = t("signupGpsFailed");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const nearest = DB.detectNearestWard(pos.coords.latitude, pos.coords.longitude);
+          if (nearest && nearest.area) {
+            const wardSelect = document.getElementById("signupWard");
+            if (wardSelect && nearest.distanceKm <= 6) {
+              wardSelect.value = nearest.area.id;
+              signupGpsVerified = true;
+              signupGpsStatus.textContent = `${t("signupGpsMatched")}: ${wardDisplayName(nearest.area)} (${nearest.distanceKm} km)`;
+            } else {
+              signupGpsStatus.textContent = `${t("signupGpsOtherWard")} ${wardDisplayName(nearest.area)}`;
+            }
+          }
+        },
+        () => { signupGpsStatus.textContent = t("signupGpsFailed"); },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    });
+  }
+
   let session = DB.getSession();
   if (session && (session.role !== "resident" || !DB.getArea(session.areaId))) {
     DB.clearSession();
@@ -539,6 +937,10 @@
   let activeRecording = null;
   let lastSmsCount = 0;
   let lastRenderedDb = null;
+  let lastCountdownTick = 0;
+
+  // Mobile card deck page state
+  const deckPages = { alerts: 0, tickets: 0, schemes: 0, sms: 0, myQ: 0, faq: 0 };
 
   const wardNameLabel = document.getElementById("wardNameLabel");
   const cameraPreview = document.getElementById("cameraPreview");
@@ -560,18 +962,13 @@
     ticketMsg.className = "msg-box msg-error show";
     ticketMsg.textContent = message;
   }
+  function setVideoStatus(text) { videoStatus.textContent = text || ""; }
 
-  function setVideoStatus(text) {
-    videoStatus.textContent = text || "";
-  }
-
-  // ---- Live video (MediaRecorder, 854x480 cap, ~250 kbps, stops at 6 seconds) ----
-
+  // ---- Live 6-second video ----
   function pickVideoMime() {
     if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
     return ["video/webm;codecs=vp8", "video/webm", "video/mp4"].find((m) => MediaRecorder.isTypeSupported(m)) || "";
   }
-
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -580,13 +977,10 @@
       reader.readAsDataURL(blob);
     });
   }
-
-  // Strips codec parameters so the stored value matches the server's WebM/MP4 check
   function normalizeVideoDataUrl(dataUrl) {
     const m = /^data:(video\/(?:webm|mp4))[^,]*;base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
     return m ? `data:${m[1]};base64,${m[2]}` : "";
   }
-
   function resetVideo() {
     capturedVideoData = null;
     videoPreviewEl.removeAttribute("src");
@@ -595,7 +989,6 @@
     removeVideoBtn.classList.add("hidden");
     setVideoStatus("");
   }
-
   function stopLiveRecording(discard) {
     const rec = activeRecording;
     if (!rec) return;
@@ -603,11 +996,7 @@
     clearTimeout(rec.timer);
     if (rec.recorder.state !== "inactive") rec.recorder.stop();
   }
-
-  function failVideo(message) {
-    setVideoStatus("");
-    showTicketError(message);
-  }
+  function failVideo(message) { setVideoStatus(""); showTicketError(message); }
 
   async function finishLiveRecording(rec, mimeType) {
     if (activeRecording === rec) activeRecording = null;
@@ -615,15 +1004,11 @@
     cameraPreview.srcObject = null;
     cameraPreview.classList.add("hidden");
     recordVideoBtn.disabled = false;
-    if (rec.discard) {
-      setVideoStatus("");
-      return;
-    }
+    if (rec.discard) { setVideoStatus(""); return; }
 
     const blob = new Blob(rec.chunks, { type: rec.recorder.mimeType || mimeType || "video/webm" });
     if (!blob.size) return failVideo(t("videoUnsupported"));
     if (blob.size > MAX_VIDEO_BYTES) return failVideo(t("videoTooLarge"));
-
     const dataUrl = normalizeVideoDataUrl(await blobToDataUrl(blob));
     if (!dataUrl) return failVideo(t("videoUnsupported"));
 
@@ -636,48 +1021,27 @@
 
   async function recordLiveVideo() {
     ticketMsg.classList.remove("show");
-    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      return failVideo(t("videoUnsupported"));
-    }
+    if (!window.MediaRecorder || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return failVideo(t("videoUnsupported"));
     if (activeRecording) return;
-
     stopCamera();
     resetVideo();
-
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: "environment",
-          width: { ideal: 854, max: 854 },
-          height: { ideal: 480, max: 480 },
-          frameRate: { ideal: 15, max: 15 }
-        },
+        video: { facingMode: "environment", width: { ideal: 854, max: 854 }, height: { ideal: 480, max: 480 }, frameRate: { ideal: 15, max: 15 } },
         audio: false
       });
-    } catch (err) {
-      return failVideo(t("videoDenied"));
-    }
-
+    } catch (err) { return failVideo(t("videoDenied")); }
     const mimeType = pickVideoMime();
     const options = { videoBitsPerSecond: VIDEO_BITRATE };
     if (mimeType) options.mimeType = mimeType;
-
     let recorder;
-    try {
-      recorder = new MediaRecorder(stream, options);
-    } catch (err) {
-      stream.getTracks().forEach((tr) => tr.stop());
-      return failVideo(t("videoUnsupported"));
-    }
-
+    try { recorder = new MediaRecorder(stream, options); }
+    catch (err) { stream.getTracks().forEach((tr) => tr.stop()); return failVideo(t("videoUnsupported")); }
     const rec = { recorder, stream, timer: null, discard: false, chunks: [] };
     activeRecording = rec;
-    recorder.addEventListener("dataavailable", (e) => {
-      if (e.data && e.data.size) rec.chunks.push(e.data);
-    });
+    recorder.addEventListener("dataavailable", (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); });
     recorder.addEventListener("stop", () => finishLiveRecording(rec, mimeType));
-
     recordVideoBtn.disabled = true;
     cameraPreview.srcObject = stream;
     cameraPreview.classList.remove("hidden");
@@ -686,8 +1050,7 @@
     rec.timer = setTimeout(() => stopLiveRecording(false), VIDEO_MAX_MS);
   }
 
-  // ---- Language ----
-
+  // ---- Language Application ----
   function applyLanguage() {
     document.documentElement.lang = currentLang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -702,7 +1065,7 @@
     if (session) {
       updateHeader();
       renderCategories();
-      renderAll();
+      renderAll(true);
     }
   }
 
@@ -716,87 +1079,179 @@
 
   function stopCamera() {
     stopLiveRecording(true);
-    if (mediaStream) {
-      mediaStream.getTracks().forEach((tr) => tr.stop());
-      mediaStream = null;
-    }
+    if (mediaStream) { mediaStream.getTracks().forEach((tr) => tr.stop()); mediaStream = null; }
     cameraPreview.srcObject = null;
     cameraPreview.classList.add("hidden");
   }
 
-  function catIcon(cat) {
-    return ICONS[cat] || ICONS.DEFAULT;
-  }
+  function catIcon(cat) { return ICONS[cat] || ICONS.DEFAULT; }
 
   function priorityPill(priority, status) {
-    if (status === "resolved") {
-      return `<span class="pill pill-resolved">${ICONS.CHECK} ${DB.escapeHTML(t("resolved"))}</span>`;
-    }
+    if (status === "resolved") return `<span class="pill pill-resolved">${ICONS.CHECK} ${DB.escapeHTML(t("resolved"))}</span>`;
     const p = String(priority || "HIGH").toUpperCase();
     const cls = p === "CRITICAL" ? "pill-critical" : p === "MEDIUM" ? "pill-medium" : "pill-high";
     return `<span class="pill ${cls}"><span class="pill-dot"></span>${DB.escapeHTML(sevLabel(p))}</span>`;
   }
 
-  function showAuth() {
-    authScreen.classList.remove("hidden");
-    appEl.classList.add("hidden");
-    applyLanguage();
-  }
+  function showAuth() { authScreen.classList.remove("hidden"); appEl.classList.add("hidden"); applyLanguage(); }
 
   function showApp() {
     authScreen.classList.add("hidden");
     appEl.classList.remove("hidden");
-
     const params = new URLSearchParams(window.location.search);
     if (params.get("blocked") === "1") {
       DB.showToast("Access Denied: Residents cannot access the Admin Console.", "error");
       window.history.replaceState({}, "", "index.html");
     }
-
     applyLanguage();
     restoreFabPosition();
   }
 
-  // Ward is locked to the logged-in account: ward name only (no switching, no ward desk phone shown)
   function updateHeader() {
     if (!session) return;
     const area = DB.getArea(session.areaId);
     const isWardAccount = String(session.id || "").startsWith("ward_");
     const headerSub = area
-      ? (isWardAccount ? `${area.ward} - ${area.name}` : `${session.name} - ${area.name}`)
-      : `${session.name} - ${DB.getAreaName(session.areaId)}`;
+      ? (isWardAccount ? wardFullDisplay(area) : `${session.name} - ${wardDisplayName(area)}`)
+      : `${session.name} - ${wardDisplayName(session.areaId)}`;
     document.getElementById("residentHeaderSub").textContent = headerSub;
-    if (area && wardNameLabel) {
-      wardNameLabel.textContent = `${area.ward} - ${area.name}`;
-    }
+    if (area && wardNameLabel) wardNameLabel.textContent = wardFullDisplay(area);
   }
 
   function renderCategories() {
-    document.getElementById("categoryGrid").innerHTML = CATEGORIES.map(
-      (key) => `
+    document.getElementById("categoryGrid").innerHTML = CATEGORIES.map((key) => `
       <button type="button" class="cat-chip ${selectedCategory === key ? "active" : ""}" data-cat="${DB.escapeHTML(key)}">
-        ${catIcon(key)}
-        <span>${DB.escapeHTML(t("cat_" + key))}</span>
+        ${catIcon(key)}<span>${DB.escapeHTML(t("cat_" + key))}</span>
       </button>
-    `
-    ).join("");
+    `).join("");
   }
 
-  function renderAll() {
+  // Mobile Deck Pager Helper (Preserves full card size without vertical scrolling)
+  function renderPagedDeck(deckKey, itemsHtml, listEl, pagerEl, emptyHtml) {
+    if (!listEl) return;
+    if (!itemsHtml.length) {
+      listEl.innerHTML = emptyHtml;
+      if (pagerEl) pagerEl.classList.add("hidden");
+      return;
+    }
+    const isMobile = window.innerWidth < 880;
+    if (!isMobile || itemsHtml.length <= MOBILE_PAGE_SIZE) {
+      listEl.innerHTML = itemsHtml.join("");
+      if (pagerEl) pagerEl.classList.add("hidden");
+      return;
+    }
+    const totalPages = Math.ceil(itemsHtml.length / MOBILE_PAGE_SIZE);
+    if (deckPages[deckKey] >= totalPages) deckPages[deckKey] = totalPages - 1;
+    if (deckPages[deckKey] < 0) deckPages[deckKey] = 0;
+    const page = deckPages[deckKey];
+    const slice = itemsHtml.slice(page * MOBILE_PAGE_SIZE, (page + 1) * MOBILE_PAGE_SIZE);
+    listEl.innerHTML = slice.join("");
+
+    if (pagerEl) {
+      pagerEl.classList.remove("hidden");
+      pagerEl.innerHTML = `
+        <span class="deck-pager-info">${DB.escapeHTML(t("pageOf"))} ${page + 1} / ${totalPages} (${itemsHtml.length})</span>
+        <div class="deck-pager-btns">
+          <button type="button" class="btn btn-outline btn-sm deck-nav-btn" data-deck="${deckKey}" data-dir="-1" ${page === 0 ? "disabled" : ""}>${DB.escapeHTML(t("prevBtn"))}</button>
+          <button type="button" class="btn btn-outline btn-sm deck-nav-btn" data-deck="${deckKey}" data-dir="1" ${page >= totalPages - 1 ? "disabled" : ""}>${DB.escapeHTML(t("nextBtn"))}</button>
+        </div>
+      `;
+    }
+  }
+
+  document.addEventListener("click", (e) => {
+    const navBtn = e.target.closest(".deck-nav-btn");
+    if (!navBtn) return;
+    const key = navBtn.dataset.deck;
+    const dir = Number(navBtn.dataset.dir) || 0;
+    if (Object.prototype.hasOwnProperty.call(deckPages, key)) {
+      deckPages[key] = Math.max(0, (deckPages[key] || 0) + dir);
+      renderAll(true);
+    }
+  });
+
+  // Resident Resolution ETA Popup Notification
+  const residentEtaModal = document.getElementById("residentEtaModal");
+  const resEtaModalSub = document.getElementById("resEtaModalSub");
+  const resEtaModalBody = document.getElementById("resEtaModalBody");
+
+  function closeResidentEtaModal() { if (residentEtaModal) residentEtaModal.classList.add("hidden"); }
+  document.getElementById("resEtaCloseBtn").addEventListener("click", closeResidentEtaModal);
+  document.getElementById("resEtaXBtn").addEventListener("click", closeResidentEtaModal);
+  document.getElementById("resEtaViewBtn").addEventListener("click", () => {
+    closeResidentEtaModal();
+    switchView("complaintsView");
+  });
+
+  function checkResidentEtaUpdates(myTickets) {
+    let seen = {};
+    try { seen = JSON.parse(localStorage.getItem(SEEN_ETA_KEY) || "{}") || {}; } catch (e) {}
+
+    for (const tk of myTickets) {
+      if (!tk.resolutionUpdatedAt || !tk.resolutionDeadlineAt || tk.status === "Resolved") continue;
+      if (seen[tk.id] === tk.resolutionUpdatedAt) continue;
+
+      seen[tk.id] = tk.resolutionUpdatedAt;
+      try { localStorage.setItem(SEEN_ETA_KEY, JSON.stringify(seen)); } catch (e) {}
+
+      const info = DB.getTicketDeadlineInfo(tk);
+      if (!info) continue;
+      resEtaModalSub.textContent = `${tk.trackingCode || tk.id} · ${tk.title || tk.category}`;
+      resEtaModalBody.innerHTML = `
+        <div class="eta-banner ${info.isNearDeadline ? "near-deadline" : ""}">
+          <div class="eta-banner-top">
+            <span class="eta-banner-label">${DB.escapeHTML(t("etaTargetWindow"))}</span>
+            <span class="eta-banner-countdown">${DB.escapeHTML(formatCountdownText(info))}</span>
+          </div>
+          <div class="eta-banner-msg" style="margin-top:4px; color:var(--ink); font-weight:600;">${DB.escapeHTML(trDyn(tk.resolutionMessage))}</div>
+          <div style="font-size:11.5px; color:var(--muted); margin-top:4px;">${DB.escapeHTML(t("etaPromisedWindow"))}: ${DB.escapeHTML(tk.resolutionPeriodLabel)} (${DB.escapeHTML(fmtTime(info.deadlineAt))})</div>
+        </div>
+      `;
+      residentEtaModal.classList.remove("hidden");
+      break;
+    }
+  }
+
+  function renderAll(force) {
     if (!session) return;
-    lastRenderedDb = localStorage.getItem(DB.DB_KEY);
+    const rawDb = localStorage.getItem(DB.DB_KEY);
+    const now = Date.now();
+    if (!force && rawDb === lastRenderedDb && now - lastCountdownTick < 15000) return;
+
+    lastRenderedDb = rawDb;
+    lastCountdownTick = now;
+
     const db = DB.loadDB();
-    const areaName = DB.getAreaName(session.areaId);
+    const areaName = wardDisplayName(session.areaId);
 
     const areaAlerts = db.alerts.filter((a) => a.areaId === session.areaId);
     const activeAlerts = areaAlerts.filter((a) => a.status === "active");
-    const filteredAlerts =
-      selectedCategory === "ALL"
-        ? areaAlerts
-        : areaAlerts.filter((a) => a.category.toLowerCase() === selectedCategory.toLowerCase());
+    const filteredAlerts = selectedCategory === "ALL"
+      ? areaAlerts
+      : areaAlerts.filter((a) => a.category.toLowerCase() === selectedCategory.toLowerCase());
 
-    document.getElementById("alertCountPill").textContent =
-      `${activeAlerts.length} ${t("liveWord")} / ${areaAlerts.length} ${t("totalWord")}`;
+    const areaSchemes = db.schemes.filter((s) => s.areaId === session.areaId);
+    const mine = db.tickets.filter((tk) => tk.residentId === session.id);
+    const mySms = db.smsLogs.filter((m) => m.areaId === session.areaId && (!m.recipientId || m.recipientId === session.id) && !m.deletedByResident);
+    const allQ = Array.isArray(db.questions) ? db.questions : [];
+    const myQ = allQ.filter((q) => q.residentId === session.id);
+    const wardFaq = allQ.filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer);
+
+    // Queue admin-typed dynamic texts for live Kannada/Hindi translation
+    if (currentLang !== "en") {
+      const toTranslate = [];
+      areaAlerts.slice(0, 8).forEach((a) => { toTranslate.push(a.title, a.description); });
+      areaSchemes.slice(0, 8).forEach((s) => { toTranslate.push(s.title, s.department, s.details); });
+      mine.slice(0, 6).forEach((tk) => { if (tk.resolutionMessage) toTranslate.push(tk.resolutionMessage); });
+      mySms.slice(0, 8).forEach((m) => { toTranslate.push(m.message); });
+      myQ.slice(0, 6).forEach((q) => { if (q.answer) toTranslate.push(q.answer); });
+      wardFaq.slice(0, 8).forEach((f) => { toTranslate.push(f.question, f.answer); });
+      queueDynamicTexts(toTranslate);
+    }
+
+    checkResidentEtaUpdates(mine);
+
+    document.getElementById("alertCountPill").textContent = `${activeAlerts.length} ${t("liveWord")} / ${areaAlerts.length} ${t("totalWord")}`;
 
     const featuredBox = document.getElementById("featuredAlertBox");
     if (activeAlerts.length > 0) {
@@ -809,8 +1264,8 @@
             ${priorityPill(top.priority, top.status)}
           </div>
           <div class="feed-cat-label">${DB.escapeHTML(catLabel(top.category))}</div>
-          <div style="font-size:16px; font-weight:800; margin:2px 0;">${DB.escapeHTML(top.title)}</div>
-          <p class="feed-desc">${DB.escapeHTML(top.description)}</p>
+          <div style="font-size:16px; font-weight:800; margin:2px 0;">${DB.escapeHTML(trDyn(top.title))}</div>
+          <p class="feed-desc">${DB.escapeHTML(trDyn(top.description))}</p>
           <div class="feed-footer">
             <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.escapeHTML(areaName)}${etaText}</span>
             <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("verified"))}</span>
@@ -821,206 +1276,159 @@
       featuredBox.innerHTML = "";
     }
 
-    document.getElementById("alertsList").innerHTML = filteredAlerts.length
-      ? filteredAlerts
-          .map((a) => {
-            const etaBit = a.eta ? ` | ${DB.escapeHTML(t("eta"))} ${DB.escapeHTML(a.eta)}` : "";
-            const affectedList = Array.isArray(a.affectedBy) ? a.affectedBy : [];
-            const isAffected = affectedList.includes(session.id);
-            const affectedBtn =
-              a.status === "active"
-                ? `<button type="button" class="btn btn-sm btn-affected ${isAffected ? "active" : ""} toggle-affected-btn" data-id="${DB.escapeHTML(a.id)}">${DB.escapeHTML(isAffected ? t("affectedMarked") : t("imAffected"))} (${affectedList.length})</button>`
-                : `<span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("verified"))}</span>`;
-            return `
-            <article class="feed-card">
-              <div class="feed-card-top">
-                <div class="cat-icon-box">${catIcon(a.category)}</div>
-                ${priorityPill(a.priority, a.status)}
-              </div>
-              <div class="feed-cat-label">${DB.escapeHTML(catLabel(a.category))}</div>
-              <div class="feed-title">${DB.escapeHTML(a.title)}</div>
-              <p class="feed-desc">${DB.escapeHTML(a.description)}</p>
-              <div class="feed-footer">
-                <span>${DB.escapeHTML(areaName)}${etaBit} | ${DB.escapeHTML(fmtTime(a.createdAt))}</span>
-                ${affectedBtn}
-              </div>
-            </article>
-          `;
-          })
-          .join("")
-      : `<div class="empty-state">${DB.escapeHTML(t("noAlerts"))} ${DB.escapeHTML(areaName)}.</div>`;
+    const alertCards = filteredAlerts.map((a) => {
+      const etaBit = a.eta ? ` | ${DB.escapeHTML(t("eta"))} ${DB.escapeHTML(a.eta)}` : "";
+      const affectedList = Array.isArray(a.affectedBy) ? a.affectedBy : [];
+      const isAffected = affectedList.includes(session.id);
+      const affectedBtn = a.status === "active"
+        ? `<button type="button" class="btn btn-sm btn-affected ${isAffected ? "active" : ""} toggle-affected-btn" data-id="${DB.escapeHTML(a.id)}">${DB.escapeHTML(isAffected ? t("affectedMarked") : t("imAffected"))} (${affectedList.length})</button>`
+        : `<span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("verified"))}</span>`;
+      return `
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <div class="cat-icon-box">${catIcon(a.category)}</div>
+            ${priorityPill(a.priority, a.status)}
+          </div>
+          <div class="feed-cat-label">${DB.escapeHTML(catLabel(a.category))}</div>
+          <div class="feed-title">${DB.escapeHTML(trDyn(a.title))}</div>
+          <p class="feed-desc">${DB.escapeHTML(trDyn(a.description))}</p>
+          <div class="feed-footer">
+            <span>${DB.escapeHTML(areaName)}${etaBit} | ${DB.escapeHTML(fmtTime(a.createdAt))}</span>
+            ${affectedBtn}
+          </div>
+        </article>
+      `;
+    });
+    renderPagedDeck("alerts", alertCards, document.getElementById("alertsList"), document.getElementById("alertsPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noAlerts"))} ${DB.escapeHTML(areaName)}.</div>`);
 
-    const areaSchemes = db.schemes.filter((s) => s.areaId === session.areaId);
-    document.getElementById("schemesList").innerHTML = areaSchemes.length
-      ? areaSchemes
-          .map((s) => {
-            const isScheme = s.postType !== "announcement";
-            const badgeText = isScheme && s.department ? s.department : t("devUpdate");
-            const badgeClass = isScheme ? "pill-medium" : "pill-neutral";
-            const leftFooter =
-              isScheme && s.deadline
-                ? `<span>${DB.escapeHTML(t("validUntil"))}: <strong>${DB.escapeHTML(s.deadline)}</strong></span>`
-                : `<span>${DB.escapeHTML(t("postedAt"))}: ${DB.escapeHTML(fmtTime(s.createdAt))}</span>`;
-            return `
-            <article class="feed-card">
-              <div class="feed-card-top">
-                <div class="cat-icon-box">${ICONS.DEFAULT}</div>
-                <span class="pill ${badgeClass}">${DB.escapeHTML(badgeText)}</span>
-              </div>
-              <div class="feed-title">${DB.escapeHTML(s.title)}</div>
-              <p class="feed-desc">${DB.escapeHTML(s.details)}</p>
-              <div class="feed-footer">
-                ${leftFooter}
-                <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("official"))}</span>
-              </div>
-            </article>
-          `;
-          })
-          .join("")
-      : `<div class="empty-state">${DB.escapeHTML(t("noSchemes"))}</div>`;
+    const schemeCards = areaSchemes.map((s) => {
+      const isScheme = s.postType !== "announcement";
+      const badgeText = isScheme && s.department ? trDyn(s.department) : t("devUpdate");
+      const badgeClass = isScheme ? "pill-medium" : "pill-neutral";
+      const leftFooter = isScheme && s.deadline
+        ? `<span>${DB.escapeHTML(t("validUntil"))}: <strong>${DB.escapeHTML(s.deadline)}</strong></span>`
+        : `<span>${DB.escapeHTML(t("postedAt"))}: ${DB.escapeHTML(fmtTime(s.createdAt))}</span>`;
+      return `
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <div class="cat-icon-box">${ICONS.DEFAULT}</div>
+            <span class="pill ${badgeClass}">${DB.escapeHTML(badgeText)}</span>
+          </div>
+          <div class="feed-title">${DB.escapeHTML(trDyn(s.title))}</div>
+          <p class="feed-desc">${DB.escapeHTML(trDyn(s.details))}</p>
+          <div class="feed-footer">${leftFooter}<span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("official"))}</span></div>
+        </article>
+      `;
+    });
+    renderPagedDeck("schemes", schemeCards, document.getElementById("schemesList"), document.getElementById("schemesPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noSchemes"))}</div>`);
 
-    const mine = db.tickets.filter((tk) => tk.residentId === session.id);
-    document.getElementById("myTicketsList").innerHTML = mine.length
-      ? mine
-          .map((tk) => {
-            const cls = tk.status === "Resolved" ? "pill-resolved" : tk.status === "In Progress" ? "pill-high" : "pill-medium";
-            const hasAfter = Boolean(tk.resolvedPhotoDataUrl);
-            return `
-              <article class="feed-card">
-                <div class="feed-card-top">
-                  <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)}</span>
-                  <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
-                </div>
-                <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
-                <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
-                <div class="photo-compare ${hasAfter ? "has-after" : ""}">
-                  <div class="photo-block">
-                    <div class="photo-label"><span>${DB.escapeHTML(t("beforeLabel"))}</span></div>
-                    <img src="${DB.sanitizeImageUrl(tk.photoDataUrl)}" alt="Before reported photo" class="ticket-photo" />
-                  </div>
-                  ${
-                    hasAfter
-                      ? `
-                  <div class="photo-block resolved-proof">
-                    <div class="photo-label"><span>${DB.escapeHTML(t("afterLabel"))}</span></div>
-                    <img src="${DB.sanitizeImageUrl(tk.resolvedPhotoDataUrl)}" alt="After resolved photo" class="ticket-photo" />
-                  </div>`
-                      : ""
-                  }
-                </div>
-                ${
-                  tk.videoDataUrl
-                    ? `<video class="ticket-video" controls playsinline preload="metadata" src="${DB.sanitizeVideoUrl(tk.videoDataUrl)}"></video>`
-                    : ""
-                }
-                <div class="feed-footer">
-                  <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.safeCoord(tk.lat)}, ${DB.safeCoord(tk.lng)} | ${DB.escapeHTML(fmtTime(tk.createdAt))}</span>
-                  <button type="button" class="btn btn-danger-outline btn-sm delete-my-ticket-btn" data-id="${DB.escapeHTML(tk.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
-                </div>
-              </article>
-            `;
-          })
-          .join("")
-      : `<div class="empty-state">${DB.escapeHTML(t("noComplaints"))}</div>`;
+    const ticketCards = mine.map((tk) => {
+      const cls = tk.status === "Resolved" ? "pill-resolved" : tk.status === "In Progress" ? "pill-high" : "pill-medium";
+      const hasAfter = Boolean(tk.resolvedPhotoDataUrl);
+      const deadlineInfo = DB.getTicketDeadlineInfo(tk);
+      const etaBannerHtml = deadlineInfo
+        ? `
+          <div class="eta-banner ${deadlineInfo.isNearDeadline ? "near-deadline" : ""}">
+            <div class="eta-banner-top">
+              <span class="eta-banner-label">${DB.escapeHTML(t("etaTargetWindow"))}</span>
+              <span class="eta-banner-countdown">${DB.escapeHTML(formatCountdownText(deadlineInfo))}</span>
+            </div>
+            <div class="eta-banner-msg">${DB.escapeHTML(trDyn(tk.resolutionMessage))}</div>
+          </div>
+        `
+        : "";
+      return `
+        <article class="feed-card">
+          <div class="feed-card-top">
+            <span style="font-size:12px; font-weight:700; color:var(--muted);">${DB.escapeHTML(tk.trackingCode || tk.id)}</span>
+            <span class="pill ${cls}">${DB.escapeHTML(statusLabel(tk.status))}</span>
+          </div>
+          <div class="feed-title">${DB.escapeHTML(tk.title || tk.category)}</div>
+          <p class="feed-desc">${DB.escapeHTML(tk.description)}</p>
+          ${etaBannerHtml}
+          <div class="photo-compare ${hasAfter ? "has-after" : ""}">
+            <div class="photo-block">
+              <div class="photo-label"><span>${DB.escapeHTML(t("beforeLabel"))}</span></div>
+              <img src="${DB.sanitizeImageUrl(tk.photoDataUrl)}" alt="Before reported photo" class="ticket-photo" />
+            </div>
+            ${hasAfter ? `<div class="photo-block resolved-proof"><div class="photo-label"><span>${DB.escapeHTML(t("afterLabel"))}</span></div><img src="${DB.sanitizeImageUrl(tk.resolvedPhotoDataUrl)}" alt="After resolved photo" class="ticket-photo" /></div>` : ""}
+          </div>
+          ${tk.videoDataUrl ? `<video class="ticket-video" controls playsinline preload="metadata" src="${DB.sanitizeVideoUrl(tk.videoDataUrl)}"></video>` : ""}
+          <div class="feed-footer">
+            <span style="display:inline-flex; align-items:center; gap:4px;">${ICONS.PIN} ${DB.safeCoord(tk.lat)}, ${DB.safeCoord(tk.lng)} | ${DB.escapeHTML(fmtTime(tk.createdAt))}</span>
+            <button type="button" class="btn btn-danger-outline btn-sm delete-my-ticket-btn" data-id="${DB.escapeHTML(tk.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
+          </div>
+        </article>
+      `;
+    });
+    renderPagedDeck("tickets", ticketCards, document.getElementById("myTicketsList"), document.getElementById("ticketsPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noComplaints"))}</div>`);
 
-    const mySms = db.smsLogs.filter(
-      (m) => m.areaId === session.areaId && (!m.recipientId || m.recipientId === session.id) && !m.deletedByResident
-    );
     const unread = mySms.filter((m) => !m.read).length;
-
     ["deskSmsBadge", "mobSmsBadge"].forEach((id) => {
       const el = document.getElementById(id);
-      if (unread > 0) {
-        el.textContent = String(unread);
-        el.classList.remove("hidden");
-      } else {
-        el.classList.add("hidden");
-      }
+      if (unread > 0) { el.textContent = String(unread); el.classList.remove("hidden"); }
+      else el.classList.add("hidden");
     });
 
-    if (lastSmsCount > 0 && mySms.length > lastSmsCount) {
-      DB.showToast(t("smsToast"), "success");
-    }
+    if (lastSmsCount > 0 && mySms.length > lastSmsCount) DB.showToast(t("smsToast"), "success");
     lastSmsCount = mySms.length;
 
-    document.getElementById("smsList").innerHTML = mySms.length
-      ? mySms
-          .map(
-            (m) => `
-            <article class="feed-card ${m.read ? "" : "unread-card"}">
-              <div class="feed-card-top">
-                <span style="font-size:12px; font-weight:700;">SMS - ${DB.escapeHTML(m.recipientPhone)}</span>
-                <span class="pill ${m.read ? "pill-resolved" : "pill-high"}">${m.read ? DB.escapeHTML(t("smsRead")) : DB.escapeHTML(t("smsNew"))}</span>
-              </div>
-              <p class="feed-desc" style="color:var(--ink);">${DB.escapeHTML(m.message)}</p>
-              <div class="feed-footer">
-                <span>${DB.escapeHTML(fmtTime(m.sentAt))}</span>
-                <div style="display:flex; align-items:center; gap:8px;">
-                  <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("delivered"))}</span>
-                  <button type="button" class="btn btn-danger-outline btn-sm delete-my-sms-btn" data-id="${DB.escapeHTML(m.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
-                </div>
-              </div>
-            </article>
-          `
-          )
-          .join("")
-      : `<div class="empty-state">${DB.escapeHTML(t("noSms"))}</div>`;
+    const smsCards = mySms.map((m) => `
+      <article class="feed-card ${m.read ? "" : "unread-card"}">
+        <div class="feed-card-top">
+          <span style="font-size:12px; font-weight:700;">SMS - ${DB.escapeHTML(m.recipientPhone)}</span>
+          <span class="pill ${m.read ? "pill-resolved" : "pill-high"}">${m.read ? DB.escapeHTML(t("smsRead")) : DB.escapeHTML(t("smsNew"))}</span>
+        </div>
+        <p class="feed-desc" style="color:var(--ink);">${DB.escapeHTML(trDyn(m.message))}</p>
+        <div class="feed-footer">
+          <span>${DB.escapeHTML(fmtTime(m.sentAt))}</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(t("delivered"))}</span>
+            <button type="button" class="btn btn-danger-outline btn-sm delete-my-sms-btn" data-id="${DB.escapeHTML(m.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
+          </div>
+        </div>
+      </article>
+    `);
+    renderPagedDeck("sms", smsCards, document.getElementById("smsList"), document.getElementById("smsPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noSms"))}</div>`);
 
-    // My Questions (24-Hr Desk)
-    const allQ = Array.isArray(db.questions) ? db.questions : [];
-    const myQ = allQ.filter((q) => q.residentId === session.id);
-    const myQEl = document.getElementById("myQuestionsList");
-    if (myQEl) {
-      myQEl.innerHTML = myQ.length
-        ? myQ
-            .map(
-              (q) => `
-            <article class="feed-card">
-              <div class="feed-card-top">
-                <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("queryTag"))}</span>
-                <span class="pill ${q.status === "Answered" ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(q.status === "Answered" ? t("answeredWord") : t("pendingWord"))}</span>
-              </div>
-              <div class="feed-title">${DB.escapeHTML(q.question)}</div>
-              ${
-                q.answer
-                  ? `<div class="qa-answer-box"><div class="qa-answer-label">${DB.escapeHTML(t("adminReply"))}</div>${DB.escapeHTML(q.answer)}</div>`
-                  : `<p class="feed-desc">${DB.escapeHTML(t("waitingReply"))}</p>`
-              }
-              <div class="feed-footer">
-                <span>${DB.escapeHTML(t("askedAt"))}: ${DB.escapeHTML(fmtTime(q.createdAt))}</span>
-                <button type="button" class="btn btn-danger-outline btn-sm delete-my-qa-btn" data-id="${DB.escapeHTML(q.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
-              </div>
-            </article>
-          `
-            )
-            .join("")
-        : `<div class="empty-state">${DB.escapeHTML(t("noMyQuestions"))}</div>`;
-    }
+    const myQCards = myQ.map((q) => `
+      <article class="feed-card">
+        <div class="feed-card-top">
+          <span style="font-size:11.5px; color:var(--muted); font-weight:600;">${DB.escapeHTML(t("queryTag"))}</span>
+          <span class="pill ${q.status === "Answered" ? "pill-resolved" : "pill-high"}">${DB.escapeHTML(q.status === "Answered" ? t("answeredWord") : t("pendingWord"))}</span>
+        </div>
+        <div class="feed-title">${DB.escapeHTML(q.question)}</div>
+        ${q.answer
+          ? `<div class="qa-answer-box"><div class="qa-answer-label">${DB.escapeHTML(t("adminReply"))}</div>${DB.escapeHTML(trDyn(q.answer))}</div>`
+          : `<p class="feed-desc">${DB.escapeHTML(t("waitingReply"))}</p>`}
+        <div class="feed-footer">
+          <span>${DB.escapeHTML(t("askedAt"))}: ${DB.escapeHTML(fmtTime(q.createdAt))}</span>
+          <button type="button" class="btn btn-danger-outline btn-sm delete-my-qa-btn" data-id="${DB.escapeHTML(q.id)}">${ICONS.TRASH} ${DB.escapeHTML(t("deleteBtn"))}</button>
+        </div>
+      </article>
+    `);
+    renderPagedDeck("myQ", myQCards, document.getElementById("myQuestionsList"), document.getElementById("myQuestionsPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noMyQuestions"))}</div>`);
 
-    // Public Ward FAQ
-    const wardFaq = allQ.filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer);
-    const faqEl = document.getElementById("wardFaqList");
-    if (faqEl) {
-      faqEl.innerHTML = wardFaq.length
-        ? wardFaq
-            .map(
-              (q) => `
-            <article class="feed-card">
-              <div class="feed-card-top">
-                <span class="pill pill-resolved">${DB.escapeHTML(t("wardFaqTag"))}</span>
-                <span style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(fmtTime(q.answeredAt || q.createdAt))}</span>
-              </div>
-              <div class="feed-title">${DB.escapeHTML(q.question)}</div>
-              <div class="qa-answer-box">
-                <div class="qa-answer-label">${DB.escapeHTML(t("officialAnswer"))}</div>
-                ${DB.escapeHTML(q.answer)}
-              </div>
-            </article>
-          `
-            )
-            .join("")
-        : `<div class="empty-state">${DB.escapeHTML(t("noPublicFaq"))}</div>`;
-    }
+    const faqCards = wardFaq.map((q) => `
+      <article class="feed-card">
+        <div class="feed-card-top">
+          <span class="pill pill-resolved">${DB.escapeHTML(t("wardFaqTag"))}</span>
+          <span style="font-size:11.5px; color:var(--muted);">${DB.escapeHTML(fmtTime(q.answeredAt || q.createdAt))}</span>
+        </div>
+        <div class="feed-title">${DB.escapeHTML(trDyn(q.question))}</div>
+        <div class="qa-answer-box">
+          <div class="qa-answer-label">${DB.escapeHTML(t("officialAnswer"))}</div>
+          ${DB.escapeHTML(trDyn(q.answer))}
+        </div>
+      </article>
+    `);
+    renderPagedDeck("faq", faqCards, document.getElementById("wardFaqList"), document.getElementById("wardFaqPager"),
+      `<div class="empty-state">${DB.escapeHTML(t("noPublicFaq"))}</div>`);
   }
 
   loginForm.addEventListener("submit", (e) => {
@@ -1037,6 +1445,49 @@
     showApp();
   });
 
+  if (signupForm) {
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      signupError.classList.remove("show");
+      const pass = document.getElementById("signupPassword").value;
+      const confirmPass = document.getElementById("signupConfirmPassword").value;
+      if (pass !== confirmPass) {
+        signupError.textContent = t("signupErrPassMismatch");
+        signupError.classList.add("show");
+        return;
+      }
+
+      const submitBtn = document.getElementById("signupSubmitBtn");
+      submitBtn.disabled = true;
+      try {
+        await DB.syncFromCloud(true);
+        const res = DB.registerResident({
+          name: document.getElementById("signupName").value,
+          email: document.getElementById("signupEmail").value,
+          phone: document.getElementById("signupPhone").value,
+          password: pass,
+          areaId: document.getElementById("signupWard").value,
+          wardCode: document.getElementById("signupWardCode").value,
+          address: document.getElementById("signupAddress").value,
+          gpsVerified: signupGpsVerified
+        });
+        if (!res.ok) {
+          signupError.textContent = res.error;
+          signupError.classList.add("show");
+          return;
+        }
+        session = res.session;
+        signupForm.reset();
+        signupGpsVerified = false;
+        if (signupGpsStatus) signupGpsStatus.textContent = "";
+        showApp();
+        DB.showToast(`Welcome to CityPlus, ${session.name}!`, "success");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  }
+
   function switchView(viewId) {
     document.querySelectorAll(".view-panel").forEach((p) => p.classList.remove("active"));
     document.querySelectorAll(".dnav-btn, .mnav-btn").forEach((b) => b.classList.remove("active"));
@@ -1046,7 +1497,7 @@
 
     if (viewId === "smsView" && session) {
       DB.markSmsAsRead(session.areaId, session.id);
-      renderAll();
+      renderAll(true);
     }
     if (viewId !== "reportView") stopCamera();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1060,33 +1511,24 @@
     const chip = e.target.closest(".cat-chip");
     if (!chip) return;
     selectedCategory = chip.dataset.cat;
+    deckPages.alerts = 0;
     renderCategories();
-    renderAll();
+    renderAll(true);
   });
 
   document.getElementById("myTicketsList").addEventListener("click", (e) => {
     const btn = e.target.closest(".delete-my-ticket-btn");
     if (!btn || !session) return;
     if (!confirm("Delete this complaint permanently?")) return;
-    try {
-      DB.deleteTicketAsResident(btn.dataset.id);
-      DB.showToast("Complaint deleted.", "info");
-      renderAll();
-    } catch (err) {
-      DB.showToast(err.message, "error");
-    }
+    try { DB.deleteTicketAsResident(btn.dataset.id); DB.showToast("Complaint deleted.", "info"); renderAll(true); }
+    catch (err) { DB.showToast(err.message, "error"); }
   });
 
   document.getElementById("smsList").addEventListener("click", (e) => {
     const btn = e.target.closest(".delete-my-sms-btn");
     if (!btn || !session) return;
-    try {
-      DB.deleteSmsAsResident(btn.dataset.id);
-      DB.showToast("SMS removed from your notifications.", "info");
-      renderAll();
-    } catch (err) {
-      DB.showToast(err.message, "error");
-    }
+    try { DB.deleteSmsAsResident(btn.dataset.id); DB.showToast("SMS removed from your notifications.", "info"); renderAll(true); }
+    catch (err) { DB.showToast(err.message, "error"); }
   });
 
   document.getElementById("residentLogoutBtn").addEventListener("click", () => {
@@ -1105,7 +1547,9 @@
     if (!found) {
       out.innerHTML = `<div class="msg-box msg-error show" style="margin:0;">${DB.escapeHTML(t("trackNotFound"))} ${DB.escapeHTML(code)}.</div>`;
     } else {
-      out.innerHTML = `<div class="msg-box msg-success show" style="margin:0;"><strong>${DB.escapeHTML(found.trackingCode)}</strong> - ${DB.escapeHTML(found.title)} | ${DB.escapeHTML(t("statusWord"))}: <strong>${DB.escapeHTML(statusLabel(found.status))}</strong></div>`;
+      const info = DB.getTicketDeadlineInfo(found);
+      const etaExtra = info ? ` | ${DB.escapeHTML(t("etaTargetWindow"))}: <strong>${DB.escapeHTML(formatCountdownText(info))}</strong>` : "";
+      out.innerHTML = `<div class="msg-box msg-success show" style="margin:0;"><strong>${DB.escapeHTML(found.trackingCode)}</strong> - ${DB.escapeHTML(found.title)} | ${DB.escapeHTML(t("statusWord"))}: <strong>${DB.escapeHTML(statusLabel(found.status))}</strong>${etaExtra}</div>`;
     }
   });
 
@@ -1117,10 +1561,7 @@
       return;
     }
     try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-        audio: false
-      });
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
       cameraPreview.srcObject = mediaStream;
       cameraPreview.classList.remove("hidden");
       capturedPhotoImg.classList.add("hidden");
@@ -1150,7 +1591,7 @@
       ctx.fillRect(0, h - barH, w, barH);
       ctx.fillStyle = "#ffffff";
       ctx.font = `bold ${Math.max(13, Math.floor(w * 0.025))}px sans-serif`;
-      ctx.fillText(`TumkurNow Live Proof | GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`, 12, h - barH + 20);
+      ctx.fillText(`CityPlus Live Proof | GPS: ${lat.toFixed(5)}, ${lng.toFixed(5)}`, 12, h - barH + 20);
       ctx.font = `${Math.max(12, Math.floor(w * 0.022))}px sans-serif`;
       ctx.fillText(`${new Date().toLocaleString("en-IN")} | ${DB.getAreaName(session.areaId)}`, 12, h - 10);
 
@@ -1203,7 +1644,6 @@
       showTicketError("Please capture a live camera photo with GPS first.");
       return;
     }
-
     try {
       const ticket = DB.submitTicket({
         title: document.getElementById("ticketTitle").value,
@@ -1225,39 +1665,33 @@
       retakePhotoBtn.classList.add("hidden");
       startCameraBtn.classList.remove("hidden");
       resetVideo();
+      setReportStep(1);
 
       ticketMsg.className = "msg-box msg-success show";
       ticketMsg.textContent = `Complaint submitted. Tracking ID: ${ticket.trackingCode}`;
       DB.showToast(`Submitted. Tracking ID: ${ticket.trackingCode}`, "success");
-      renderAll();
+      renderAll(true);
     } catch (err) {
       showTicketError(err.message);
     }
   });
 
-  window.addEventListener("storage", (e) => {
-    if (e.key === DB.DB_KEY) renderAll();
-  });
-  window.addEventListener("db:updated", renderAll);
-  // Re-render only when the stored data changes, so playing videos are not reset every tick
-  setInterval(() => {
-    if (session && localStorage.getItem(DB.DB_KEY) !== lastRenderedDb) renderAll();
-  }, 2500);
+  window.addEventListener("storage", (e) => { if (e.key === DB.DB_KEY) renderAll(true); });
+  window.addEventListener("db:updated", () => renderAll(true));
+  setInterval(() => renderAll(false), 2500);
+  window.addEventListener("resize", () => { if (session) renderAll(true); });
 
-  // Toggle "I'm Affected" on live alerts
   document.getElementById("alertsList").addEventListener("click", (e) => {
     const btn = e.target.closest(".toggle-affected-btn");
     if (!btn || !session) return;
     try {
       const res = DB.toggleAlertAffected(btn.dataset.id);
       DB.showToast(res.marked ? "Marked as affected on this alert." : "Removed affected mark.", "info");
-      renderAll();
-    } catch (err) {
-      DB.showToast(err.message, "error");
-    }
+      renderAll(true);
+    } catch (err) { DB.showToast(err.message, "error"); }
   });
 
-  // Quick AI answer: shown to the resident only, never saved as a ward desk question
+  // Quick AI answer
   function showAiAnswer(answerText) {
     aiAnswerBox.textContent = "";
     const label = document.createElement("div");
@@ -1285,20 +1719,11 @@
     try {
       const db = DB.loadDB();
       const activeAlerts = session
-        ? db.alerts
-            .filter((a) => a.areaId === session.areaId && a.status === "active")
-            .slice(0, 6)
-            .map((a) => ({
-              category: a.category,
-              title: a.title,
-              description: a.description,
-              eta: a.eta || ""
-            }))
+        ? db.alerts.filter((a) => a.areaId === session.areaId && a.status === "active").slice(0, 6)
+            .map((a) => ({ category: a.category, title: a.title, description: a.description, eta: a.eta || "" }))
         : [];
       const wardFaqs = session && Array.isArray(db.questions)
-        ? db.questions
-            .filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer)
-            .slice(0, 4)
+        ? db.questions.filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer).slice(0, 4)
             .map((q) => ({ question: q.question, answer: q.answer }))
         : [];
 
@@ -1316,7 +1741,6 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.answer) {
         const errMsg = (data && data.error) ? String(data.error) : "";
-        if (data && data.detail) console.warn("AI API detail:", data.detail);
         throw new Error(errMsg || t("aiError"));
       }
       showAiAnswer(String(data.answer));
@@ -1330,49 +1754,32 @@
     }
   }
 
-  askAiBtn.addEventListener("click", () => {
-    requestQuickAiAnswer(document.getElementById("qaQuestionInput").value);
-  });
+  askAiBtn.addEventListener("click", () => requestQuickAiAnswer(document.getElementById("qaQuestionInput").value));
 
-  // Query Submitted Confirmation Modal
   const qaSubmittedModal = document.getElementById("qaSubmittedModal");
   const qaPopupAiBtn = document.getElementById("qaPopupAiBtn");
   const qaPopupCloseBtn = document.getElementById("qaPopupCloseBtn");
   const qaPopupXBtn = document.getElementById("qaPopupXBtn");
   let lastSubmittedQuery = "";
 
-  function openQaModal() {
-    if (qaSubmittedModal) qaSubmittedModal.classList.remove("hidden");
-  }
-
-  function closeQaModal() {
-    if (qaSubmittedModal) qaSubmittedModal.classList.add("hidden");
-  }
+  function openQaModal() { if (qaSubmittedModal) qaSubmittedModal.classList.remove("hidden"); }
+  function closeQaModal() { if (qaSubmittedModal) qaSubmittedModal.classList.add("hidden"); }
 
   if (qaPopupCloseBtn) qaPopupCloseBtn.addEventListener("click", closeQaModal);
   if (qaPopupXBtn) qaPopupXBtn.addEventListener("click", closeQaModal);
-  if (qaSubmittedModal) {
-    qaSubmittedModal.addEventListener("click", (e) => {
-      if (e.target === qaSubmittedModal) closeQaModal();
-    });
-  }
+  if (qaSubmittedModal) qaSubmittedModal.addEventListener("click", (e) => { if (e.target === qaSubmittedModal) closeQaModal(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && qaSubmittedModal && !qaSubmittedModal.classList.contains("hidden")) {
-      closeQaModal();
-    }
+    if (e.key === "Escape" && qaSubmittedModal && !qaSubmittedModal.classList.contains("hidden")) closeQaModal();
   });
   if (qaPopupAiBtn) {
     qaPopupAiBtn.addEventListener("click", () => {
       closeQaModal();
       const inputEl = document.getElementById("qaQuestionInput");
-      if (inputEl && lastSubmittedQuery && !inputEl.value.trim()) {
-        inputEl.value = lastSubmittedQuery;
-      }
+      if (inputEl && lastSubmittedQuery && !inputEl.value.trim()) inputEl.value = lastSubmittedQuery;
       requestQuickAiAnswer(lastSubmittedQuery || (inputEl ? inputEl.value : ""));
     });
   }
 
-  // Submit Query (no 24-hr advance date restriction; opens popup notice)
   const askForm = document.getElementById("askQuestionForm");
   if (askForm) {
     askForm.addEventListener("submit", (e) => {
@@ -1387,7 +1794,7 @@
         qaMsg.className = "msg-box msg-success show";
         qaMsg.textContent = t("qaSentSuccess");
         DB.showToast(t("qaPopupTitle"), "success");
-        renderAll();
+        renderAll(true);
         openQaModal();
       } catch (err) {
         qaMsg.className = "msg-box msg-error show";
@@ -1396,26 +1803,17 @@
     });
   }
 
-  // Delete Own Question
   const myQContainer = document.getElementById("myQuestionsList");
   if (myQContainer) {
     myQContainer.addEventListener("click", (e) => {
       const btn = e.target.closest(".delete-my-qa-btn");
       if (!btn || !session) return;
-      try {
-        DB.deleteQuestion(btn.dataset.id);
-        DB.showToast("Question deleted.", "info");
-        renderAll();
-      } catch (err) {
-        DB.showToast(err.message, "error");
-      }
+      try { DB.deleteQuestion(btn.dataset.id); DB.showToast("Question deleted.", "info"); renderAll(true); }
+      catch (err) { DB.showToast(err.message, "error"); }
     });
   }
 
-  // =========================================================================
-  // Draggable Floating Query Button + Direct Query Chat (across all tabs)
-  // =========================================================================
-  const FAB_POS_KEY = "tumkurnow_fab_pos_v1";
+  // Draggable Floating Query Button + Direct Query Chat
   const floatingFab = document.getElementById("floatingQueryFab");
   const queryChatBackdrop = document.getElementById("queryChatBackdrop");
   const queryChatPanel = document.getElementById("queryChatPanel");
@@ -1433,11 +1831,9 @@
     const w = rect.width || 96;
     const h = rect.height || 46;
     const margin = 8;
-    const maxX = Math.max(margin, window.innerWidth - w - margin);
-    const maxY = Math.max(margin, window.innerHeight - h - margin);
     return {
-      x: Math.min(Math.max(margin, x), maxX),
-      y: Math.min(Math.max(margin, y), maxY)
+      x: Math.min(Math.max(margin, x), Math.max(margin, window.innerWidth - w - margin)),
+      y: Math.min(Math.max(margin, y), Math.max(margin, window.innerHeight - h - margin))
     };
   }
 
@@ -1455,9 +1851,7 @@
     if (!floatingFab) return;
     try {
       const saved = JSON.parse(localStorage.getItem(FAB_POS_KEY) || "null");
-      if (saved && typeof saved.x === "number" && typeof saved.y === "number") {
-        applyFabPosition(saved.x, saved.y);
-      }
+      if (saved && typeof saved.x === "number" && typeof saved.y === "number") applyFabPosition(saved.x, saved.y);
     } catch (e) {}
   }
 
@@ -1483,15 +1877,12 @@
           sendAdminBtn.textContent = t("chatSentToAdmin");
           appendChatBubble("bot", t("chatAdminQueued"), "notice");
           DB.showToast(t("qaPopupTitle"), "success");
-          renderAll();
-        } catch (err) {
-          appendChatBubble("bot", err.message, "error");
-        }
+          renderAll(true);
+        } catch (err) { appendChatBubble("bot", err.message, "error"); }
       });
       actions.appendChild(sendAdminBtn);
       div.appendChild(actions);
     }
-
     queryChatMessages.appendChild(div);
     queryChatMessages.scrollTop = queryChatMessages.scrollHeight;
     return div;
@@ -1500,9 +1891,7 @@
   function openQueryChat() {
     if (!queryChatPanel || !session) return;
     const area = DB.getArea(session.areaId);
-    if (queryChatSub) {
-      queryChatSub.textContent = area ? `${area.ward} - ${area.name}` : t("chatSub");
-    }
+    if (queryChatSub) queryChatSub.textContent = area ? wardFullDisplay(area) : t("chatSub");
     if (!chatInitialized && queryChatMessages) {
       queryChatMessages.textContent = "";
       appendChatBubble("bot", t("chatWelcome"));
@@ -1510,9 +1899,7 @@
     }
     if (queryChatBackdrop) queryChatBackdrop.classList.remove("hidden");
     queryChatPanel.classList.remove("hidden");
-    if (queryChatInput) {
-      setTimeout(() => queryChatInput.focus(), 60);
-    }
+    if (queryChatInput) setTimeout(() => queryChatInput.focus(), 60);
   }
 
   function closeQueryChat() {
@@ -1521,80 +1908,44 @@
   }
 
   if (floatingFab) {
-    let isPointerDown = false;
-    let didDrag = false;
-    let startX = 0;
-    let startY = 0;
-    let origLeft = 0;
-    let origTop = 0;
-    let activePointerId = null;
-
+    let isPointerDown = false, didDrag = false, startX = 0, startY = 0, origLeft = 0, origTop = 0, activePointerId = null;
     floatingFab.addEventListener("pointerdown", (e) => {
       if (e.button !== undefined && e.button !== 0) return;
-      isPointerDown = true;
-      didDrag = false;
-      activePointerId = e.pointerId;
+      isPointerDown = true; didDrag = false; activePointerId = e.pointerId;
       const rect = floatingFab.getBoundingClientRect();
-      startX = e.clientX;
-      startY = e.clientY;
-      origLeft = rect.left;
-      origTop = rect.top;
-      if (floatingFab.setPointerCapture) {
-        try {
-          floatingFab.setPointerCapture(e.pointerId);
-        } catch (err) {}
-      }
+      startX = e.clientX; startY = e.clientY; origLeft = rect.left; origTop = rect.top;
+      if (floatingFab.setPointerCapture) { try { floatingFab.setPointerCapture(e.pointerId); } catch (err) {} }
     });
-
     floatingFab.addEventListener("pointermove", (e) => {
       if (!isPointerDown || e.pointerId !== activePointerId) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      if (!didDrag && Math.hypot(dx, dy) > 6) {
-        didDrag = true;
-        floatingFab.classList.add("dragging");
-      }
-      if (didDrag) {
-        applyFabPosition(origLeft + dx, origTop + dy);
-      }
+      const dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!didDrag && Math.hypot(dx, dy) > 6) { didDrag = true; floatingFab.classList.add("dragging"); }
+      if (didDrag) applyFabPosition(origLeft + dx, origTop + dy);
     });
-
     const finishDrag = (e) => {
       if (!isPointerDown || e.pointerId !== activePointerId) return;
-      isPointerDown = false;
-      activePointerId = null;
+      isPointerDown = false; activePointerId = null;
       floatingFab.classList.remove("dragging");
       if (didDrag) {
         const rect = floatingFab.getBoundingClientRect();
         const saved = applyFabPosition(rect.left, rect.top);
-        try {
-          localStorage.setItem(FAB_POS_KEY, JSON.stringify(saved));
-        } catch (err) {}
+        try { localStorage.setItem(FAB_POS_KEY, JSON.stringify(saved)); } catch (err) {}
       } else {
-        if (queryChatPanel && !queryChatPanel.classList.contains("hidden")) {
-          closeQueryChat();
-        } else {
-          openQueryChat();
-        }
+        if (queryChatPanel && !queryChatPanel.classList.contains("hidden")) closeQueryChat();
+        else openQueryChat();
       }
     };
-
     floatingFab.addEventListener("pointerup", finishDrag);
     floatingFab.addEventListener("pointercancel", finishDrag);
-
     window.addEventListener("resize", () => {
-      if (floatingFab.style.left && floatingFab.style.top) {
-        applyFabPosition(parseFloat(floatingFab.style.left), parseFloat(floatingFab.style.top));
-      }
+      if (floatingFab.style.left && floatingFab.style.top) applyFabPosition(parseFloat(floatingFab.style.left), parseFloat(floatingFab.style.top));
     });
   }
 
   if (closeQueryChatBtn) closeQueryChatBtn.addEventListener("click", closeQueryChat);
   if (queryChatBackdrop) queryChatBackdrop.addEventListener("click", closeQueryChat);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && queryChatPanel && !queryChatPanel.classList.contains("hidden")) {
-      closeQueryChat();
-    }
+    if (e.key === "Escape" && queryChatPanel && !queryChatPanel.classList.contains("hidden")) closeQueryChat();
   });
 
   if (queryChatForm) {
@@ -1612,19 +1963,10 @@
 
       try {
         const db = DB.loadDB();
-        const activeAlerts = db.alerts
-          .filter((a) => a.areaId === session.areaId && a.status === "active")
-          .slice(0, 6)
-          .map((a) => ({
-            category: a.category,
-            title: a.title,
-            description: a.description,
-            eta: a.eta || ""
-          }));
+        const activeAlerts = db.alerts.filter((a) => a.areaId === session.areaId && a.status === "active").slice(0, 6)
+          .map((a) => ({ category: a.category, title: a.title, description: a.description, eta: a.eta || "" }));
         const wardFaqs = Array.isArray(db.questions)
-          ? db.questions
-              .filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer)
-              .slice(0, 4)
+          ? db.questions.filter((q) => q.areaId === session.areaId && q.isPublicFaq && q.answer).slice(0, 4)
               .map((q) => ({ question: q.question, answer: q.answer }))
           : [];
 
@@ -1632,11 +1974,7 @@
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            question,
-            lang: currentLang,
-            wardName: DB.getAreaName(session.areaId),
-            activeAlerts,
-            wardFaqs
+            question, lang: currentLang, wardName: DB.getAreaName(session.areaId), activeAlerts, wardFaqs
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -1659,7 +1997,6 @@
     });
   }
 
-  // Close & reset query chat on logout
   const logoutBtnForChat = document.getElementById("residentLogoutBtn");
   if (logoutBtnForChat) {
     logoutBtnForChat.addEventListener("click", () => {

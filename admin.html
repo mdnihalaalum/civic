@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://civicpulse-demo-40b38-default-rtdb.asia-southeast1.firebasedatabase.app; media-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>TumkurNow - City Admin Console</title>
+  <title>CityPlus - City Admin Console</title>
   <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/admin.css" />
 </head>
@@ -15,7 +15,7 @@
       <div class="logo-lockup">
         <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
         <div>
-          <div class="logo-title">TumkurNow Admin</div>
+          <div class="logo-title">CityPlus Admin</div>
           <div class="logo-sub">City Municipal Command Console</div>
         </div>
       </div>
@@ -43,17 +43,18 @@
         </a>
       </div>
     </div>
+
+    <footer class="app-footer auth-footer">All copyrights reserved Nova 2.0</footer>
   </section>
 
   <!-- Admin Console Shell -->
   <div id="adminAppShell" class="app-shell hidden">
-    <!-- Desktop Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-brand">
         <div class="logo-lockup">
           <div class="logo-mark"><svg class="icon" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
           <div>
-            <div class="logo-title">TumkurNow</div>
+            <div class="logo-title">CityPlus</div>
             <div class="logo-sub">City Admin Console</div>
           </div>
         </div>
@@ -78,7 +79,6 @@
       </div>
     </aside>
 
-    <!-- Main Content -->
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
@@ -93,119 +93,161 @@
       </header>
 
       <main class="content">
-        <!-- View 1: Dashboard Overview (Stats + Insights + Charts + Summary Table + Recent Feeds) -->
+        <div id="adminDeadlineStrip" class="deadline-alert-strip hidden">
+          <span id="adminDeadlineStripText">Complaint deadline is near!</span>
+          <button type="button" id="adminDeadlineStripBtn" class="btn btn-danger-outline btn-sm">View Urgent Complaints</button>
+        </div>
+
+        <!-- View 1: Dashboard Overview -->
         <section id="dashboardView" class="view-section active">
-          <!-- Recent Feeds -->
-          <div class="grid-2" style="margin-bottom:16px;">
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Recent Alerts</span>
-                <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
+          <div class="seg-tabs mobile-subtabs" role="tablist">
+            <button type="button" class="seg-tab-btn active" data-dash-tab="overview">Overview</button>
+            <button type="button" class="seg-tab-btn" data-dash-tab="feeds">Recent Feeds</button>
+            <button type="button" class="seg-tab-btn" data-dash-tab="analytics">Charts &amp; Table</button>
+            <button type="button" class="seg-tab-btn" data-dash-tab="users">Ward Codes &amp; Users</button>
+          </div>
+
+          <div id="dashOverviewPanel" class="seg-panel mobile-subpanel active">
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Complaints</div>
+                <div class="stat-value" id="statTotalTickets">0</div>
+                <div class="stat-sub" id="statScopeSub">Across all 5 areas</div>
               </div>
-              <div class="cards-scroll-box compact"><div id="dashAlertsList" class="cards-grid"></div></div>
+              <div class="stat-card">
+                <div class="stat-label">Resolved Complaints</div>
+                <div class="stat-value" id="statResolvedTickets" style="color:var(--ok-text);">0</div>
+                <div class="stat-sub" id="statResolutionRate">0% resolution rate</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Pending Complaints</div>
+                <div class="stat-value" id="statPendingTickets" style="color:var(--high-text);">0</div>
+                <div class="stat-sub">Submitted &amp; In Progress</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value" id="statActiveAlerts">0</div>
+                <div class="stat-sub" id="statSmsSub">0 SMS dispatched</div>
+              </div>
             </div>
 
-            <div class="card">
-              <div class="card-header">
-                <span class="card-title">Latest Resident Complaints</span>
-                <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
+            <div class="insights-grid">
+              <div class="insight-card">
+                <div class="insight-label">Highest Complaints</div>
+                <div class="insight-value" id="insightMostArea">-</div>
+                <div class="insight-note" id="insightMostNote">No complaints yet</div>
               </div>
-              <div class="cards-scroll-box compact"><div id="dashTicketsList" class="cards-grid"></div></div>
+              <div class="insight-card">
+                <div class="insight-label">Lowest Complaints</div>
+                <div class="insight-value" id="insightLeastArea">-</div>
+                <div class="insight-note" id="insightLeastNote">No complaints yet</div>
+              </div>
+              <div class="insight-card">
+                <div class="insight-label">Leading Area (Resolution)</div>
+                <div class="insight-value" id="insightLeadArea" style="color:var(--ok-text);">-</div>
+                <div class="insight-note" id="insightLeadNote">Best resolution performance</div>
+              </div>
             </div>
           </div>
 
-          <div class="stats-grid">
-            <div class="stat-card">
-              <div class="stat-label">Total Complaints</div>
-              <div class="stat-value" id="statTotalTickets">0</div>
-              <div class="stat-sub" id="statScopeSub">Across all 5 areas</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Resolved Complaints</div>
-              <div class="stat-value" id="statResolvedTickets" style="color:var(--ok-text);">0</div>
-              <div class="stat-sub" id="statResolutionRate">0% resolution rate</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Pending Complaints</div>
-              <div class="stat-value" id="statPendingTickets" style="color:var(--high-text);">0</div>
-              <div class="stat-sub">Submitted &amp; In Progress</div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-label">Active Alerts</div>
-              <div class="stat-value" id="statActiveAlerts">0</div>
-              <div class="stat-sub" id="statSmsSub">0 SMS dispatched</div>
-            </div>
-          </div>
-
-          <!-- Area Comparison Highlights -->
-          <div class="insights-grid">
-            <div class="insight-card">
-              <div class="insight-label">Highest Complaints</div>
-              <div class="insight-value" id="insightMostArea">-</div>
-              <div class="insight-note" id="insightMostNote">No complaints yet</div>
-            </div>
-            <div class="insight-card">
-              <div class="insight-label">Lowest Complaints</div>
-              <div class="insight-value" id="insightLeastArea">-</div>
-              <div class="insight-note" id="insightLeastNote">No complaints yet</div>
-            </div>
-            <div class="insight-card">
-              <div class="insight-label">Leading Area (Resolution)</div>
-              <div class="insight-value" id="insightLeadArea" style="color:var(--ok-text);">-</div>
-              <div class="insight-note" id="insightLeadNote">Best resolution performance</div>
-            </div>
-          </div>
-
-          <!-- Graphs Row -->
-          <div class="analytics-grid">
-            <div class="card" style="margin-bottom:0;">
-              <div class="card-header">
-                <span class="card-title">Complaint Status Breakdown</span>
-                <span class="pill pill-neutral" id="donutScopeBadge">All Areas</span>
-              </div>
-              <div id="statusDonutChart" class="donut-wrap"></div>
-            </div>
-
-            <div class="card" style="margin-bottom:0;">
-              <div class="card-header">
-                <span class="card-title">All-Area Complaint Comparison</span>
-                <div style="display:flex; gap:10px; font-size:11px; color:var(--muted); font-weight:600;">
-                  <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#047857;"></span>Resolved</span>
-                  <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#d97706;"></span>Pending</span>
+          <div id="dashFeedsPanel" class="seg-panel mobile-subpanel">
+            <div class="grid-2" style="margin-bottom:14px;">
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Recent Alerts</span>
+                  <button class="btn btn-dark btn-sm quick-nav" data-view="alertsView">New Alert</button>
                 </div>
+                <div class="cards-scroll-box compact"><div id="dashAlertsList" class="cards-grid"></div></div>
               </div>
-              <div id="areaComparisonChart" class="bar-chart"></div>
+
+              <div class="card">
+                <div class="card-header">
+                  <span class="card-title">Latest Resident Complaints</span>
+                  <button class="btn btn-outline btn-sm quick-nav" data-view="ticketsView">View All</button>
+                </div>
+                <div class="cards-scroll-box compact"><div id="dashTicketsList" class="cards-grid"></div></div>
+              </div>
             </div>
           </div>
 
-          <!-- Summary Table -->
-          <div class="card">
-            <div class="card-header">
-              <span class="card-title">Area-Wise Complaints Summary Table</span>
-              <span class="pill pill-neutral">Live Sync</span>
+          <div id="dashAnalyticsPanel" class="seg-panel mobile-subpanel">
+            <div class="analytics-grid">
+              <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <span class="card-title">Complaint Status Breakdown</span>
+                  <span class="pill pill-neutral" id="donutScopeBadge">All Areas</span>
+                </div>
+                <div id="statusDonutChart" class="donut-wrap"></div>
+              </div>
+
+              <div class="card" style="margin-bottom:0;">
+                <div class="card-header">
+                  <span class="card-title">All-Area Complaint Comparison</span>
+                  <div style="display:flex; gap:10px; font-size:11px; color:var(--muted); font-weight:600;">
+                    <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#047857;"></span>Resolved</span>
+                    <span style="display:inline-flex; align-items:center; gap:4px;"><span class="legend-swatch" style="background:#d97706;"></span>Pending</span>
+                  </div>
+                </div>
+                <div id="areaComparisonChart" class="bar-chart"></div>
+              </div>
             </div>
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Area / Ward</th>
-                    <th class="num-col">Total Complaints</th>
-                    <th class="num-col">Resolved</th>
-                    <th class="num-col">Pending</th>
-                    <th class="num-col">Resolution Rate</th>
-                  </tr>
-                </thead>
-                <tbody id="complaintsTableBody"></tbody>
-                <tfoot id="complaintsTableFoot"></tfoot>
-              </table>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Area-Wise Complaints Summary Table</span>
+                <span class="pill pill-neutral">Live Sync</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Area / Ward</th>
+                      <th class="num-col">Total Complaints</th>
+                      <th class="num-col">Resolved</th>
+                      <th class="num-col">Pending</th>
+                      <th class="num-col">Resolution Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody id="complaintsTableBody"></tbody>
+                  <tfoot id="complaintsTableFoot"></tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div id="dashUsersPanel" class="seg-panel mobile-subpanel">
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Official Ward Verification Codes</span>
+                <span class="pill pill-resolved">For Resident Signup</span>
+              </div>
+              <p style="font-size:12.5px; color:var(--muted); margin-bottom:10px;">
+                Share the matching code with residents in that ward so new accounts are verified and permanently locked to the right ward.
+              </p>
+              <div id="wardCodesGrid" class="ward-codes-grid"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <span class="card-title">Registered Residents Directory</span>
+                <span class="pill pill-neutral" id="registeredCountBadge">0 New Users</span>
+              </div>
+              <div class="cards-scroll-box compact">
+                <div id="registeredUsersList" class="cards-grid two-col"></div>
+              </div>
             </div>
           </div>
         </section>
 
         <!-- View 2: Local Alerts -->
         <section id="alertsView" class="view-section">
+          <div class="seg-tabs mobile-subtabs" role="tablist">
+            <button type="button" class="seg-tab-btn active" data-alerts-tab="publish">Publish Alert</button>
+            <button type="button" class="seg-tab-btn" data-alerts-tab="list">Published Alerts</button>
+          </div>
+
           <div class="grid-2">
-            <div class="card">
+            <div id="alertsPublishPanel" class="card seg-panel mobile-subpanel active">
               <div class="card-header">
                 <span class="card-title">Publish Local Alert</span>
               </div>
@@ -253,7 +295,7 @@
               </form>
             </div>
 
-            <div class="card">
+            <div id="alertsListPanel" class="card seg-panel mobile-subpanel">
               <div class="card-header">
                 <span class="card-title">Published Ward Alerts</span>
               </div>
@@ -264,6 +306,12 @@
 
         <!-- View 3: Complaints -->
         <section id="ticketsView" class="view-section">
+          <div class="seg-tabs" role="tablist">
+            <button type="button" class="seg-tab-btn active" data-tkt-filter="ALL">All</button>
+            <button type="button" class="seg-tab-btn" data-tkt-filter="PENDING">Pending</button>
+            <button type="button" class="seg-tab-btn" data-tkt-filter="NEAR">Deadline Near</button>
+            <button type="button" class="seg-tab-btn" data-tkt-filter="RESOLVED">Resolved</button>
+          </div>
           <div class="card">
             <div class="card-header">
               <span class="card-title">Verified Resident Complaints</span>
@@ -275,8 +323,13 @@
 
         <!-- View 4: Area Schemes & Developments -->
         <section id="schemesView" class="view-section">
+          <div class="seg-tabs mobile-subtabs" role="tablist">
+            <button type="button" class="seg-tab-btn active" data-schemes-tab="publish">Publish Post</button>
+            <button type="button" class="seg-tab-btn" data-schemes-tab="list">Published Posts</button>
+          </div>
+
           <div class="grid-2">
-            <div class="card">
+            <div id="schemesPublishPanel" class="card seg-panel mobile-subpanel active">
               <div class="card-header">
                 <span class="card-title">Push Area Scheme or Update</span>
               </div>
@@ -312,7 +365,7 @@
               </form>
             </div>
 
-            <div class="card">
+            <div id="schemesListPanel" class="card seg-panel mobile-subpanel">
               <div class="card-header">
                 <span class="card-title">Published Schemes &amp; Developments</span>
               </div>
@@ -332,7 +385,7 @@
           </div>
         </section>
 
-        <!-- View 6: Ward Q&A (24-Hr Resident Questions + Public FAQ Publishing) -->
+        <!-- View 6: Ward Q&A -->
         <section id="qaView" class="view-section">
           <div class="card">
             <div class="card-header">
@@ -344,6 +397,8 @@
             </div>
           </div>
         </section>
+
+        <footer class="app-footer">All copyrights reserved Nova 2.0</footer>
       </main>
     </div>
 
@@ -356,6 +411,75 @@
       <button class="mnav-btn" data-view="schemesView"><svg class="icon" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg><span>Updates</span></button>
       <button class="mnav-btn" data-view="smsView"><svg class="icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>SMS</span></button>
     </nav>
+  </div>
+
+  <!-- Set Resolution Time Period Modal -->
+  <div id="etaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="etaModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="etaModalTitle">Send Resolution Time Popup</div>
+          <div id="etaModalSub" style="font-size:12px; color:var(--muted);">Notify resident how long resolution will take</div>
+        </div>
+        <button id="closeEtaModalBtn" class="btn btn-outline btn-sm" type="button">Close</button>
+      </div>
+
+      <div id="etaModalError" class="msg-box msg-error"></div>
+
+      <form id="etaModalForm">
+        <label>Quick Time Presets</label>
+        <div class="preset-row">
+          <button type="button" class="preset-chip" data-val="5" data-unit="minutes">5 mins (Demo)</button>
+          <button type="button" class="preset-chip" data-val="12" data-unit="hours">12 hrs</button>
+          <button type="button" class="preset-chip" data-val="24" data-unit="hours">24 hrs</button>
+          <button type="button" class="preset-chip" data-val="3" data-unit="days">3 days</button>
+          <button type="button" class="preset-chip" data-val="7" data-unit="days">7 days</button>
+          <button type="button" class="preset-chip active" data-val="10" data-unit="days">10 days</button>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="etaValueInput">Duration</label>
+            <input type="number" id="etaValueInput" min="1" max="365" value="10" required />
+          </div>
+          <div class="form-group">
+            <label for="etaUnitSelect">Unit</label>
+            <select id="etaUnitSelect">
+              <option value="days" selected>Days</option>
+              <option value="hours">Hours</option>
+              <option value="minutes">Minutes</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="etaMessageInput">Popup Message to Resident</label>
+          <textarea id="etaMessageInput" maxlength="300" required>Your complaint has been reviewed. It will be resolved within 10 days.</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-dark btn-full">Send Popup &amp; Start Countdown</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Light-Red Near-Deadline Alert Popup for Admin -->
+  <div id="adminDeadlineModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deadlinePopupHeading">
+    <div class="modal-card deadline-popup-card">
+      <div class="modal-header">
+        <div class="deadline-popup-title" id="deadlinePopupHeading">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Deadline Near Alert</span>
+        </div>
+        <button id="closeDeadlineModalBtn" class="btn btn-danger-outline btn-sm" type="button">Dismiss</button>
+      </div>
+      <p style="font-size:13px; color:#7f1d1d; margin-bottom:12px;">
+        The following unresolved complaint(s) are near or past their promised resolution deadline:
+      </p>
+      <div id="adminDeadlineModalList"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" id="goToUrgentTicketsBtn" class="btn btn-dark btn-full">Open Urgent Complaints</button>
+      </div>
+    </div>
   </div>
 
   <!-- Compulsory Resolved Proof Photo Modal -->
