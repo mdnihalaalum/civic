@@ -570,7 +570,10 @@
         <p class="feed-desc">${DB.escapeHTML(a.description)}</p>
         <div class="feed-footer">
           <span>${etaPart}${DB.escapeHTML(DB.formatTime(a.createdAt))}</span>
-          ${isActive ? `<button class="btn btn-success btn-sm resolve-alert-btn" data-id="${DB.escapeHTML(a.id)}">Mark Done &amp; Send SMS</button>` : `<span class="verified-tag">${ICONS.CHECK} SMS Sent</span>`}
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${isActive ? `<button class="btn btn-success btn-sm resolve-alert-btn" data-id="${DB.escapeHTML(a.id)}">Mark Done &amp; Send SMS</button>` : `<span class="verified-tag">${ICONS.CHECK} SMS Sent</span>`}
+            <button type="button" class="btn btn-danger-outline btn-sm delete-admin-alert-btn" data-id="${DB.escapeHTML(a.id)}">${ICONS.TRASH} Delete</button>
+          </div>
         </div>
       </article>
     `;
@@ -795,6 +798,16 @@
       try {
         const res = DB.resolveAlertAndSendSMS(resolveBtn.dataset.id);
         DB.showToast(`Alert resolved and SMS sent to ${res.sentCount} resident(s).`, "success");
+        renderDashboard(true);
+      } catch (err) { DB.showToast(err.message, "error"); }
+      return;
+    }
+    const deleteAlertBtn = e.target.closest(".delete-admin-alert-btn");
+    if (deleteAlertBtn && session) {
+      if (!confirm("Delete this alert? It will also be removed for all residents.")) return;
+      try {
+        DB.deleteAlertAsAdmin(deleteAlertBtn.dataset.id);
+        DB.showToast("Alert deleted and synced to residents.", "info");
         renderDashboard(true);
       } catch (err) { DB.showToast(err.message, "error"); }
       return;

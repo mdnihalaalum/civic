@@ -1431,18 +1431,25 @@
       `<div class="empty-state">${DB.escapeHTML(t("noPublicFaq"))}</div>`);
   }
 
-  loginForm.addEventListener("submit", (e) => {
+  loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const res = DB.loginResident(identifierInput.value, passwordInput.value);
-    if (!res.ok) {
-      loginError.textContent = res.code === "empty" ? t("loginErrEmpty") : t("loginErrInvalid");
-      loginError.classList.add("show");
-      return;
-    }
     loginError.classList.remove("show");
-    session = res.session;
-    loginForm.reset();
-    showApp();
+    const submitBtn = loginForm.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    try {
+      await DB.syncFromCloud(true);
+      const res = DB.loginResident(identifierInput.value, passwordInput.value);
+      if (!res.ok) {
+        loginError.textContent = res.code === "empty" ? t("loginErrEmpty") : t("loginErrInvalid");
+        loginError.classList.add("show");
+        return;
+      }
+      session = res.session;
+      loginForm.reset();
+      showApp();
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   if (signupForm) {

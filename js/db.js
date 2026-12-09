@@ -17,35 +17,18 @@
   const LOCALE_BY_LANG = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
 
   const WARD_AREAS = [
-    { id: "mandipete", name: "Mandipete", ward: "Ward 1", deskPhone: "9000000001", wardCode: "CP-W1-MP", lat: 13.3418, lng: 77.1010 },
-    { id: "sit_main_road", name: "SIT Main Road & Extension", ward: "Ward 2", deskPhone: "9000000002", wardCode: "CP-W2-SIT", lat: 13.3269, lng: 77.1261 },
-    { id: "batawadi", name: "Batawadi", ward: "Ward 3", deskPhone: "9000000003", wardCode: "CP-W3-BW", lat: 13.3292, lng: 77.1165 },
-    { id: "kyathsandra", name: "Kyathsandra / NH-48 Corridor", ward: "Ward 4", deskPhone: "9000000004", wardCode: "CP-W4-KY", lat: 13.3145, lng: 77.1476 },
-    { id: "ss_puram", name: "S.S. Puram", ward: "Ward 5", deskPhone: "9000000005", wardCode: "CP-W5-SSP", lat: 13.3372, lng: 77.1152 }
+    { id: "mandipete", name: "Mandipete", ward: "Ward 1", wardCode: "CP-W1-MP", lat: 13.3418, lng: 77.1010 },
+    { id: "sit_main_road", name: "SIT Main Road & Extension", ward: "Ward 2", wardCode: "CP-W2-SIT", lat: 13.3269, lng: 77.1261 },
+    { id: "batawadi", name: "Batawadi", ward: "Ward 3", wardCode: "CP-W3-BW", lat: 13.3292, lng: 77.1165 },
+    { id: "kyathsandra", name: "Kyathsandra / NH-48 Corridor", ward: "Ward 4", wardCode: "CP-W4-KY", lat: 13.3145, lng: 77.1476 },
+    { id: "ss_puram", name: "S.S. Puram", ward: "Ward 5", wardCode: "CP-W5-SSP", lat: 13.3372, lng: 77.1152 }
   ];
 
-  const RESIDENT_DIRECTORY = [
-    { id: "res_sample_1", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9000000101", password: "resident2", areaId: "mandipete", role: "resident" },
-    { id: "res_sample_2", name: "Meera Joshi", email: "meera.vn@gmail.com", phone: "9000000102", password: "resident3", areaId: "batawadi", role: "resident" }
-  ];
+  /* No hardcoded resident accounts or passwords; all residents sign up via Create Account */
+  const RESIDENT_DIRECTORY = [];
+  const WARD_LOGINS = [];
 
-  const WARD_LOGINS = WARD_AREAS.map((area, i) => ({
-    id: "ward_" + (i + 1),
-    name: `${area.ward} Desk`,
-    email: `ward${i + 1}.sample@gmail.com`,
-    phone: area.deskPhone,
-    password: "ward" + (i + 1),
-    areaId: area.id,
-    role: "resident"
-  }));
-
-  function stripPassword(account) {
-    const copy = Object.assign({}, account);
-    delete copy.password;
-    return copy;
-  }
-
-  function cloneResidents() { return RESIDENT_DIRECTORY.map(stripPassword); }
+  function cloneResidents() { return []; }
   function cloneAreas() { return WARD_AREAS.map((a) => Object.assign({}, a)); }
 
   let pendingCloudWrites = 0;
@@ -168,22 +151,21 @@
       tickets: [],
       questions: [
         {
-          id: "qa_seed_1", areaId: "mandipete", residentId: "res_sample_1", residentName: "Aarav Sharma",
+          id: "qa_seed_1", areaId: "mandipete", residentId: "faq_public", residentName: "Ward Public FAQ",
           question: "Which city bus goes from Mandipete to Tumakuru KSRTC Bus Stand after 7:30 AM?",
           neededBy: new Date(now.getTime() + 36 * 3600000).toISOString(), status: "Answered",
           answer: "Bus Route 4A and 4B depart every 15 minutes from Mandipete Main Road starting 6:45 AM.",
           isPublicFaq: true, createdAt: tMinus(140), answeredAt: tMinus(90)
         }
       ],
-      smsLogs: [
-        {
-          id: "sms_seed_1", areaId: "mandipete", recipientId: "res_sample_1", recipientName: "Aarav Sharma",
-          recipientPhone: "+91 9000000101",
-          message: "[CityPlus] Welcome to Mandipete Ward Board. You will receive SMS notices here when alerts are resolved.",
-          sentAt: tMinus(200), read: false
-        }
-      ]
+      smsLogs: []
     };
+  }
+
+  function toArray(val) {
+    if (Array.isArray(val)) return val.filter(Boolean);
+    if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+    return [];
   }
 
   function normalizeDB(data) {
@@ -192,13 +174,13 @@
     return {
       areas: cloneAreas(),
       residents: cloneResidents(),
-      registeredResidents: Array.isArray(data.registeredResidents) ? data.registeredResidents : [],
+      registeredResidents: toArray(data.registeredResidents),
       admins: [getMasterAdminRecord()],
-      alerts: Array.isArray(data.alerts) ? data.alerts : [],
-      schemes: Array.isArray(data.schemes) ? data.schemes : [],
-      tickets: Array.isArray(data.tickets) ? data.tickets : [],
-      questions: Array.isArray(data.questions) ? data.questions : [],
-      smsLogs: Array.isArray(data.smsLogs) ? data.smsLogs : []
+      alerts: toArray(data.alerts),
+      schemes: toArray(data.schemes),
+      tickets: toArray(data.tickets),
+      questions: toArray(data.questions),
+      smsLogs: toArray(data.smsLogs)
     };
   }
 
@@ -303,16 +285,10 @@
     const cleanPhone = normalizePhone(clean);
     const db = loadDB();
 
-    const builtIn = [...RESIDENT_DIRECTORY, ...WARD_LOGINS].find(
-      (r) => (lowerEmail && normalizeEmail(r.email) && normalizeEmail(r.email) === lowerEmail) || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
-    );
-    if (builtIn) return { account: builtIn, isRegistered: false };
-
     const registered = (db.registeredResidents || []).find(
       (r) => (lowerEmail && normalizeEmail(r.email) && normalizeEmail(r.email) === lowerEmail) || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
     );
-    if (registered) return { account: registered, isRegistered: true };
-    return null;
+    return registered ? { account: registered, isRegistered: true } : null;
   }
 
   function loginResident(identifier, password) {
@@ -324,8 +300,7 @@
     if (!found) return { ok: false, code: "invalid", error: "Invalid ID or password." };
 
     const user = found.account;
-    const validPass = found.isRegistered ? user.passwordHash === hashPassword(pass) : user.password === pass;
-    if (!validPass) return { ok: false, code: "invalid", error: "Invalid ID or password." };
+    if (user.passwordHash !== hashPassword(pass)) return { ok: false, code: "invalid", error: "Invalid ID or password." };
 
     const session = {
       id: user.id, name: user.name, email: user.email, phone: user.phone,
@@ -674,6 +649,17 @@
     return { alert, sentCount };
   }
 
+  function deleteAlertAsAdmin(alertId) {
+    const session = getSession();
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+    const db = loadDB();
+    const idx = db.alerts.findIndex((a) => a.id === alertId);
+    if (idx === -1) throw new Error("Alert not found.");
+    db.alerts.splice(idx, 1);
+    saveDB(db, ["alerts"]);
+    return true;
+  }
+
   function pushScheme({ areaId, postType, title, department, details, deadline }) {
     const session = getSession();
     if (!isMasterAdmin(session)) throw new Error("Unauthorized");
@@ -830,7 +816,7 @@
     loginResident, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
     getAreaName, getArea, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
     deleteTicketAsResident, markSmsAsRead, deleteSmsAsResident, deleteSmsAsAdmin,
-    pushAlert, resolveAlertAndSendSMS, pushScheme, updateTicketStatus, deleteTicketAsAdmin,
+    pushAlert, resolveAlertAndSendSMS, deleteAlertAsAdmin, pushScheme, updateTicketStatus, deleteTicketAsAdmin,
     toggleAlertAffected, submitQuestion, answerQuestion, deleteQuestion, showToast
   };
 })(window);
