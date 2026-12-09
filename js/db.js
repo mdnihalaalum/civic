@@ -17,17 +17,16 @@
   const LOCALE_BY_LANG = { en: "en-IN", kn: "kn-IN", hi: "hi-IN" };
 
   const WARD_AREAS = [
-    { id: "mandipete", name: "Mandipete", ward: "Ward 1", deskPhone: "9380645020", wardCode: "CP-W1-MP", lat: 13.3418, lng: 77.1010 },
-    { id: "sit_main_road", name: "SIT Main Road & Extension", ward: "Ward 2", deskPhone: "9986614761", wardCode: "CP-W2-SIT", lat: 13.3269, lng: 77.1261 },
-    { id: "batawadi", name: "Batawadi", ward: "Ward 3", deskPhone: "9972994657", wardCode: "CP-W3-BW", lat: 13.3292, lng: 77.1165 },
-    { id: "kyathsandra", name: "Kyathsandra / NH-48 Corridor", ward: "Ward 4", deskPhone: "8150920071", wardCode: "CP-W4-KY", lat: 13.3145, lng: 77.1476 },
-    { id: "ss_puram", name: "S.S. Puram", ward: "Ward 5", deskPhone: "9343208063", wardCode: "CP-W5-SSP", lat: 13.3372, lng: 77.1152 }
+    { id: "mandipete", name: "Mandipete", ward: "Ward 1", deskPhone: "9000000001", wardCode: "CP-W1-MP", lat: 13.3418, lng: 77.1010 },
+    { id: "sit_main_road", name: "SIT Main Road & Extension", ward: "Ward 2", deskPhone: "9000000002", wardCode: "CP-W2-SIT", lat: 13.3269, lng: 77.1261 },
+    { id: "batawadi", name: "Batawadi", ward: "Ward 3", deskPhone: "9000000003", wardCode: "CP-W3-BW", lat: 13.3292, lng: 77.1165 },
+    { id: "kyathsandra", name: "Kyathsandra / NH-48 Corridor", ward: "Ward 4", deskPhone: "9000000004", wardCode: "CP-W4-KY", lat: 13.3145, lng: 77.1476 },
+    { id: "ss_puram", name: "S.S. Puram", ward: "Ward 5", deskPhone: "9000000005", wardCode: "CP-W5-SSP", lat: 13.3372, lng: 77.1152 }
   ];
 
   const RESIDENT_DIRECTORY = [
-    { id: "res_team_1", name: "Team Member 1", email: "team1.vn@gmail.com", phone: "9845100101", password: "resident1", areaId: "mandipete", role: "resident" },
-    { id: "res_sample_1", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9845011111", password: "resident2", areaId: "mandipete", role: "resident" },
-    { id: "res_sample_2", name: "Meera Joshi", email: "meera.vn@gmail.com", phone: "9845011112", password: "resident3", areaId: "batawadi", role: "resident" }
+    { id: "res_sample_1", name: "Aarav Sharma", email: "aarav.vn@gmail.com", phone: "9000000101", password: "resident2", areaId: "mandipete", role: "resident" },
+    { id: "res_sample_2", name: "Meera Joshi", email: "meera.vn@gmail.com", phone: "9000000102", password: "resident3", areaId: "batawadi", role: "resident" }
   ];
 
   const WARD_LOGINS = WARD_AREAS.map((area, i) => ({
@@ -179,7 +178,7 @@
       smsLogs: [
         {
           id: "sms_seed_1", areaId: "mandipete", recipientId: "res_sample_1", recipientName: "Aarav Sharma",
-          recipientPhone: "+91 9845011111",
+          recipientPhone: "+91 9000000101",
           message: "[CityPlus] Welcome to Mandipete Ward Board. You will receive SMS notices here when alerts are resolved.",
           sentAt: tMinus(200), read: false
         }
@@ -414,6 +413,17 @@
     };
     setSession(session);
     return { ok: true, session };
+  }
+
+  function deleteRegisteredResident(residentId) {
+    const session = getSession();
+    if (!isMasterAdmin(session)) throw new Error("Unauthorized");
+    const db = loadDB();
+    const idx = (db.registeredResidents || []).findIndex((u) => u.id === residentId);
+    if (idx === -1) throw new Error("Registered user not found.");
+    db.registeredResidents.splice(idx, 1);
+    saveDB(db, ["registeredResidents"]);
+    return true;
   }
 
   function loginAdmin(username, password) {
@@ -817,7 +827,7 @@
   global.DB = {
     DB_KEY, escapeHTML, sanitizeImageUrl, sanitizeVideoUrl, safeCoord, formatTime,
     loadDB, syncFromCloud, resetDB, getSession, clearSession,
-    loginResident, registerResident, detectNearestWard, getAllResidents, loginAdmin,
+    loginResident, registerResident, deleteRegisteredResident, detectNearestWard, getAllResidents, loginAdmin,
     getAreaName, getArea, submitTicket, setTicketResolutionEta, getTicketDeadlineInfo,
     deleteTicketAsResident, markSmsAsRead, deleteSmsAsResident, deleteSmsAsAdmin,
     pushAlert, resolveAlertAndSendSMS, pushScheme, updateTicketStatus, deleteTicketAsAdmin,
