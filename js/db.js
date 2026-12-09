@@ -304,12 +304,12 @@
     const db = loadDB();
 
     const builtIn = [...RESIDENT_DIRECTORY, ...WARD_LOGINS].find(
-      (r) => normalizeEmail(r.email) === lowerEmail || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
+      (r) => (lowerEmail && normalizeEmail(r.email) && normalizeEmail(r.email) === lowerEmail) || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
     );
     if (builtIn) return { account: builtIn, isRegistered: false };
 
     const registered = (db.registeredResidents || []).find(
-      (r) => normalizeEmail(r.email) === lowerEmail || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
+      (r) => (lowerEmail && normalizeEmail(r.email) && normalizeEmail(r.email) === lowerEmail) || (cleanPhone.length === 10 && normalizePhone(r.phone) === cleanPhone)
     );
     if (registered) return { account: registered, isRegistered: true };
     return null;
@@ -358,7 +358,7 @@
     const cleanAddr = String(address || "").trim().slice(0, 140);
 
     if (cleanName.length < 2) return { ok: false, code: "name", error: "Please enter your full name." };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { ok: false, code: "email", error: "Please enter a valid Gmail or email address." };
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { ok: false, code: "email", error: "Please enter a valid Gmail address or leave it blank." };
     if (!/^\d{10}$/.test(cleanPhone)) return { ok: false, code: "phone", error: "Please enter a valid 10-digit mobile number." };
     if (cleanPass.length < 6) return { ok: false, code: "password", error: "Password must be at least 6 characters." };
 
@@ -374,7 +374,7 @@
     const db = loadDB();
     const existingAccounts = [...RESIDENT_DIRECTORY, ...WARD_LOGINS, ...(db.registeredResidents || [])];
 
-    if (existingAccounts.some((u) => normalizeEmail(u.email) === cleanEmail)) {
+    if (cleanEmail && existingAccounts.some((u) => normalizeEmail(u.email) === cleanEmail)) {
       return { ok: false, code: "duplicate_email", error: "An account with this email already exists. Please Sign In instead." };
     }
     if (existingAccounts.some((u) => normalizePhone(u.phone) === cleanPhone)) {

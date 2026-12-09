@@ -699,7 +699,7 @@
         ? regUsers.map((u) => `
             <article class="feed-card">
               <div class="feed-card-top"><div class="feed-title">${DB.escapeHTML(u.name)}</div><span class="pill pill-resolved">${DB.escapeHTML(DB.getAreaName(u.areaId))}</span></div>
-              <div style="font-size:12.5px; color:var(--ink-secondary);">${DB.escapeHTML(u.email)} | +91 ${DB.escapeHTML(u.phone)}</div>
+              <div style="font-size:12.5px; color:var(--ink-secondary);">${u.email ? `${DB.escapeHTML(u.email)} | ` : ""}+91 ${DB.escapeHTML(u.phone)}</div>
               ${u.address ? `<div style="font-size:12px; color:var(--muted);">Address: ${DB.escapeHTML(u.address)}</div>` : ""}
               <div class="feed-footer">
                 <span class="verified-tag">${ICONS.CHECK} ${DB.escapeHTML(u.verifiedBy || "Ward Code")} · ${DB.escapeHTML(DB.formatTime(u.createdAt))}</span>
