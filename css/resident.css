@@ -55,21 +55,6 @@
 .step-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .step-actions .btn { flex: 1; }
 
-#residentAuthScreen.auth-wrapper { position: relative; isolation: isolate; overflow: hidden; background: #1c1d22; }
-#residentAuthScreen.auth-wrapper::before, #residentAuthScreen.auth-wrapper::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-#residentAuthScreen.auth-wrapper::before { background: url("../img/tumkuru-bg.jpg") center / cover no-repeat; }
-#residentAuthScreen.auth-wrapper::after { background: linear-gradient(180deg, rgba(12, 12, 16, 0.58), rgba(12, 12, 16, 0.82)); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
-#residentAuthScreen .auth-card {
-  position: relative; z-index: 1; max-width: 440px; padding: 26px 22px;
-  background: rgba(255, 255, 255, 0.94); background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-}
-#residentAuthScreen .auth-footer { position: relative; z-index: 1; color: rgba(255, 255, 255, 0.78); }
-#residentAuthScreen .auth-title { font-size: 22px; margin: 10px 0 4px; }
-#residentAuthScreen .auth-sub { font-size: 13.5px; margin-bottom: 14px; }
-#residentAuthScreen input[type="text"], #residentAuthScreen input[type="password"], #residentAuthScreen input[type="email"], #residentAuthScreen input[type="tel"], #residentAuthScreen select { padding: 10px 12px; font-size: 14.5px; }
-
 .gps-verify-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .gps-verify-status { font-size: 11.5px; font-weight: 700; color: var(--ok-text); }
 .ward-code-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
